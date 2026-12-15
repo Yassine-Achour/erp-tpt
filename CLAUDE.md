@@ -18,7 +18,8 @@ Répondre en français, brièvement.
 2. Comptabilité tunisienne (`l10n_tn` + compléments validés par l'expert-comptable)
 3. Migration depuis PROGIT Commercial (scripts testés sur staging)
 4. Connecteurs : pixlab.tn (Express/Prisma), puis tptnegoce.tn (PHP/MariaDB)
-5. Module impression 3D
+
+Module de calcul du prix d'impression 3D (ancienne phase 5) : **abandonné par le gérant**. Ne rien faire sur cette partie et ne plus demander de formule.
 
 ## Stack
 - Image `docker/Dockerfile` = `odoo:19.0-<date>` + modules OCA figés par commit (`docker/oca-repos.txt`) + `addons/` (modules maison).
