@@ -26,6 +26,7 @@
         "security/roles.xml",
         "data/auditlog_rules.xml",
     ],
+    "post_init_hook": "_post_init_hook",
     "installable": True,
     "application": False,
 }

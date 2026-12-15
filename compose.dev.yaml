@@ -6,8 +6,21 @@ services:
       dockerfile: docker/Dockerfile
     environment:
       ODOO_PROXY_MODE: "False"
+      # En local, tous les e-mails (dont les codes 2FA) sont capturés par Mailpit :
+      # rien ne part vers l'extérieur. Lecture sur http://localhost:8025
+      SMTP_SERVER: mailpit
+      SMTP_PORT: "1025"
+      SMTP_SSL: "False"
+      EMAIL_FROM: erp-local@example.test
     ports:
       - "127.0.0.1:8069:8069"
     # Modules maison montés en direct pour le développement
     volumes:
       - ./addons:/mnt/tpt-addons
+
+  mailpit:
+    image: axllent/mailpit:v1.29
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks:
+      - backend

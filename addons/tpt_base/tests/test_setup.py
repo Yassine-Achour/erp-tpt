@@ -18,6 +18,9 @@ class TestTptSetup(TransactionCase):
         for company in (self.tpt, self.negoce):
             self.assertEqual(company.currency_id, self.tnd)
             self.assertEqual(company.country_id, self.env.ref("base.tn"))
+            # Plan comptable tunisien officiel (et non le plan générique en USD)
+            self.assertEqual(company.chart_template, "tn")
+            self.assertEqual(company.account_fiscal_country_id, self.env.ref("base.tn"))
 
     def test_company_isolation(self):
         """Un utilisateur limité à TPT ne lit pas les contacts propres à TPT Négoce."""

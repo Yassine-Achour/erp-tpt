@@ -31,9 +31,9 @@ Statut au 15/12/2026 : **code écrit, rien d'exécuté.** Docker n'est pas insta
 - [x] Adresse e-mail de l'ERP : contact@tptnegoce.tn. Le mot de passe SMTP va seulement dans le `.env` du serveur.
 
 ### Étape A : test en local (staging sur le PC)
-1. Vous installez **Docker Desktop** pour Windows (cela redémarre le PC et active WSL2).
-2. Je lance l'ERP et les tests automatiques en local. Je corrige ce qui casse à la première exécution.
-3. Vous faites un tour de l'outil sur http://localhost:8069 : sociétés, rôles, 2FA.
+1. [x] Vous installez **Docker Desktop** pour Windows (cela redémarre le PC et active WSL2).
+2. [x] Je lance l'ERP et les tests automatiques en local : **10 tests sur 10 réussis** (15/12/2026).
+3. [ ] Vous faites un tour de l'outil sur http://localhost:8069 : sociétés, rôles, 2FA.
 
 ### Étape B : installation sur le serveur (par vous, guidée)
 Suivre le runbook du serveur partagé : snapshot, DNS `erp`, script non destructif, `.env`, Storage Box, nginx + certbot, runner GitHub, premier déploiement approuvé, sauvegardes.
@@ -41,11 +41,14 @@ Suivre le runbook du serveur partagé : snapshot, DNS `erp`, script non destruct
 ### Étape C : période d'essai sur 4 Go
 Surveiller la mémoire comme indiqué dans le runbook. Passer en 8 Go (Rescale CX33) au premier signe de manque.
 
-## Points à vérifier à la première exécution
-Ce code n'a pas encore tourné. Ce sont les endroits les plus susceptibles de demander une correction :
-- **Chargement du plan comptable.** Odoo charge `l10n_tn` à la création des sociétés : l'ordre d'installation peut demander un ajustement. Le contenu comptable sera de toute façon revu en phase 2.
-- **Paramètres SMTP** de `odoo.conf` en version 19 (`smtp_ssl`).
-- **Exécution de `odoo neutralize`** sur la copie temporaire en prod.
+## Corrigé à la première exécution (15/12/2026)
+- **Plan comptable.** Odoo chargeait le plan générique en USD sur TPT (la société n'a pas encore de pays quand `account` s'installe). `tpt_base` charge maintenant le plan tunisien officiel (`l10n_tn`, TND) sur les deux sociétés, et un test le vérifie. Son contenu sera revu en phase 2.
+- **Paramètres de sécurité** appliqués par `set_param` (la clé de longueur de mot de passe existait déjà).
+- **`.env` : pas de commentaire en fin de ligne.** Docker Compose prenait le commentaire pour la valeur (ex. utilisateur SMTP). Corrigé dans `.env.example`.
+- **Tests sous Windows** : chemins convertis par Git Bash, base de test résiduelle, « 0 test » compté comme réussi. Corrigé dans `scripts/dev/test.sh`.
+- **E-mails en local** : Mailpit capture tous les e-mails (dont les codes 2FA), lecture sur http://localhost:8025. Rien ne part vers l'extérieur.
+
+Reste à vérifier sur le serveur : `odoo neutralize` sur la copie temporaire (contrôle hebdomadaire).
 
 ## À valider par vous
 - [ ] Storage Box Hetzner pour les sauvegardes hors serveur (BX11, tarif à vérifier sur hetzner.com).

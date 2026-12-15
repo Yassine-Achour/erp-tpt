@@ -34,8 +34,10 @@ Module de calcul du prix d'impression 3D (ancienne phase 5) : **abandonné par l
 - `res.groups` : `user_ids` (et non `users`), `privilege_id` (`res.groups.privilege`).
 - Contraintes SQL : `models.Constraint(...)` (et non `_sql_constraints`).
 - 2FA : `auth_totp_mail` + `ir.config_parameter` `auth_totp.policy = all_required`. Avec cette politique, l'API n'accepte que les clés API.
+- Plan comptable : à l'installation de `account`, Odoo programme le plan générique (USD) sur la société sans pays. `tpt_base` le remplace par `l10n_tn` (`__init__.py`).
+- `.env` : jamais de commentaire en fin de ligne (Compose le prend pour la valeur).
 
 ## Commandes
-- Local : `cp .env.example .env`, puis `docker compose -f compose.yaml -f compose.dev.yaml up --build` → http://localhost:8069
+- Local : `cp .env.example .env`, puis `docker compose -f compose.yaml -f compose.dev.yaml up --build` → http://localhost:8069 (e-mails et codes 2FA : http://localhost:8025, Mailpit)
 - Tests : `scripts/dev/test.sh` (crée une base jetable, installe `tpt_base` et lance les tests tagués `tpt`).
 - Ne jamais commiter `.env`, les dumps ni les sauvegardes.

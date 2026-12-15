@@ -25,12 +25,12 @@ DEFAULTS = {
     # Par processus Odoo. Défauts adaptés au serveur partagé de 4 Go (2 workers).
     "ODOO_LIMIT_MEMORY_SOFT": str(640 * 1024 * 1024),
     "ODOO_LIMIT_MEMORY_HARD": str(800 * 1024 * 1024),
-    "SMTP_SERVER": "False",
+    "SMTP_SERVER": "localhost",
     "SMTP_PORT": "587",
-    "SMTP_USER": "False",
-    "SMTP_PASSWORD": "False",
+    "SMTP_USER": "",
+    "SMTP_PASSWORD": "",
     "SMTP_SSL": "True",
-    "EMAIL_FROM": "False",
+    "EMAIL_FROM": "",
 }
 
 
