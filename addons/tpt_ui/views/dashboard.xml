@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_dashboard" model="ir.actions.client">
+        <field name="name">Tableau de bord</field>
+        <field name="tag">tpt_ui.dashboard</field>
+    </record>
+
+    <!-- Premier menu : la page d'accueil, visible par tous les utilisateurs internes -->
+    <menuitem id="menu_dashboard" name="Tableau de bord" action="action_dashboard"
+              sequence="0" groups="base.group_user"/>
+</odoo>

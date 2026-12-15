@@ -1,0 +1,72 @@
+.o_tpt_dashboard {
+    overflow-y: auto !important;
+    padding: 1.5rem 2rem;
+    background: $o-webclient-background-color;
+
+    h1 { font-size: 1.6rem; margin: 0; }
+    h2 { font-size: 1.05rem; margin: 0 0 0.75rem; }
+
+    .o_tpt_dash_head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .o_tpt_kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .o_tpt_kpi, .o_tpt_card {
+        background: #fff;
+        border: 1px solid $border-color;
+        border-radius: 10px;
+        padding: 1rem 1.25rem;
+    }
+
+    .o_tpt_kpi {
+        cursor: pointer;
+        &:hover { border-color: #1d8a7a; }
+    }
+    .o_tpt_kpi_label { color: $text-muted; font-size: 0.9rem; }
+    .o_tpt_kpi_value { font-size: 1.6rem; font-weight: 600; margin-top: 0.25rem; white-space: nowrap; }
+    .o_tpt_kpi_note { font-size: 0.85rem; margin-top: 0.25rem; }
+
+    .o_tpt_card { margin-bottom: 1rem; }
+
+    .o_tpt_bars {
+        display: flex;
+        gap: 1rem;
+        height: 200px;
+    }
+    .o_tpt_bar {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 0;
+    }
+    .o_tpt_bar_value { font-size: 0.75rem; color: $text-muted; white-space: nowrap; overflow: hidden; max-width: 100%; }
+    .o_tpt_bar_track { flex: 1; width: 60%; display: flex; align-items: flex-end; }
+    .o_tpt_bar_fill { width: 100%; min-height: 2px; background: #1d8a7a; border-radius: 4px 4px 0 0; }
+    .o_tpt_bar_label { font-size: 0.85rem; margin-top: 0.25rem; }
+
+    .o_tpt_cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 1rem;
+    }
+
+    .o_tpt_row {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.45rem 0;
+        border-top: 1px solid $border-color;
+    }
+    .o_tpt_link { cursor: pointer; &:hover { color: #1d8a7a; } }
+}

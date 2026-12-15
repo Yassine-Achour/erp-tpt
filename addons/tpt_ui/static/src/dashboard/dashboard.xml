@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="tpt_ui.Dashboard">
+        <div class="o_action o_tpt_dashboard">
+            <t t-set="d" t-value="state.data"/>
+            <div class="o_tpt_dash_head">
+                <h1>Tableau de bord</h1>
+                <span class="text-muted">
+                    <t t-esc="monthName(d.month_label, true)"/> · <t t-esc="d.companies.join(' + ')"/>
+                </span>
+            </div>
+
+            <div class="o_tpt_kpis">
+                <div t-if="d.sales_month" class="o_tpt_kpi" t-on-click="() => this.open(d.sales_month.action)">
+                    <div class="o_tpt_kpi_label">Ventes du mois (HT)</div>
+                    <div class="o_tpt_kpi_value" t-esc="money(d.sales_month.amount)"/>
+                </div>
+                <div t-if="d.receivable" class="o_tpt_kpi" t-on-click="() => this.open(d.receivable.action)">
+                    <div class="o_tpt_kpi_label">À encaisser (TTC)</div>
+                    <div class="o_tpt_kpi_value" t-esc="money(d.receivable.amount)"/>
+                    <div t-if="d.receivable.late_count" class="o_tpt_kpi_note text-danger"
+                         t-on-click.stop="() => this.open(d.receivable.late_action)">
+                        <t t-esc="d.receivable.late_count"/> facture(s) en retard
+                    </div>
+                </div>
+                <div t-if="d.to_deliver" class="o_tpt_kpi" t-on-click="() => this.open(d.to_deliver.action)">
+                    <div class="o_tpt_kpi_label">Livraisons à préparer</div>
+                    <div class="o_tpt_kpi_value" t-esc="d.to_deliver.count"/>
+                </div>
+                <div t-if="d.open_quotes" class="o_tpt_kpi" t-on-click="() => this.open(d.open_quotes.action)">
+                    <div class="o_tpt_kpi_label">Devis en cours</div>
+                    <div class="o_tpt_kpi_value" t-esc="d.open_quotes.count"/>
+                </div>
+                <div t-if="d.out_of_stock" class="o_tpt_kpi" t-on-click="() => this.open(d.out_of_stock.action)">
+                    <div class="o_tpt_kpi_label">Ruptures de stock</div>
+                    <div class="o_tpt_kpi_value" t-esc="d.out_of_stock.count"/>
+                </div>
+            </div>
+
+            <div t-if="d.sales_6_months" class="o_tpt_card">
+                <h2>Ventes des 6 derniers mois (HT)</h2>
+                <div class="o_tpt_bars">
+                    <div t-foreach="bars" t-as="bar" t-key="bar.month" class="o_tpt_bar"
+                         t-att-title="money(bar.amount)">
+                        <div class="o_tpt_bar_value" t-esc="money(bar.amount)"/>
+                        <div class="o_tpt_bar_track">
+                            <div class="o_tpt_bar_fill" t-attf-style="height: {{ bar.height }}%"/>
+                        </div>
+                        <div class="o_tpt_bar_label" t-esc="monthName(bar.month)"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="o_tpt_cols">
+                <div t-if="d.late_invoices" class="o_tpt_card">
+                    <h2>Factures en retard</h2>
+                    <p t-if="!d.late_invoices.length" class="text-muted mb-0">Aucune facture en retard.</p>
+                    <div t-foreach="d.late_invoices" t-as="inv" t-key="inv.id" class="o_tpt_row o_tpt_link"
+                         t-on-click="() => this.openInvoice(inv.id)">
+                        <span><t t-esc="inv.partner"/> <small class="text-muted">· échéance <t t-esc="inv.due"/></small></span>
+                        <span t-esc="money(inv.amount)"/>
+                    </div>
+                </div>
+                <div t-if="d.sales_by_company" class="o_tpt_card">
+                    <h2>Ventes du mois par société</h2>
+                    <p t-if="!d.sales_by_company.length" class="text-muted mb-0">Pas encore de facture ce mois-ci.</p>
+                    <div t-foreach="d.sales_by_company" t-as="row" t-key="row.name" class="o_tpt_row">
+                        <span t-esc="row.name"/>
+                        <span t-esc="money(row.amount)"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

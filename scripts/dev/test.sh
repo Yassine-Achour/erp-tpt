@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Lance les tests des modules maison dans une base jetable (local ou CI).
-#   scripts/dev/test.sh [modules]      (défaut : tpt_base)
+#   scripts/dev/test.sh [modules]      (défaut : tpt_base,tpt_ui)
 set -euo pipefail
 # Git Bash (Windows) convertit les arguments « /xxx » en chemins Windows : désactivé ici.
 export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")/../.."
 
-MODULES=${1:-tpt_base}
+MODULES=${1:-tpt_base,tpt_ui}
 TESTDB=tpt_test_ci
 [ -f .env ] || cp .env.example .env
 COMPOSE=(docker compose -f compose.yaml -f compose.dev.yaml)

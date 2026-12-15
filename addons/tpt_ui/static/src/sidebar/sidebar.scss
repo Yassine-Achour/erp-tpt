@@ -1,0 +1,66 @@
+$tpt-sidebar-width: 220px;
+
+.o_tpt_sidebar {
+    display: none;
+}
+
+@include media-breakpoint-up(lg) {
+    body.o_tpt_has_sidebar {
+        padding-left: $tpt-sidebar-width;
+
+        // Les sous-menus de l'application en haut font doublon avec le menu latéral
+        .o_main_navbar .o_menu_sections {
+            visibility: hidden;
+        }
+    }
+
+    .o_tpt_sidebar {
+        display: block;
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: $tpt-sidebar-width;
+        overflow-y: auto;
+        z-index: $zindex-fixed;
+        padding: 0.5rem;
+        background: #12343b;
+        color: #d6e4e6;
+
+        .o_tpt_brand {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #fff;
+            padding: 0.5rem 0.75rem 0.75rem;
+        }
+
+        .o_tpt_section {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #8fb0b5;
+            padding: 0.9rem 0.75rem 0.25rem;
+        }
+
+        .o_tpt_item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.45rem 0.75rem;
+            border-radius: 6px;
+            color: #d6e4e6;
+            font-size: 0.95rem;
+            text-decoration: none;
+
+            &:hover {
+                background: rgba(255, 255, 255, 0.08);
+                color: #fff;
+            }
+
+            &.active {
+                background: #1d8a7a;
+                color: #fff;
+            }
+        }
+    }
+}

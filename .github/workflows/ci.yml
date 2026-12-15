@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Tests Odoo (base jetable)
-        run: bash scripts/dev/test.sh tpt_base
+        run: bash scripts/dev/test.sh tpt_base,tpt_ui
       - name: Rendu de configuration (variables manquantes refusées)
         run: |
           docker run --rm -e ERP_ENV=prod -e POSTGRES_USER=x -e POSTGRES_PASSWORD=change-me \

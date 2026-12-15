@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="tpt_ui.Sidebar">
+        <nav class="o_tpt_sidebar d-print-none" aria-label="Menu principal">
+            <div class="o_tpt_brand">ERP TPT</div>
+            <t t-foreach="state.sections" t-as="section" t-key="section_index">
+                <div t-if="section.title" class="o_tpt_section" t-esc="section.title"/>
+                <a t-foreach="section.items" t-as="item" t-key="item.key" href="#"
+                   t-att-class="{'o_tpt_item': true, 'active': state.active === item.key}"
+                   t-on-click.prevent="() => this.open(item)">
+                    <i t-att-class="'fa fa-fw ' + item.icon" aria-hidden="true"/>
+                    <span t-esc="item.label"/>
+                </a>
+            </t>
+        </nav>
+    </t>
+
+    <t t-inherit="web.WebClient" t-inherit-mode="extension">
+        <xpath expr="//ActionContainer" position="before">
+            <TptSidebar t-if="!state.fullscreen"/>
+        </xpath>
+    </t>
+</templates>

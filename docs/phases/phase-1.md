@@ -50,6 +50,13 @@ Surveiller la mémoire comme indiqué dans le runbook. Passer en 8 Go (Rescale C
 
 Reste à vérifier sur le serveur : `odoo neutralize` sur la copie temporaire (contrôle hebdomadaire).
 
+## Interface simplifiée (module `tpt_ui`, demandé le 15/12/2026)
+- **Menu latéral** toujours visible : Ventes, Facturation, Achats, Stock, Gestion. Chaque entrée renvoie vers l'écran Odoo standard et n'apparaît que si le rôle de l'utilisateur y donne accès (menu et tous ses parents vérifiés côté serveur).
+- **Tableau de bord** = page d'accueil de tous les utilisateurs : ventes du mois (HT), à encaisser (TTC) et factures en retard, livraisons à préparer, devis en cours, ruptures de stock, ventes des 6 derniers mois, ventes par société. Montants en dinars (3 décimales). Chaque chiffre est cliquable et ouvre la liste correspondante.
+- Calculs côté serveur avec les droits de l'utilisateur et les sociétés choisies en haut à droite : rien n'est contourné.
+- Sur téléphone (écran étroit), le menu standard d'Odoo reste utilisé.
+- Plus tard : « Commandes web » (phase 4) et « Exports comptable » (phase 2) s'ajouteront au menu.
+
 ## À valider par vous
 - [ ] Storage Box Hetzner pour les sauvegardes hors serveur (BX11, tarif à vérifier sur hetzner.com).
 - [ ] Risque accepté : l'ERP partage le serveur des sites (voir `docs/runbooks/securite-deploiement.md`, dernière section).

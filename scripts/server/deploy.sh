@@ -22,11 +22,18 @@ COMPOSE=(docker compose -f compose.yaml -f compose.server.yaml)
 
 # 3. Mise à jour des modules (Odoo arrêté pendant l'opération)
 "${COMPOSE[@]}" stop odoo
-# Première fois : la base n'existe pas encore → installation (-i) ; ensuite mise à jour (-u).
-STATE=$("${COMPOSE[@]}" exec -T db psql -U "$POSTGRES_USER" -d "$ODOO_DB_NAME" -tAc \
-  "SELECT state FROM ir_module_module WHERE name = 'tpt_base'" 2>/dev/null || true)
-if [ "$STATE" = "installed" ]; then MODE=-u; else MODE=-i; fi
-"${COMPOSE[@]}" run --rm -T odoo odoo -d "$ODOO_DB_NAME" "$MODE" tpt_base --stop-after-init --no-http
+# Modules maison : installés s'ils sont nouveaux (-i), mis à jour sinon (-u).
+MODULES="tpt_base tpt_ui"
+INSTALL=""; UPDATE=""
+for m in $MODULES; do
+  STATE=$("${COMPOSE[@]}" exec -T db psql -U "$POSTGRES_USER" -d "$ODOO_DB_NAME" -tAc \
+    "SELECT state FROM ir_module_module WHERE name = '$m'" 2>/dev/null || true)
+  if [ "$STATE" = "installed" ]; then UPDATE="$UPDATE,$m"; else INSTALL="$INSTALL,$m"; fi
+done
+ARGS=()
+[ -n "$INSTALL" ] && ARGS+=(-i "${INSTALL#,}")
+[ -n "$UPDATE" ] && ARGS+=(-u "${UPDATE#,}")
+"${COMPOSE[@]}" run --rm -T odoo odoo -d "$ODOO_DB_NAME" "${ARGS[@]}" --stop-after-init --no-http
 
 # 4. Redémarrage et contrôle de santé
 "${COMPOSE[@]}" up -d --remove-orphans
