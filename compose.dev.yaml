@@ -1,0 +1,13 @@
+# Local : docker compose -f compose.yaml -f compose.dev.yaml up --build
+services:
+  odoo:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    environment:
+      ODOO_PROXY_MODE: "False"
+    ports:
+      - "127.0.0.1:8069:8069"
+    # Modules maison montés en direct pour le développement
+    volumes:
+      - ./addons:/mnt/tpt-addons

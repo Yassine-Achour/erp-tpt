@@ -1,0 +1,11 @@
+# Dépôts OCA (branche 19.0) figés par commit. Format : <dépôt> <commit>
+# Mise à jour : scripts/dev/bump-oca.sh, puis tests CI avant de merger.
+queue                        6d4d61c1824ce718c64d8f5cb4ebcb06888904e4
+server-tools                 3b3e8c50ddb7d6b00ae828ce58ac9946f31952e6
+server-ux                    25dd9618a3c36ffd06cfc1f84ffd43e97bec7249
+reporting-engine             8f62a3d52835a88cdb0256660dcd916a7662fe99
+mis-builder                  e8e7e927c2c5553cf10a60129293cc6b9a7c5fc8
+account-financial-reporting  7b2a3220b31a615316fedd647c29c1eb8f2a13ee
+account-financial-tools      69203ce617c67082ca81d7514e55a13ac24395de
+multi-company                8b63de39e98437f45fa28ca668f894a31cc243c3
+server-auth                  357c210fc47d247b0a950ae2d02c9bb4ac2aebff

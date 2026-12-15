@@ -1,0 +1,11 @@
+[Unit]
+Description=Test de restauration + export anonymisé (prod)
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+Environment=APP_DIR=/opt/erp-tpt
+ExecStart=/opt/erp-tpt/scripts/backup/weekly-check.sh
+Nice=10
+IOSchedulingClass=idle

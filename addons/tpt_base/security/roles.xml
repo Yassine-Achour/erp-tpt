@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Rôles métier. Un utilisateur reçoit UN rôle (liste déroulante « Rôle TPT » sur sa fiche),
+  et les sociétés autorisées (champ « Sociétés autorisées »).
+  Les droits réels viennent des groupes standard d'Odoo impliqués ci-dessous.
+  Rôles « Stock » et « Production 3D » : prévus, sans utilisateur pour l'instant.
+-->
+<odoo>
+    <record id="privilege_tpt_role" model="res.groups.privilege">
+        <field name="name">Rôle TPT</field>
+        <field name="description">Rôle métier dans l'ERP TPT / TPT Négoce</field>
+        <field name="sequence">1</field>
+    </record>
+
+    <record id="group_role_sales" model="res.groups">
+        <field name="name">Responsable vente</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_tpt_role"/>
+        <field name="comment">Ventes, devis, point de vente, consultation du stock, création des factures clients.</field>
+        <field name="implied_ids" eval="[
+            (4, ref('sales_team.group_sale_manager')),
+            (4, ref('point_of_sale.group_pos_user')),
+            (4, ref('stock.group_stock_user')),
+            (4, ref('account.group_account_invoice')),
+        ]"/>
+    </record>
+
+    <record id="group_role_stock" model="res.groups">
+        <field name="name">Stock</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_tpt_role"/>
+        <field name="comment">Réceptions, livraisons, inventaires, demandes d'achat.</field>
+        <field name="implied_ids" eval="[
+            (4, ref('stock.group_stock_manager')),
+            (4, ref('purchase.group_purchase_user')),
+        ]"/>
+    </record>
+
+    <record id="group_role_print3d" model="res.groups">
+        <field name="name">Production 3D</field>
+        <field name="sequence">30</field>
+        <field name="privilege_id" ref="privilege_tpt_role"/>
+        <field name="comment">Devis et suivi de l'impression 3D (droits complétés en phase 5).</field>
+        <field name="implied_ids" eval="[
+            (4, ref('sales_team.group_sale_salesman_all_leads')),
+            (4, ref('stock.group_stock_user')),
+        ]"/>
+    </record>
+
+    <record id="group_role_finance" model="res.groups">
+        <field name="name">Responsable finance</field>
+        <field name="sequence">40</field>
+        <field name="privilege_id" ref="privilege_tpt_role"/>
+        <field name="comment">Facturation, paiements, comptabilité, achats ; consultation des ventes.</field>
+        <field name="implied_ids" eval="[
+            (4, ref('account.group_account_manager')),
+            (4, ref('purchase.group_purchase_manager')),
+            (4, ref('sales_team.group_sale_salesman_all_leads')),
+            (4, ref('stock.group_stock_user')),
+        ]"/>
+    </record>
+
+    <record id="group_role_director" model="res.groups">
+        <field name="name">Gérant</field>
+        <field name="sequence">50</field>
+        <field name="privilege_id" ref="privilege_tpt_role"/>
+        <field name="comment">Tout le métier, les deux sociétés. Pas l'administration technique (réservée au compte admin).</field>
+        <field name="implied_ids" eval="[
+            (4, ref('group_role_sales')),
+            (4, ref('group_role_stock')),
+            (4, ref('group_role_print3d')),
+            (4, ref('group_role_finance')),
+            (4, ref('point_of_sale.group_pos_manager')),
+            (4, ref('base.group_multi_company')),
+        ]"/>
+    </record>
+
+    <!-- Utilisateurs techniques des intégrations (sites web).
+         Aucun droit ici : les accès minimaux (lecture produits/stock, création de commandes)
+         sont ajoutés en phase 4, modèle par modèle. -->
+    <record id="group_integration" model="res.groups">
+        <field name="name">Intégration site web (technique)</field>
+        <field name="comment">Utilisateur API d'un site. Droits minimaux définis en phase 4.</field>
+    </record>
+</odoo>

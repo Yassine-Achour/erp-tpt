@@ -1,0 +1,32 @@
+# Staging / prod : docker compose -f compose.yaml -f compose.server.yaml up -d
+# Seul Caddy est exposé (80/443). Odoo et PostgreSQL restent sur le réseau interne.
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on: [odoo]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ERP_DOMAIN: ${ERP_DOMAIN:?ERP_DOMAIN manquant}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL manquant}
+    volumes:
+      - ./config/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [backend]
+
+  odoo:
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "10"}
+
+  db:
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+
+volumes:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,10 @@
+[Unit]
+Description=Sauvegarde ERP (pg_dump + filestore -> restic) — planification
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

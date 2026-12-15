@@ -1,0 +1,39 @@
+# erp-tpt — règles du projet
+
+ERP Odoo **19.0 Community**, multi-société **TPT** et **TPT Négoce**. PixLab est l'activité impression 3D de TPT Négoce : c'est une équipe commerciale et un axe analytique, pas une société.
+Architecture validée : `docs/00-architecture.md`. Avancement : `docs/phases/`.
+
+Répondre en français, brièvement.
+
+## Règles non négociables
+- **Jamais d'accès à la base de production**, ni en SSH, ni par l'API. Travailler en local (Docker) ou sur staging, avec des données anonymisées (`scripts/backup/anonymize.sql`).
+- **Aucune modification directe en production.** Tout passe par git → CI → staging → prod. La prod n'est déployée que par le workflow `deploy.yml`, après approbation manuelle du gérant dans GitHub.
+- **Ne pas inventer de logique comptable ou fiscale.** En cas de doute, l'écrire dans `docs/phases/*` sous « À valider par l'expert-comptable » et le signaler.
+- **Aucun module payant** (Odoo Apps, Enterprise) sans accord écrit du gérant.
+- Secrets uniquement dans `.env` (serveur, chmod 600) ou dans les secrets GitHub. Jamais dans git ni dans les logs. `.env.example` ne contient que des valeurs factices.
+- Avancer par phases, une à la fois, avec validation du gérant entre chaque phase. Chaque phase a ses tests automatisés, sa documentation dans `docs/` et un résumé (ce qui est fait, ce qui reste à valider).
+
+## Phases
+1. Infra, Odoo, multi-société, sécurité, sauvegardes
+2. Comptabilité tunisienne (`l10n_tn` + compléments validés par l'expert-comptable)
+3. Migration depuis PROGIT Commercial (scripts testés sur staging)
+4. Connecteurs : pixlab.tn (Express/Prisma), puis tptnegoce.tn (PHP/MariaDB)
+5. Module impression 3D
+
+## Stack
+- Image `docker/Dockerfile` = `odoo:19.0-<date>` + modules OCA figés par commit (`docker/oca-repos.txt`) + `addons/` (modules maison).
+- `compose.yaml` (commun) + `compose.dev.yaml` (local) ou `compose.server.yaml` (staging/prod, Caddy HTTPS).
+- `config/odoo.conf.tmpl` est rendu au démarrage à partir des variables d'environnement (`docker/render_config.py`).
+- Modules maison : préfixe `tpt_`, version `19.0.x.y.z`, licence LGPL-3, tests dans `tests/` (`TransactionCase`, tag `tpt`).
+- API externe : **JSON-2 + clés API uniquement** (`/json/2/...`). Pas de XML-RPC ni de JSON-RPC. Un utilisateur technique par intégration, avec des droits minimaux.
+- Synchronisation : événements (actions automatisées) + `queue_job` avec retry. Pas de polling.
+
+## Odoo 19 : pièges
+- `res.groups` : `user_ids` (et non `users`), `privilege_id` (`res.groups.privilege`).
+- Contraintes SQL : `models.Constraint(...)` (et non `_sql_constraints`).
+- 2FA : `auth_totp_mail` + `ir.config_parameter` `auth_totp.policy = all_required`. Avec cette politique, l'API n'accepte que les clés API.
+
+## Commandes
+- Local : `cp .env.example .env`, puis `docker compose -f compose.yaml -f compose.dev.yaml up --build` → http://localhost:8069
+- Tests : `scripts/dev/test.sh` (crée une base jetable, installe `tpt_base` et lance les tests tagués `tpt`).
+- Ne jamais commiter `.env`, les dumps ni les sauvegardes.

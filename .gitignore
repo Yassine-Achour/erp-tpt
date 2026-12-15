@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+*.dump
+*.sql.gz
+*.tar.gz
+backups/
+secrets/
+__pycache__/
+*.pyc
+.vscode/
+.idea/

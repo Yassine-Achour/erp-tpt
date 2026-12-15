@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Journal des modifications sensibles (OCA auditlog), consultable dans
+  Paramètres > Technique > Audit > Journaux. Les connexions sont tracées
+  par Odoo (res.users.log) et par le journal d'accès de Caddy.
+  noupdate="1" : le gérant peut ajuster les règles sans qu'une mise à jour les écrase.
+-->
+<odoo>
+    <data noupdate="1">
+        <record id="audit_users" model="auditlog.rule">
+            <field name="name">Utilisateurs</field>
+            <field name="model_id" ref="base.model_res_users"/>
+            <field name="log_create" eval="True"/>
+            <field name="log_write" eval="True"/>
+            <field name="log_unlink" eval="True"/>
+            <field name="log_type">full</field>
+            <field name="state">confirmed</field>
+        </record>
+        <record id="audit_groups" model="auditlog.rule">
+            <field name="name">Groupes de droits</field>
+            <field name="model_id" ref="base.model_res_groups"/>
+            <field name="log_create" eval="True"/>
+            <field name="log_write" eval="True"/>
+            <field name="log_unlink" eval="True"/>
+            <field name="log_type">full</field>
+            <field name="state">confirmed</field>
+        </record>
+        <record id="audit_companies" model="auditlog.rule">
+            <field name="name">Sociétés</field>
+            <field name="model_id" ref="base.model_res_company"/>
+            <field name="log_create" eval="True"/>
+            <field name="log_write" eval="True"/>
+            <field name="log_unlink" eval="True"/>
+            <field name="log_type">full</field>
+            <field name="state">confirmed</field>
+        </record>
+        <record id="audit_config" model="auditlog.rule">
+            <field name="name">Paramètres système</field>
+            <field name="model_id" ref="base.model_ir_config_parameter"/>
+            <!-- valeur non journalisée : un paramètre peut contenir un secret (ex. clé de signature des webhooks) -->
+            <field name="fields_to_exclude_ids" eval="[(6, 0, [ref('base.field_ir_config_parameter__value')])]"/>
+            <field name="log_create" eval="True"/>
+            <field name="log_write" eval="True"/>
+            <field name="log_unlink" eval="True"/>
+            <field name="log_type">full</field>
+            <field name="state">confirmed</field>
+        </record>
+        <record id="audit_partners" model="auditlog.rule">
+            <field name="name">Clients / fournisseurs</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="log_write" eval="True"/>
+            <field name="log_unlink" eval="True"/>
+            <field name="log_type">full</field>
+            <field name="state">confirmed</field>
+        </record>
+        <record id="audit_products" model="auditlog.rule">
+            <field name="name">Articles (prix, coûts, taxes)</field>
+            <field name="model_id" ref="product.model_product_template"/>
+            <field name="log_write" eval="True"/>
+            <field name="log_unlink" eval="True"/>
+            <field name="log_type">full</field>
+            <field name="state">confirmed</field>
+        </record>
+        <record id="audit_taxes" model="auditlog.rule">
+            <field name="name">Taxes</field>
+            <field name="model_id" ref="account.model_account_tax"/>
+            <field name="log_create" eval="True"/>
+            <field name="log_write" eval="True"/>
+            <field name="log_unlink" eval="True"/>
+            <field name="log_type">full</field>
+            <field name="state">confirmed</field>
+        </record>
+        <record id="audit_accounts" model="auditlog.rule">
+            <field name="name">Plan comptable</field>
+            <field name="model_id" ref="account.model_account_account"/>
+            <field name="log_create" eval="True"/>
+            <field name="log_write" eval="True"/>
+            <field name="log_unlink" eval="True"/>
+            <field name="log_type">full</field>
+            <field name="state">confirmed</field>
+        </record>
+        <record id="audit_moves" model="auditlog.rule">
+            <field name="name">Factures et pièces comptables</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="log_write" eval="True"/>
+            <field name="log_unlink" eval="True"/>
+            <field name="log_type">fast</field>
+            <field name="state">confirmed</field>
+        </record>
+        <record id="audit_bank" model="auditlog.rule">
+            <field name="name">Comptes bancaires</field>
+            <field name="model_id" ref="base.model_res_partner_bank"/>
+            <field name="log_create" eval="True"/>
+            <field name="log_write" eval="True"/>
+            <field name="log_unlink" eval="True"/>
+            <field name="log_type">full</field>
+            <field name="state">confirmed</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,40 @@
+# Déploiement : staging automatiquement après une CI verte sur main,
+# prod uniquement après APPROBATION MANUELLE du gérant (environnement GitHub « production »
+# avec « Required reviewers »). Les jobs tournent sur un runner auto-hébergé installé sur
+# chaque serveur : aucun port SSH n'est ouvert à GitHub et aucune clé serveur n'est dans GitHub.
+name: Déploiement
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  staging:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: [self-hosted, erp-staging]
+    environment: staging
+    steps:
+      - name: Déployer sur staging
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: /opt/erp-tpt/scripts/server/deploy.sh "$SHA"
+
+  production:
+    needs: staging
+    runs-on: [self-hosted, erp-prod]
+    environment: production   # approbation manuelle requise
+    steps:
+      - name: Sauvegarde avant déploiement
+        run: sudo /opt/erp-tpt/scripts/backup/backup.sh
+      - name: Déployer en production
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: /opt/erp-tpt/scripts/server/deploy.sh "$SHA"

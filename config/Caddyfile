@@ -1,0 +1,37 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$ERP_DOMAIN} {
+	encode gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Gestionnaire de bases : bloqué aussi au niveau du proxy (list_db = False côté Odoo)
+	@dbmanager path /web/database/*
+	respond @dbmanager 404
+
+	# Anciennes API (dépréciées, non utilisées) : bloquées. Seule l'API JSON-2 (/json/2/...) est ouverte.
+	@legacy_rpc path /xmlrpc /xmlrpc/* /jsonrpc
+	respond @legacy_rpc 404
+
+	# Temps réel (bus / websocket)
+	@websocket path /websocket
+	reverse_proxy @websocket odoo:8072
+
+	reverse_proxy odoo:8069
+
+	log {
+		output file /data/access.log {
+			roll_size 50MiB
+			roll_keep 20
+		}
+		format json
+	}
+}

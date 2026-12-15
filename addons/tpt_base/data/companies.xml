@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Deux sociétés dans une même base. Les données légales (matricule fiscal, adresse,
+  RNE) sont saisies par le gérant dans Paramètres > Sociétés : elles ne sont pas dans le code.
+  noupdate="1" : une mise à jour du module n'écrase jamais ce qui a été saisi à la main.
+  Plan comptable et taxes : phase 2 (non configurés ici).
+-->
+<odoo>
+    <data noupdate="1">
+        <record id="base.TND" model="res.currency">
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="base.main_company" model="res.company">
+            <field name="name">TPT</field>
+            <field name="country_id" ref="base.tn"/>
+            <field name="currency_id" ref="base.TND"/>
+        </record>
+
+        <record id="company_tpt_negoce" model="res.company">
+            <field name="name">TPT Négoce</field>
+            <field name="country_id" ref="base.tn"/>
+            <field name="currency_id" ref="base.TND"/>
+        </record>
+
+        <!-- L'administrateur technique voit les deux sociétés -->
+        <record id="base.user_admin" model="res.users">
+            <field name="company_ids" eval="[(4, ref('base.main_company')), (4, ref('company_tpt_negoce'))]"/>
+        </record>
+    </data>
+</odoo>
