@@ -53,6 +53,14 @@ Alternatives écartées :
 ```
 
 ## 3. Hébergement (Hetzner, comme demandé)
+
+> **Décision du gérant (15/12/2026) : l'ERP est installé sur le serveur actuel des sites** (CX23, 159.69.25.234, 4 Go), adresse **https://erp.tptnegoce.tn**, pour une période d'essai. Passage en 8 Go plus tard si nécessaire.
+> - Le nginx existant fait le HTTPS et relaie vers Odoo, qui écoute sur 127.0.0.1. Caddy n'est pas utilisé.
+> - Staging = Docker sur le PC de développement. Il n'y a pas de VM staging.
+> - Les sauvegardes restent chiffrées et hors serveur (Storage Box).
+> - Le texte ci-dessous (VM dédiées) reste l'option cible si l'ERP doit être séparé des sites.
+> - Procédure : `docs/runbooks/installation-serveur-partage.md`.
+
 - **erp-prod** : une VM séparée du VPS des sites (env. 4 vCPU / 8 Go). Si un site est compromis, l'ERP reste à part.
 - **erp-staging** : une VM plus petite (2 vCPU / 4 Go), qu'on peut éteindre hors des tests.
 - **Storage Box** pour les sauvegardes, dans un autre datacenter.

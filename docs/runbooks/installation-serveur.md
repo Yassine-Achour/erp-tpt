@@ -1,4 +1,6 @@
-# Installation d'un serveur (staging puis prod)
+# Installation d'un serveur DÉDIÉ à l'ERP (option future)
+
+> Situation actuelle : l'ERP est sur le serveur partagé avec les sites. Suivre [installation-serveur-partage.md](installation-serveur-partage.md). Ce document sert pour un futur serveur dédié (avec `compose.caddy.yaml`) et pour les sections communes (§3 accès Storage Box, §6 premier démarrage).
 
 À faire **d'abord pour staging**. La prod se fait ensuite, de la même façon, **par le gérant** : Claude n'a aucun accès à la prod.
 

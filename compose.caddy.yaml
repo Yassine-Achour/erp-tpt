@@ -1,0 +1,23 @@
+# Uniquement pour un futur serveur DÉDIÉ à l'ERP (pas de nginx) :
+#   docker compose -f compose.yaml -f compose.server.yaml -f compose.caddy.yaml up -d
+# Sur le serveur partagé actuel, ne pas l'utiliser : nginx occupe déjà les ports 80/443.
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on: [odoo]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ERP_DOMAIN: ${ERP_DOMAIN:?ERP_DOMAIN manquant}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL manquant}
+    volumes:
+      - ./config/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [backend]
+
+volumes:
+  caddy-data:
+  caddy-config:

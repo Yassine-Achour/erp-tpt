@@ -24,21 +24,22 @@ Statut au 15/12/2026 : **code écrit, rien d'exécuté.** Docker n'est pas insta
 
 ## Ce qui reste à faire avant de valider la phase 1
 
-### Vous (je n'ai pas d'accès, et ce sont des actions sur vos comptes)
-1. Créer le dépôt **privé** `erp-tpt` sur GitHub, puis me donner son adresse. Je pousserai le code et la CI lancera les tests.
-2. Commander chez Hetzner :
-   - la VM staging (2 vCPU / 4 Go) ;
-   - la VM prod (4 vCPU / 8 Go) ;
-   - la Storage Box (autre emplacement).
+> **Décision du 15/12/2026** : l'ERP est hébergé sur le serveur actuel des sites (4 Go), à l'adresse https://erp.tptnegoce.tn, derrière le nginx existant. Staging = Docker sur le PC. Voir [installation-serveur-partage.md](../runbooks/installation-serveur-partage.md).
 
-   Créer les entrées DNS `erp.` et `erp-staging.`. Suivre [installation-serveur.md](../runbooks/installation-serveur.md).
-3. Choisir l'adresse d'envoi des e-mails de l'ERP (SMTP), indispensable pour la 2FA.
-4. Installer Docker Desktop si vous voulez voir l'ERP sur votre PC (facultatif : staging suffit).
+### Fait
+- [x] Dépôt GitHub privé `erp-tpt` créé, premier code poussé.
+- [x] Adresse e-mail de l'ERP : contact@tptnegoce.tn. Le mot de passe SMTP va seulement dans le `.env` du serveur.
 
-### Moi, une fois le dépôt et staging disponibles
-1. Push → CI verte (corriger ce que les tests révéleront à la première exécution).
-2. Déploiement sur staging, contrôle de bout en bout : HTTPS, 2FA, rôles, audit, sauvegarde puis restauration.
-3. Compte rendu de validation avec captures.
+### Étape A : test en local (staging sur le PC)
+1. Vous installez **Docker Desktop** pour Windows (cela redémarre le PC et active WSL2).
+2. Je lance l'ERP et les tests automatiques en local. Je corrige ce qui casse à la première exécution.
+3. Vous faites un tour de l'outil sur http://localhost:8069 : sociétés, rôles, 2FA.
+
+### Étape B : installation sur le serveur (par vous, guidée)
+Suivre le runbook du serveur partagé : snapshot, DNS `erp`, script non destructif, `.env`, Storage Box, nginx + certbot, runner GitHub, premier déploiement approuvé, sauvegardes.
+
+### Étape C : période d'essai sur 4 Go
+Surveiller la mémoire comme indiqué dans le runbook. Passer en 8 Go (Rescale CX33) au premier signe de manque.
 
 ## Points à vérifier à la première exécution
 Ce code n'a pas encore tourné. Ce sont les endroits les plus susceptibles de demander une correction :
@@ -47,7 +48,8 @@ Ce code n'a pas encore tourné. Ce sont les endroits les plus susceptibles de de
 - **Exécution de `odoo neutralize`** sur la copie temporaire en prod.
 
 ## À valider par vous
-- [ ] Hébergement : 2 VM + Storage Box chez Hetzner (quelques dizaines d'euros par mois, tarif exact à vérifier sur hetzner.com).
+- [ ] Storage Box Hetzner pour les sauvegardes hors serveur (BX11, tarif à vérifier sur hetzner.com).
+- [ ] Risque accepté : l'ERP partage le serveur des sites (voir `docs/runbooks/securite-deploiement.md`, dernière section).
 - [ ] Les 5 rôles et leurs droits (tableau dans `addons/tpt_base/security/roles.xml`).
 - [ ] Rétention des sauvegardes : 7 jours, 4 semaines, 12 mois.
 - [ ] Liste de ce qui est journalisé (`addons/tpt_base/data/auditlog_rules.xml`).

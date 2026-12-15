@@ -7,7 +7,7 @@ Répondre en français, brièvement.
 
 ## Règles non négociables
 - **Jamais d'accès à la base de production**, ni en SSH, ni par l'API. Travailler en local (Docker) ou sur staging, avec des données anonymisées (`scripts/backup/anonymize.sql`).
-- **Aucune modification directe en production.** Tout passe par git → CI → staging → prod. La prod n'est déployée que par le workflow `deploy.yml`, après approbation manuelle du gérant dans GitHub.
+- **Aucune modification directe en production.** Tout passe par git → CI → staging (Docker local sur le PC) → prod. La prod n'est déployée que par le workflow `deploy.yml`, après approbation manuelle du gérant dans GitHub.
 - **Ne pas inventer de logique comptable ou fiscale.** En cas de doute, l'écrire dans `docs/phases/*` sous « À valider par l'expert-comptable » et le signaler.
 - **Aucun module payant** (Odoo Apps, Enterprise) sans accord écrit du gérant.
 - Secrets uniquement dans `.env` (serveur, chmod 600) ou dans les secrets GitHub. Jamais dans git ni dans les logs. `.env.example` ne contient que des valeurs factices.
@@ -23,7 +23,8 @@ Module de calcul du prix d'impression 3D (ancienne phase 5) : **abandonné par l
 
 ## Stack
 - Image `docker/Dockerfile` = `odoo:19.0-<date>` + modules OCA figés par commit (`docker/oca-repos.txt`) + `addons/` (modules maison).
-- `compose.yaml` (commun) + `compose.dev.yaml` (local) ou `compose.server.yaml` (staging/prod, Caddy HTTPS).
+- `compose.yaml` (commun) + `compose.dev.yaml` (local = staging) ou `compose.server.yaml` (prod sur le serveur PARTAGÉ avec les sites : nginx existant + certbot pour erp.tptnegoce.tn, Odoo sur 127.0.0.1, plafonds mémoire). `compose.caddy.yaml` : seulement pour un futur serveur dédié.
+- Serveur prod : Hetzner CX23 159.69.25.234 (4 Go), partagé avec pixlab.tn et tptnegoce.tn. Installé et opéré par le gérant (`docs/runbooks/installation-serveur-partage.md`). Ne jamais rien proposer qui touche aux sites, à nginx (hors vhost erp), au pare-feu ou à SSH de ce serveur.
 - `config/odoo.conf.tmpl` est rendu au démarrage à partir des variables d'environnement (`docker/render_config.py`).
 - Modules maison : préfixe `tpt_`, version `19.0.x.y.z`, licence LGPL-3, tests dans `tests/` (`TransactionCase`, tag `tpt`).
 - API externe : **JSON-2 + clés API uniquement** (`/json/2/...`). Pas de XML-RPC ni de JSON-RPC. Un utilisateur technique par intégration, avec des droits minimaux.

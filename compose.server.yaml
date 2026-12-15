@@ -1,32 +1,31 @@
-# Staging / prod : docker compose -f compose.yaml -f compose.server.yaml up -d
-# Seul Caddy est exposé (80/443). Odoo et PostgreSQL restent sur le réseau interne.
+# Serveur (prod) : docker compose -f compose.yaml -f compose.server.yaml up -d
+#
+# Cas actuel : serveur PARTAGÉ avec pixlab.tn et tptnegoce.tn (CX23, 4 Go).
+# - Le nginx existant fait le HTTPS et transmet erp.tptnegoce.tn à Odoo (config/nginx-erp.conf).
+# - Odoo n'écoute que sur 127.0.0.1 : rien n'est exposé directement sur Internet.
+# - Plafonds de mémoire : si l'ERP déborde, c'est son conteneur qui est redémarré,
+#   pas les bases des sites.
+# Plus tard, sur un serveur dédié, ajouter compose.caddy.yaml (Caddy fait alors le HTTPS).
 services:
-  caddy:
-    image: caddy:2.11.9-alpine
-    restart: unless-stopped
-    depends_on: [odoo]
-    ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      ERP_DOMAIN: ${ERP_DOMAIN:?ERP_DOMAIN manquant}
-      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL manquant}
-    volumes:
-      - ./config/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
-      - caddy-config:/config
-    networks: [backend]
-
   odoo:
+    ports:
+      - "127.0.0.1:8069:8069"
+      - "127.0.0.1:8072:8072"
+    mem_limit: ${ODOO_MEM_LIMIT:-1800m}
+    memswap_limit: ${ODOO_MEMSWAP_LIMIT:-2600m}
     logging:
       driver: json-file
       options: {max-size: "20m", max-file: "10"}
 
   db:
+    mem_limit: ${DB_MEM_LIMIT:-600m}
+    command: >
+      postgres
+      -c shared_buffers=128MB
+      -c effective_cache_size=384MB
+      -c work_mem=8MB
+      -c maintenance_work_mem=64MB
+      -c max_connections=40
     logging:
       driver: json-file
       options: {max-size: "20m", max-file: "5"}
-
-volumes:
-  caddy-data:
-  caddy-config:

@@ -22,6 +22,9 @@ DEFAULTS = {
     "ODOO_MAX_CRON_THREADS": "1",
     "ODOO_QUEUE_JOB_CHANNELS": "root:2",
     "ODOO_PROXY_MODE": "True",
+    # Par processus Odoo. Défauts adaptés au serveur partagé de 4 Go (2 workers).
+    "ODOO_LIMIT_MEMORY_SOFT": str(640 * 1024 * 1024),
+    "ODOO_LIMIT_MEMORY_HARD": str(800 * 1024 * 1024),
     "SMTP_SERVER": "False",
     "SMTP_PORT": "587",
     "SMTP_USER": "False",
