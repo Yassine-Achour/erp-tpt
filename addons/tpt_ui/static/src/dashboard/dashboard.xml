@@ -57,7 +57,7 @@
                     <p t-if="!d.late_invoices.length" class="text-muted mb-0">Aucune facture en retard.</p>
                     <div t-foreach="d.late_invoices" t-as="inv" t-key="inv.id" class="o_tpt_row o_tpt_link"
                          t-on-click="() => this.openInvoice(inv.id)">
-                        <span><t t-esc="inv.partner"/> <small class="text-muted">· échéance <t t-esc="inv.due"/></small></span>
+                        <span><t t-esc="inv.partner"/> <small class="text-muted">· échéance <t t-esc="frDate(inv.due)"/></small></span>
                         <span t-esc="money(inv.amount)"/>
                     </div>
                 </div>

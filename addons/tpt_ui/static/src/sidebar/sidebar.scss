@@ -1,4 +1,5 @@
-$tpt-sidebar-width: 220px;
+$tpt-sidebar-width: 230px;
+$tpt-sidebar-collapsed: 64px;
 
 .o_tpt_sidebar {
     display: none;
@@ -7,11 +8,15 @@ $tpt-sidebar-width: 220px;
 @include media-breakpoint-up(lg) {
     body.o_tpt_has_sidebar {
         padding-left: $tpt-sidebar-width;
+        transition: padding-left 0.15s ease;
 
         // Les sous-menus de l'application en haut font doublon avec le menu latéral
         .o_main_navbar .o_menu_sections {
             visibility: hidden;
         }
+    }
+    body.o_tpt_has_sidebar.o_tpt_sidebar_collapsed {
+        padding-left: $tpt-sidebar-collapsed;
     }
 
     .o_tpt_sidebar {
@@ -22,45 +27,104 @@ $tpt-sidebar-width: 220px;
         left: 0;
         width: $tpt-sidebar-width;
         overflow-y: auto;
+        overflow-x: hidden;
         z-index: $zindex-fixed;
-        padding: 0.5rem;
+        padding: 0.5rem 0.6rem 1.5rem;
         background: #12343b;
         color: #d6e4e6;
+        transition: width 0.15s ease;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 
         .o_tpt_brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.4rem 0.4rem 0.6rem 0.75rem;
+        }
+        .o_tpt_brand_name {
             font-size: 1.15rem;
             font-weight: 600;
             color: #fff;
-            padding: 0.5rem 0.75rem 0.75rem;
+            white-space: nowrap;
+        }
+        .o_tpt_collapse {
+            border: 0;
+            background: transparent;
+            color: #8fb0b5;
+            border-radius: 6px;
+            padding: 0.2rem 0.45rem;
+            &:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
         }
 
         .o_tpt_section {
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.06em;
             color: #8fb0b5;
             padding: 0.9rem 0.75rem 0.25rem;
+            white-space: nowrap;
         }
 
         .o_tpt_item {
             display: flex;
             align-items: center;
-            gap: 0.6rem;
+            gap: 0.65rem;
             padding: 0.45rem 0.75rem;
-            border-radius: 6px;
+            margin: 1px 0;
+            border-radius: 8px;
             color: #d6e4e6;
             font-size: 0.95rem;
             text-decoration: none;
+            white-space: nowrap;
 
             &:hover {
                 background: rgba(255, 255, 255, 0.08);
                 color: #fff;
             }
-
             &.active {
                 background: #1d8a7a;
                 color: #fff;
             }
         }
+
+        .o_tpt_companies {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            padding: 0 0.25rem 0.35rem;
+            margin-bottom: 0.25rem;
+            .o_tpt_section { padding-top: 0.6rem; }
+        }
+        .o_tpt_company_badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 1.5rem;
+            height: 1.5rem;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .o_tpt_company.active .o_tpt_company_badge { background: rgba(255, 255, 255, 0.25); }
+        .o_tpt_add { color: #8fd3c7; }
+    }
+
+    // Menu réduit : icônes seules (le nom apparaît au survol)
+    body.o_tpt_sidebar_collapsed .o_tpt_sidebar {
+        width: $tpt-sidebar-collapsed;
+        padding-left: 0.4rem;
+        padding-right: 0.4rem;
+
+        .o_tpt_brand { justify-content: center; padding-left: 0.4rem; }
+        .o_tpt_brand_name, .o_tpt_label { display: none; }
+        .o_tpt_section {
+            font-size: 0;
+            padding: 0.5rem 0 0;
+            margin: 0.4rem 0.5rem 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .o_tpt_item { justify-content: center; padding-left: 0; padding-right: 0; }
     }
 }

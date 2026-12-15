@@ -28,7 +28,19 @@ class TestTptSetup(TransactionCase):
         self.assertEqual(self.env.ref("base.user_admin").lang, "fr_FR")
         self.assertEqual(self.env.ref("base.user_admin").tz, "Africa/Tunis")
         self.assertEqual(self.env["ir.default"]._get("res.partner", "lang"), "fr_FR")
+        self.assertEqual(self.env["ir.default"]._get("res.partner", "country_id"), self.env.ref("base.tn").id)
+        partner = self.env["res.partner"].create({"name": "Nouveau client"})
+        self.assertEqual((partner.lang, partner.country_id.code), ("fr_FR", "TN"))
         self.assertEqual(self.tnd.decimal_places, 3)
+
+    def test_quotes_in_tnd(self):
+        """Les listes de prix (et donc les devis) sont en dinars, pas dans la devise d'installation."""
+        pricelists = self.env["product.pricelist"].with_context(active_test=False).search([])
+        self.assertTrue(pricelists)
+        self.assertEqual(set(pricelists.currency_id.mapped("name")), {"TND"})
+        partner = self.env["res.partner"].create({"name": "Client devis"})
+        order = self.env["sale.order"].create({"partner_id": partner.id})
+        self.assertEqual(order.currency_id, self.tnd)
 
     def test_company_isolation(self):
         """Un utilisateur limité à TPT ne lit pas les contacts propres à TPT Négoce."""

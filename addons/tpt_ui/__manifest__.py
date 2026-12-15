@@ -8,10 +8,17 @@
     "depends": ["tpt_base"],
     "data": [
         "views/dashboard.xml",
+        "views/partner.xml",
+        "views/actions.xml",
     ],
     "assets": {
+        "web._assets_primary_variables": [
+            ("prepend", "tpt_ui/static/src/variables/primary_variables.scss"),
+        ],
         "web.assets_backend": [
-            "tpt_ui/static/src/**/*",
+            "tpt_ui/static/src/sidebar/*",
+            "tpt_ui/static/src/dashboard/*",
+            "tpt_ui/static/src/theme/*",
         ],
     },
     "post_init_hook": "_post_init_hook",

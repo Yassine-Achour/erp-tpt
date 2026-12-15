@@ -2,14 +2,46 @@
 <templates xml:space="preserve">
     <t t-name="tpt_ui.Sidebar">
         <nav class="o_tpt_sidebar d-print-none" aria-label="Menu principal">
-            <div class="o_tpt_brand">ERP TPT</div>
+            <div class="o_tpt_brand">
+                <span class="o_tpt_brand_name">ERP TPT</span>
+                <button class="o_tpt_collapse" t-on-click="toggleCollapsed"
+                        t-att-title="state.collapsed ? 'Agrandir le menu' : 'Réduire le menu'"
+                        t-att-aria-label="state.collapsed ? 'Agrandir le menu' : 'Réduire le menu'">
+                    <i t-att-class="'fa ' + (state.collapsed ? 'fa-angle-double-right' : 'fa-angle-double-left')" aria-hidden="true"/>
+                </button>
+            </div>
+
+            <!-- Changement de société -->
+            <div t-if="companies.length > 1 or state.canAddCompany" class="o_tpt_companies">
+                <div class="o_tpt_section">Société</div>
+                <a t-foreach="companies" t-as="company" t-key="company.id" href="#"
+                   t-att-class="{'o_tpt_item o_tpt_company': true, 'active': isOnly(company)}"
+                   t-att-title="company.name"
+                   t-on-click.prevent="() => this.switchTo(company)">
+                    <span class="o_tpt_company_badge" t-esc="company.name.slice(0, 1)"/>
+                    <span class="o_tpt_label" t-esc="company.name"/>
+                </a>
+                <a t-if="companies.length > 1" href="#" title="Toutes les sociétés"
+                   t-att-class="{'o_tpt_item o_tpt_company': true, 'active': allActive}"
+                   t-on-click.prevent="switchAll">
+                    <span class="o_tpt_company_badge"><i class="fa fa-clone" aria-hidden="true"/></span>
+                    <span class="o_tpt_label">Toutes les sociétés</span>
+                </a>
+                <a t-if="state.canAddCompany" href="#" class="o_tpt_item o_tpt_add" title="Ajouter une société"
+                   t-on-click.prevent="addCompany">
+                    <i class="fa fa-fw fa-plus" aria-hidden="true"/>
+                    <span class="o_tpt_label">Ajouter une société</span>
+                </a>
+            </div>
+
             <t t-foreach="state.sections" t-as="section" t-key="section_index">
                 <div t-if="section.title" class="o_tpt_section" t-esc="section.title"/>
                 <a t-foreach="section.items" t-as="item" t-key="item.key" href="#"
                    t-att-class="{'o_tpt_item': true, 'active': state.active === item.key}"
+                   t-att-title="item.label"
                    t-on-click.prevent="() => this.open(item)">
                     <i t-att-class="'fa fa-fw ' + item.icon" aria-hidden="true"/>
-                    <span t-esc="item.label"/>
+                    <span class="o_tpt_label" t-esc="item.label"/>
                 </a>
             </t>
         </nav>

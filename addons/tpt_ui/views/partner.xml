@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Fiche client / fournisseur : libellés et exemples tunisiens -->
+    <record id="view_partner_form_tpt" model="ir.ui.view">
+        <field name="name">res.partner.form.tpt</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="(//sheet//h1/field[@name='name'])[1]" position="attributes">
+                <attribute name="placeholder">Nom de la société</attribute>
+            </xpath>
+            <xpath expr="(//sheet//h1/field[@name='name'])[2]" position="attributes">
+                <attribute name="placeholder">Nom et prénom</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('o_address_format')]/field[@name='state_id']" position="attributes">
+                <!-- Pas de gouvernorat géré dans Odoo pour la Tunisie : champ inutile -->
+                <attribute name="invisible">country_code == 'TN'</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('o_address_format')]/field[@name='street']" position="attributes">
+                <attribute name="placeholder">Adresse (rue, numéro)</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('o_address_format')]/field[@name='street2']" position="attributes">
+                <attribute name="placeholder">Complément d'adresse</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('o_address_format')]/field[@name='zip']" position="attributes">
+                <attribute name="placeholder">Code postal</attribute>
+            </xpath>
+            <xpath expr="//field[@name='vat']" position="attributes">
+                <attribute name="string">Matricule fiscal</attribute>
+                <attribute name="placeholder">ex. 1234567/A/M/000</attribute>
+            </xpath>
+            <xpath expr="//field[@name='website']" position="attributes">
+                <attribute name="placeholder">ex. https://www.exemple.tn</attribute>
+            </xpath>
+            <xpath expr="//field[@name='category_id']" position="attributes">
+                <attribute name="placeholder">ex. Revendeur, Particulier, Grand compte</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

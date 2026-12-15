@@ -109,3 +109,13 @@ class TestTptUi(TransactionCase):
             self.assertNotIn("sales_month", data)
             self.assertNotIn("late_invoices", data)
         self.assertIn("to_deliver", data)
+
+    # --- Fiche client ----------------------------------------------------
+    def test_partner_form_tunisian_labels(self):
+        arch = self.env["res.partner"].get_view(self.env.ref("base.view_partner_form").id, "form")["arch"]
+        self.assertIn("Matricule fiscal", arch)
+        self.assertNotIn("Lumber", arch)
+
+    def test_quotes_list_shows_everyone(self):
+        for xmlid in ("sale.action_quotations_with_onboarding", "sale.action_quotations"):
+            self.assertNotIn("my_quotation", self.env.ref(xmlid).context or "")

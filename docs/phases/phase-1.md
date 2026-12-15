@@ -55,6 +55,12 @@ Reste à vérifier sur le serveur : `odoo neutralize` sur la copie temporaire (c
 - **Tableau de bord** = page d'accueil de tous les utilisateurs : ventes du mois (HT), à encaisser (TTC) et factures en retard, livraisons à préparer, devis en cours, ruptures de stock, ventes des 6 derniers mois, ventes par société. Montants en dinars (3 décimales). Chaque chiffre est cliquable et ouvre la liste correspondante.
 - Calculs côté serveur avec les droits de l'utilisateur et les sociétés choisies en haut à droite : rien n'est contourné.
 - Sur téléphone (écran étroit), le menu standard d'Odoo reste utilisé.
+- **Formulaires et listes** (thème `tpt_ui/static/src/theme/`) : fiches en cartes, champs encadrés, champs obligatoires marqués d'un trait vert, onglets soulignés, encadré des totaux, listes avec en-têtes clairs. Pas de fausses lignes d'exemple dans les listes vides.
+- **Fiche client** : pays Tunisie par défaut, « Matricule fiscal » avec exemple, gouvernorat masqué pour la Tunisie, textes d'aide en français.
+- **Société** : bloc en haut du menu pour passer de TPT à TPT Négoce, voir « Toutes les sociétés » (consolidé), ou « Ajouter une société » (administrateurs).
+- Listes de devis : celles de toute l'équipe (filtre « Mes devis » retiré).
+- Correctif : la liste de prix par défaut était en USD (créée avant le passage en TND) ; `tpt_base` la met en TND, avec un test.
+- Démo locale : `scripts/dev/demo_data.py` (données inventées, base `tpt_demo` uniquement). Captures : `docs/captures/`.
 - Plus tard : « Commandes web » (phase 4) et « Exports comptable » (phase 2) s'ajouteront au menu.
 
 ## À valider par vous
@@ -63,3 +69,7 @@ Reste à vérifier sur le serveur : `odoo neutralize` sur la copie temporaire (c
 - [ ] Les 5 rôles et leurs droits (tableau dans `addons/tpt_base/security/roles.xml`).
 - [ ] Rétention des sauvegardes : 7 jours, 4 semaines, 12 mois.
 - [ ] Liste de ce qui est journalisé (`addons/tpt_base/data/auditlog_rules.xml`).
+
+## À valider par l'expert-comptable (phase 2)
+- [ ] Préfixes des factures par société (aujourd'hui FAC/2026/… dans les deux sociétés).
+- [ ] TVA par catégorie de produit : 7 % machines, 19 % pièces et consommables (la démo met tout à 19 %).

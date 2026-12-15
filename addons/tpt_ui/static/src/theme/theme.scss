@@ -1,0 +1,198 @@
+// =============================================================================
+// Thème TPT : formulaires, tableaux, boutons plus lisibles et mieux organisés.
+// Uniquement de la mise en forme : aucun champ ni comportement n'est modifié ici.
+// =============================================================================
+$tpt-primary: #1d8a7a;
+$tpt-primary-soft: rgba(29, 138, 122, 0.08);
+$tpt-ink: #1f2f33;
+$tpt-muted: #66777b;
+$tpt-line: #e2e8ea;
+$tpt-field-bg: #fbfcfc;
+
+// --- Boutons -----------------------------------------------------------------
+.o_web_client .btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+.o_web_client .btn-secondary {
+    background: #fff;
+    border-color: $tpt-line;
+    color: $tpt-ink;
+    &:hover { background: $tpt-primary-soft; border-color: $tpt-primary; color: $tpt-primary; }
+}
+
+// --- Barre de contrôle (titre, recherche, boutons Nouveau) ---------------------
+.o_control_panel {
+    background: #fff;
+    border-bottom: 1px solid $tpt-line;
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+
+    .breadcrumb-item.active, .o_last_breadcrumb_item {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: $tpt-ink;
+    }
+    .o_searchview {
+        border-radius: 8px;
+        border-color: $tpt-line;
+        background: $tpt-field-bg;
+    }
+}
+
+// --- Formulaires ---------------------------------------------------------------
+.o_form_view {
+    .o_form_sheet_bg {
+        background: $o-webclient-background-color;
+    }
+    .o_form_sheet {
+        border: 1px solid $tpt-line;
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(18, 52, 59, 0.05);
+    }
+
+    // Titre (numéro du document, nom du client)
+    .oe_title h1, .oe_title .o_field_widget[name="name"] {
+        color: $tpt-ink;
+    }
+
+    // Libellés : plus discrets, la valeur saisie ressort
+    .o_inner_group .o_form_label,
+    .o_inner_group .o_cell.o_wrap_label label {
+        color: $tpt-muted;
+        font-weight: 500;
+    }
+
+    // Champs à saisir encadrés (lisibles d'un coup d'œil), uniquement dans les groupes
+    .o_inner_group .o_field_widget:not(.o_readonly_modifier):not(.o_field_boolean):not(.o_field_radio):not(.o_field_many2many_tags):not(.o_field_html) .o_input {
+        border: 1px solid $tpt-line;
+        border-radius: 8px;
+        background: $tpt-field-bg;
+        padding: 0.3rem 0.55rem;
+        &:hover { border-color: darken($tpt-line, 12%); }
+        &:focus { border-color: $tpt-primary; box-shadow: 0 0 0 3px $tpt-primary-soft; background: #fff; }
+    }
+    .o_inner_group .o_field_many2one .o_input_dropdown .o_dropdown_button { right: 0.5rem; }
+    .o_inner_group .o_field_many2many_tags .o_field_many2many_selection {
+        border: 1px solid $tpt-line;
+        border-radius: 8px;
+        background: $tpt-field-bg;
+        padding: 0.15rem 0.4rem;
+    }
+
+    // Champ obligatoire vide : repère doux au lieu du rouge
+    .o_required_modifier .o_input {
+        border-left: 3px solid $tpt-primary !important;
+    }
+
+    // Groupes plus aérés
+    .o_inner_group > .o_wrap_field, .o_inner_group .o_cell {
+        padding-top: 0.2rem;
+        padding-bottom: 0.2rem;
+    }
+    .o_horizontal_separator, .o_group .o_horizontal_separator {
+        color: $tpt-primary;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.04em;
+        border-bottom: 1px solid $tpt-line;
+        padding-bottom: 0.25rem;
+    }
+
+    // Onglets
+    .o_notebook .nav-tabs {
+        border-bottom: 1px solid $tpt-line;
+        .nav-link {
+            border: 0;
+            border-bottom: 3px solid transparent;
+            color: $tpt-muted;
+            font-weight: 500;
+            &:hover { color: $tpt-primary; }
+            &.active {
+                color: $tpt-primary;
+                border-bottom-color: $tpt-primary;
+                background: transparent;
+            }
+        }
+    }
+
+    // Boutons intelligents (Ventes, Factures...) en haut de la fiche
+    .oe_button_box .oe_stat_button {
+        border-radius: 10px;
+        &:hover { background: $tpt-primary-soft; }
+        .o_button_icon { color: $tpt-primary; }
+    }
+
+    // Totaux du devis / de la facture
+    .oe_subtotal_footer, .o_tax_totals {
+        background: $tpt-field-bg;
+        border: 1px solid $tpt-line;
+        border-radius: 10px;
+        padding: 0.5rem 1rem;
+    }
+}
+
+// Étapes (Devis > Envoyé > Commande) : étape en cours bien visible
+.o_statusbar_status .o_arrow_button_current {
+    background: $tpt-primary !important;
+    color: #fff !important;
+    &::after { border-left-color: $tpt-primary !important; }
+}
+
+// --- Tableaux (listes) --------------------------------------------------------
+.o_list_renderer .o_list_table {
+    thead th {
+        background: #f6f9f9;
+        color: $tpt-muted;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        border-bottom: 1px solid $tpt-line;
+    }
+    tbody .o_data_row {
+        > td { padding-top: 0.55rem; padding-bottom: 0.55rem; border-color: #eef2f3; }
+        &:hover > td { background: $tpt-primary-soft; }
+    }
+    tfoot td { font-weight: 600; background: #f6f9f9; }
+}
+
+// Lignes de commande / facture dans les formulaires : en-tête du même style
+.o_form_view .o_field_x2many_list .o_list_table thead th {
+    text-transform: none;
+}
+
+// --- Cartes (vue kanban) -----------------------------------------------------
+.o_kanban_renderer .o_kanban_record {
+    border-radius: 10px;
+    border: 1px solid $tpt-line;
+    &:hover { border-color: $tpt-primary; }
+}
+
+// --- Badges d'état ------------------------------------------------------------
+.o_field_badge .badge, .o_list_renderer .badge {
+    border-radius: 999px;
+    padding: 0.3em 0.7em;
+    font-weight: 500;
+}
+
+// --- Panneau de messages (chatter) à droite : plus étroit, le formulaire respire ---
+.o_form_view.o_xxl_form_view .o-mail-Form-chatter.o-aside {
+    flex: 0 0 380px !important;
+    width: 380px !important;
+    max-width: 380px !important;
+    border-left: 1px solid $tpt-line;
+    background: #fff;
+}
+.o_form_view .o_form_sheet_bg {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+// --- Listes vides : pas de fausses lignes d'exemple (« REF0001 », montants en $) ---
+.o_view_sample_data {
+    .o_list_table tbody, .o_list_table tfoot, .o_kanban_record, .o_graph_renderer canvas, .o_pivot table {
+        visibility: hidden;
+    }
+}

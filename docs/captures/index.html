@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERP TPT : nouvelle interface</title>
+<meta name="claude:search" content="Présentation en captures d'écran de la nouvelle interface d'un ERP Odoo en français et en dinars : tableau de bord, menu latéral avec changement de société, fiche client, devis, factures. Le lecteur fait défiler les écrans et lit ce qui a changé sur chacun. Page claire, bandeau vert pétrole, captures en grand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e8eef0);--mute:light-dark(#5a6670,#9fb0b6);--line:light-dark(#e3e8ea,#26323a);--brand:#12343b;--acc:#1d8a7a;--hi:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--brand);color:#fff;padding:40px 16px 0}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:700}
+header p{max-width:68ch;margin:0 0 28px;color:#cfe3e0;font-size:17px}
+.hero{display:block;width:100%;border-radius:12px 12px 0 0;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.kpi{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 28px}
+.kpi span{background:rgba(255,255,255,.1);border-radius:8px;padding:8px 14px;font-weight:600}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px;align-items:start}
+@media(max-width:860px){.row{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:28px;line-height:1.15;margin:0 0 12px}
+ul{padding-left:20px;margin:0}li{margin:6px 0}
+img.s{width:100%;border:1px solid var(--line);border-radius:10px;display:block}
+.note{background:var(--hi);color:#101418;border-radius:10px;padding:20px 24px;margin:0}
+.note h2{margin-top:0}
+footer{padding:32px 0;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Un ERP plus simple : tout en français, tout en dinars</h1>
+<p>Un menu à gauche toujours visible, un tableau de bord comme page d'accueil, et des formulaires plus clairs. Vous passez de TPT à TPT Négoce en un clic, ou vous voyez les deux sociétés ensemble.</p>
+<div class="kpi"><span>Menu latéral par rôle</span><span>Changement de société en 1 clic</span><span>Montants en DT</span><span>Formulaires en cartes</span></div>
+<img class="hero" src="01-tableau-de-bord.png" alt="Tableau de bord : ventes du mois, à encaisser, livraisons, devis, ruptures, graphique 6 mois">
+</div></header>
+<main class="w" id="ecrans"></main>
+<div class="w"><section><div class="note">
+<h2>Pourquoi des captures et pas un lien vers l'ERP ?</h2>
+<p>Cette version tourne sur mon poste de développement, avec des données fictives. L'ouvrir sur Internet irait contre vos règles de sécurité (HTTPS, 2FA, pas d'accès extérieur à une instance de test). Vous pourrez l'utiliser en vrai sur <strong>https://erp.tptnegoce.tn</strong> après l'installation sur le serveur (Étape B).</p>
+</div></section></div>
+<footer class="w">Données de démonstration inventées (clients, produits, montants). Phase 1, décembre 2026.</footer>
+<script>
+{
+const S=[
+["02-fiche-client.png","Fiche client : l'essentiel d'abord",["Choix Personne ou Société, puis nom, e-mail, téléphone","Adresse tunisienne : pays Tunisie par défaut, pas de gouvernorat obligatoire","« Matricule fiscal » avec un exemple de format","Champs encadrés, obligatoires marqués d'un trait vert","Historique et messages à droite, sans gêner la saisie"]],
+["03-devis.png","Devis : lignes et totaux lisibles",["Étapes en haut à droite : Devis, Envoyé, Commande client","Boutons d'action groupés : Envoyer, Imprimer, Confirmer","Lignes de produits avec la TVA en pastille","Encadré des totaux : HT, TVA, total en DT"]],
+["04-liste-factures.png","Factures : une liste qui se lit d'un coup d'œil",["Échéances en retard en rouge","Hors taxes et total en DT, statut en pastille","Les deux sociétés ensemble quand « Toutes les sociétés » est choisi"]],
+["05-facture.png","Facture : même présentation que le devis",["Client, dates et devise en haut","Montant dû mis en avant","Boutons Payer, Avoir, Imprimer à portée de main"]],
+["06-menu-reduit.png","Menu réduit : plus de place pour travailler",["Un clic sur « » » réduit le menu en icônes","Le choix est retenu d'une visite à l'autre","La liste des devis montre ceux de toute l'équipe"]]
+];
+document.getElementById('ecrans').innerHTML=S.map(([f,t,l])=>`<section><div class="row"><div><h2>${t}</h2><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div><img class="s" src="${f}" alt="${t}" loading="lazy"></div></section>`).join('');
+}
+</script>
+</body>
+</html>

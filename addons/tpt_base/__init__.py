@@ -22,9 +22,22 @@ def _set_french(env):
     env["ir.module.module"].search([("state", "=", "installed")])._update_translations(["fr_FR"])
     env["ir.default"].set("res.partner", "lang", "fr_FR")
     env["ir.default"].set("res.partner", "tz", "Africa/Tunis")
+    # Nouveaux clients et fournisseurs : Tunisie par défaut
+    env["ir.default"].set("res.partner", "country_id", env.ref("base.tn").id)
     partners = env["res.users"].with_context(active_test=False).search([]).partner_id
     partners |= env.ref(COMPANY_XMLIDS[0]).partner_id | env.ref(COMPANY_XMLIDS[1]).partner_id
     partners.write({"lang": "fr_FR", "tz": "Africa/Tunis"})
+
+
+def _pricelists_in_tnd(env):
+    """Listes de prix en dinars.
+
+    La liste de prix par défaut est créée par Odoo avant le passage des sociétés en TND (donc en USD) :
+    les devis seraient alors en dollars.
+    """
+    tnd = env.ref("base.TND")
+    pricelists = env["product.pricelist"].with_context(active_test=False).search([("currency_id", "!=", tnd.id)])
+    pricelists.write({"currency_id": tnd.id})
 
 
 def _post_init_hook(env):
@@ -40,6 +53,7 @@ def _post_init_hook(env):
     tnd.active = True
     companies = env.ref(COMPANY_XMLIDS[0]) | env.ref(COMPANY_XMLIDS[1])
     companies.filtered(lambda c: c.currency_id != tnd).write({"currency_id": tnd.id})
+    _pricelists_in_tnd(env)
 
     if hasattr(env.registry, "_auto_install_template"):
         # Le plan sera chargé en fin de chargement du registre (registre complet).

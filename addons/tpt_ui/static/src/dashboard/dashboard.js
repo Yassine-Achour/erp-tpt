@@ -30,6 +30,11 @@ export class TptDashboard extends Component {
         return MONTHS[m - 1] + (withYear ? " " + y : "");
     }
 
+    frDate(isoDate) {
+        const [y, m, d] = isoDate.split("-");
+        return `${d}/${m}/${y}`;
+    }
+
     get bars() {
         const rows = this.state.data.sales_6_months || [];
         const max = Math.max(1, ...rows.map((r) => Math.abs(r.amount)));
