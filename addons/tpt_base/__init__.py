@@ -13,6 +13,20 @@ def _load_tn_chart(env):
             env["account.chart.template"].try_loading("tn", company)
 
 
+def _set_french(env):
+    """Français par défaut (traductions de tous les modules installés) et fuseau Tunis.
+
+    Les modules installés plus tard chargent automatiquement le français, car la langue est active.
+    """
+    env["res.lang"]._activate_lang("fr_FR")
+    env["ir.module.module"].search([("state", "=", "installed")])._update_translations(["fr_FR"])
+    env["ir.default"].set("res.partner", "lang", "fr_FR")
+    env["ir.default"].set("res.partner", "tz", "Africa/Tunis")
+    partners = env["res.users"].with_context(active_test=False).search([]).partner_id
+    partners |= env.ref(COMPANY_XMLIDS[0]).partner_id | env.ref(COMPANY_XMLIDS[1]).partner_id
+    partners.write({"lang": "fr_FR", "tz": "Africa/Tunis"})
+
+
 def _post_init_hook(env):
     """À l'installation : monnaie TND et plan comptable tunisien.
 
@@ -21,6 +35,7 @@ def _post_init_hook(env):
     chargement, après nos données (constaté en Odoo 19, account/models/ir_module.py).
     On remplace cette programmation par le plan tunisien pour les deux sociétés.
     """
+    _set_french(env)
     tnd = env.ref("base.TND")
     tnd.active = True
     companies = env.ref(COMPANY_XMLIDS[0]) | env.ref(COMPANY_XMLIDS[1])

@@ -22,6 +22,14 @@ class TestTptSetup(TransactionCase):
             self.assertEqual(company.chart_template, "tn")
             self.assertEqual(company.account_fiscal_country_id, self.env.ref("base.tn"))
 
+    def test_french_by_default(self):
+        """Interface en français, fuseau Tunis, montants en dinars à 3 décimales."""
+        self.assertTrue(self.env["res.lang"]._lang_get("fr_FR").active)
+        self.assertEqual(self.env.ref("base.user_admin").lang, "fr_FR")
+        self.assertEqual(self.env.ref("base.user_admin").tz, "Africa/Tunis")
+        self.assertEqual(self.env["ir.default"]._get("res.partner", "lang"), "fr_FR")
+        self.assertEqual(self.tnd.decimal_places, 3)
+
     def test_company_isolation(self):
         """Un utilisateur limité à TPT ne lit pas les contacts propres à TPT Négoce."""
         partner = self.env["res.partner"].create({"name": "Client Négoce", "company_id": self.negoce.id})
