@@ -40,7 +40,7 @@
         <field name="name">Production 3D</field>
         <field name="sequence">30</field>
         <field name="privilege_id" ref="privilege_tpt_role"/>
-        <field name="comment">Devis et suivi de l'impression 3D (droits complétés en phase 5).</field>
+        <field name="comment">Équipe impression 3D : ventes et stock (pas de module de calcul de prix d'impression).</field>
         <field name="implied_ids" eval="[
             (4, ref('sales_team.group_sale_salesman_all_leads')),
             (4, ref('stock.group_stock_user')),

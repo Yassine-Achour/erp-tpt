@@ -111,15 +111,8 @@ Ce qui existe dans `l10n_tn` officiel (vérifié dans le code 19.0) :
   - les demandes de devis et les messages du site deviennent des pistes dans le CRM ou des devis dans Odoo.
   - Les règles du `CLAUDE.md` de ce site sont respectées : on ajoute des tables, sans jamais rien supprimer.
 
-## 7. Module impression 3D (phase 5)
-Module `tpt_print3d` :
-- machines (coût horaire, amortissement) ;
-- matières (prix au kg) ;
-- finitions ;
-- calcul du devis à partir des grammes, du temps d'impression, de la machine et de la finition ;
-- génération d'une ligne de devis Odoo.
-
-**Il me faut votre formule actuelle pour l'impression à la demande.** Votre réponse 20 concerne la revente d'articles.
+## 7. Module impression 3D : abandonné
+Décision du gérant (déc. 2026) : pas de module de calcul du prix d'impression 3D (ancienne phase 5). Aucun travail sur cette partie. Les ventes PixLab (matériel et consommables 3D) restent gérées comme les autres articles.
 
 ## 8. Sécurité
 - HTTPS partout (Caddy, Let's Encrypt).
@@ -163,6 +156,6 @@ Faire les 5 phases en 4 semaines, avec les fêtes, n'est pas réaliste sans risq
 |---|---|---|
 | **Démarrage mi-janvier** | Phase 1 (infra, sécurité, sauvegardes) + Phase 2 (comptabilité validée) + Phase 3 réduite (articles, clients, fournisseurs, stock d'ouverture et soldes au 31/12 depuis PROGIT) + Point de Vente | ~15/01/2027 |
 | Lot 2 | Connecteur pixlab.tn, puis tptnegoce.tn | fin janvier – février |
-| Lot 3 | Module 3D, historique PROGIT, El Fatoora (dès l'inscription TTN obtenue) | février – mars |
+| Lot 3 | Historique PROGIT, El Fatoora (dès l'inscription TTN obtenue) | février – mars |
 
 Jusqu'au lot 2, les commandes web sont saisies ou importées dans Odoo une fois par jour.
