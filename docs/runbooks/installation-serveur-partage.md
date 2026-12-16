@@ -20,7 +20,7 @@ git clone https://github.com/Yassine-Achour/erp-tpt.git /opt/erp-tpt
 bash /opt/erp-tpt/scripts/server/bootstrap-shared.sh
 chown -R deploy:deploy /opt/erp-tpt
 ```
-Le script vérifie d'abord trois choses : les ports 8069 et 8072 sont libres, nginx tourne, et il reste au moins 8 Go de disque. **Il s'arrête sans rien modifier** si l'une d'elles échoue. Ensuite, il ajoute Docker, restic, un swap de 4 Go et l'utilisateur `deploy`. Il ne touche ni à nginx, ni au pare-feu, ni à SSH, ni aux bases des sites.
+Le script vérifie d'abord trois choses : les ports 8069 et 8072 sont libres, nginx tourne, et il reste au moins 8 Go de disque. **Il s'arrête sans rien modifier** si l'une d'elles échoue. Il s'arrête aussi s'il reste moins de 12 Go de disque ou moins de 2,5 Go de mémoire libre (dans ce cas, passez d'abord en 8 Go). Ensuite, il ajoute Docker (un Docker déjà présent n'est ni modifié ni redémarré), restic, msmtp (sans remplacer le sendmail utilisé par les sites), un swap de 4 Go et l'utilisateur `deploy`. Il ne touche ni à nginx, ni au pare-feu, ni à SSH, ni aux bases des sites.
 
 ## 3. Secrets (jamais dans git)
 ```bash
@@ -66,7 +66,7 @@ Si `nginx -t` affiche une erreur, **ne rechargez pas**. Supprimez le lien et env
 5. Dans **Settings → Branches**, protégez `main` : pull request obligatoire, CI verte.
 
 ## 7. Premier déploiement
-Sur GitHub, ouvrez **Actions → Déploiement**. Approuvez le dernier déploiement, ou relancez-le. Cela :
+Sur GitHub, ouvrez **Actions → Déploiement**. Plusieurs déploiements attendent depuis les derniers envois : **annulez les anciens** (« Cancel workflow ») et **approuvez seulement le plus récent**. Cela :
 - installe Odoo ;
 - crée les deux sociétés ;
 - vérifie que https://erp.tptnegoce.tn répond.
