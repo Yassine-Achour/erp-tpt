@@ -5,4 +5,9 @@
         <field name="model_id" ref="model_tpt_payment_installment"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_tpt_all_sales_company" model="ir.rule">
+        <field name="name">Toutes les ventes : sociétés de l'utilisateur</field>
+        <field name="model_id" ref="model_tpt_all_sales"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

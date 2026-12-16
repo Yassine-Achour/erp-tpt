@@ -14,6 +14,7 @@ SIDEBAR = [
     ("Ventes", [
         ("customers", "Clients", "fa-users", ["account.menu_account_customer", "contacts.res_partner_menu_contacts"]),
         ("quotes", "Devis", "fa-file-text-o", ["sale.menu_sale_quotations"]),
+        ("all_sales", "Toutes les ventes", "fa-list-alt", ["tpt_facturation.menu_all_sales"]),
         ("orders", "Commandes", "fa-shopping-cart", ["sale.menu_sale_order"]),
         ("pos", "Caisse magasin", "fa-calculator", ["point_of_sale.menu_pos_dashboard"]),
         ("pos_orders", "Tickets de caisse", "fa-ticket", ["point_of_sale.menu_point_ofsale"]),
@@ -221,3 +222,22 @@ class TptUi(models.AbstractModel):
                 "action": self._act("Ruptures de stock", "product.product", dom),
             }
         return res
+
+
+# Libellés d'Odoo trompeurs, renommés à l'installation / mise à jour de tpt_ui.
+RENAMED_ACTIONS = {
+    # La liste « Commandes » du Point de Vente contient les tickets de caisse, pas les commandes clients.
+    "point_of_sale.action_pos_pos_form": {"en_US": "Till tickets", "fr_FR": "Tickets de caisse"},
+}
+
+
+class TptUiLabels(models.AbstractModel):
+    _inherit = "tpt.ui"
+
+    @api.model
+    def _tpt_rename_labels(self):
+        for xmlid, names in RENAMED_ACTIONS.items():
+            action = self.env.ref(xmlid, raise_if_not_found=False)
+            if action:
+                action.sudo().update_field_translations("name", names)
+        return True

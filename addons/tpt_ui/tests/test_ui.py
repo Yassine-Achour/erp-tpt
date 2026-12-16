@@ -258,3 +258,7 @@ class TestTptUi(TransactionCase):
         self.assertNotIn('alt="Signature"', html)
         move.tpt_set_stamp("none")
         self.assertFalse(move.tpt_stamp or move.tpt_signature)
+
+    def test_pos_orders_renamed(self):
+        action = self.env.ref("point_of_sale.action_pos_pos_form")
+        self.assertEqual(action.with_context(lang="fr_FR").name, "Tickets de caisse")

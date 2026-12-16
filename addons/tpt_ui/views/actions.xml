@@ -8,4 +8,7 @@
     <record id="sale.action_quotations" model="ir.actions.act_window">
         <field name="context">{}</field>
     </record>
+
+    <!-- « Commandes » de la caisse -> « Tickets de caisse » (voir RENAMED_ACTIONS). -->
+    <function model="tpt.ui" name="_tpt_rename_labels"/>
 </odoo>

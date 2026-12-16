@@ -109,11 +109,12 @@ class TestTptFacturation(TransactionCase):
         move = self._invoice()
         move.action_post()
         Inst = self.env["tpt.payment.installment"]
-        late = Inst.create({"move_id": move.id, "due_date": fields.Date.today() - relativedelta(days=5),
+        today = fields.Date.context_today(Inst)  # date locale (Tunis), comme le calcul du retard
+        late = Inst.create({"move_id": move.id, "due_date": today - relativedelta(days=5),
                             "amount": 100.0, "method": "traite", "reference": "T-001"})
-        soon = Inst.create({"move_id": move.id, "due_date": fields.Date.today() + relativedelta(days=2),
+        soon = Inst.create({"move_id": move.id, "due_date": today + relativedelta(days=2),
                             "amount": 50.0, "method": "cheque"})
-        far = Inst.create({"move_id": move.id, "due_date": fields.Date.today() + relativedelta(days=40),
+        far = Inst.create({"move_id": move.id, "due_date": today + relativedelta(days=40),
                            "amount": 89.0, "method": "cheque"})
         self.assertTrue(late.is_late)
         self.assertEqual(late.days_late, 5)
@@ -139,3 +140,40 @@ class TestTptFacturation(TransactionCase):
         html = self.env["ir.actions.report"]._render_qweb_html("account.report_invoice", move.ids)[0].decode()
         self.assertIn("Échéancier de paiement", html)
         self.assertIn("TR-42", html)
+
+    # --- Toutes les ventes --------------------------------------------------------------------
+
+    def test_all_sales_list(self):
+        direct = self._invoice()
+        direct.action_post()
+        product = self.env["product.product"].create({"name": "Article commande", "type": "consu", "list_price": 50})
+        order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [Command.create({"product_id": product.id, "product_uom_qty": 2, "price_unit": 50,
+                                           "tax_id": [Command.clear()]} if "tax_id" in self.env["sale.order.line"]._fields
+                                          else {"product_id": product.id, "product_uom_qty": 2, "price_unit": 50,
+                                                "tax_ids": [Command.clear()]})],
+        })
+        order.action_confirm()
+        order_invoice = order._create_invoices()
+        order_invoice.action_post()
+        self.env.flush_all()
+        Sales = self.env["tpt.all.sales"]
+        rows = Sales.search([("partner_id", "=", self.partner.id)])
+        by_ref = {r.reference: r for r in rows}
+        # Facture directe : une ligne, reste dû = total
+        self.assertIn(direct.name, by_ref)
+        self.assertEqual(by_ref[direct.name].source, "invoice")
+        self.assertAlmostEqual(by_ref[direct.name].amount_due, direct.amount_total)
+        # Commande : une ligne ; sa facture n'apparaît pas une seconde fois
+        self.assertIn(order.name, by_ref)
+        self.assertEqual(by_ref[order.name].source, "order")
+        self.assertTrue(by_ref[order.name].invoiced)
+        self.assertNotIn(order_invoice.name, by_ref)
+        action = by_ref[order.name].action_open_source()
+        self.assertEqual((action["res_model"], action["res_id"]), ("sale.order", order.id))
+        # Timbre fiscal sur la facture de la commande : le total suit la facture, jamais de reste négatif
+        row = by_ref[order.name]
+        self.assertAlmostEqual(row.amount_total, order_invoice.amount_total)
+        self.assertAlmostEqual(row.amount_due, order_invoice.amount_total)
+        self.assertGreaterEqual(row.amount_due, 0.0)

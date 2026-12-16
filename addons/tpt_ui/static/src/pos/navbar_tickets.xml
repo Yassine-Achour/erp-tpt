@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Caisse : l'onglet « Commandes » d'Odoo liste les tickets de caisse (pas les commandes clients). -->
+    <t t-name="tpt_ui.NavbarTickets" t-inherit="point_of_sale.Navbar" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('orders-button')]//span" position="replace">
+            <span>Tickets</span>
+        </xpath>
+    </t>
+</templates>

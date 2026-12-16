@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_all_sales_list" model="ir.ui.view">
+        <field name="name">tpt.all.sales.list</field>
+        <field name="model">tpt.all.sales</field>
+        <field name="arch" type="xml">
+            <list string="Toutes les ventes" create="0" edit="0" delete="0"
+                  decoration-danger="amount_due &gt; 0" decoration-muted="amount_due == 0">
+                <field name="date"/>
+                <field name="reference"/>
+                <field name="source" widget="badge" decoration-info="source == 'order'"
+                       decoration-success="source == 'pos'" decoration-warning="source == 'invoice'"/>
+                <field name="partner_id"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="amount_paid" sum="Payé"/>
+                <field name="amount_due" sum="Reste dû"/>
+                <field name="invoiced" optional="show"/>
+                <button name="action_open_source" type="object" string="Ouvrir" icon="fa-external-link" class="btn-link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_all_sales_form" model="ir.ui.view">
+        <field name="name">tpt.all.sales.form</field>
+        <field name="model">tpt.all.sales</field>
+        <field name="arch" type="xml">
+            <form string="Vente" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_open_source" type="object" string="Ouvrir le document" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="reference"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="source"/>
+                            <field name="date"/>
+                            <field name="partner_id"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount_total"/>
+                            <field name="amount_paid"/>
+                            <field name="amount_due"/>
+                            <field name="invoiced"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_all_sales_search" model="ir.ui.view">
+        <field name="name">tpt.all.sales.search</field>
+        <field name="model">tpt.all.sales</field>
+        <field name="arch" type="xml">
+            <search string="Toutes les ventes">
+                <field name="partner_id"/>
+                <field name="reference"/>
+                <field name="user_id"/>
+                <filter name="due" string="Reste à payer" domain="[('amount_due', '&gt;', 0)]"/>
+                <filter name="not_invoiced" string="Non facturées" domain="[('invoiced', '=', False)]"/>
+                <separator/>
+                <filter name="orders" string="Commandes" domain="[('source', '=', 'order')]"/>
+                <filter name="pos" string="Tickets de caisse" domain="[('source', '=', 'pos')]"/>
+                <filter name="invoices" string="Factures directes" domain="[('source', '=', 'invoice')]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_source" string="Origine" context="{'group_by': 'source'}"/>
+                    <filter name="group_partner" string="Client" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_user" string="Vendeur" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_month" string="Mois" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_all_sales" model="ir.actions.act_window">
+        <field name="name">Toutes les ventes</field>
+        <field name="res_model">tpt.all.sales</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune vente pour l'instant</p>
+            <p>Commandes confirmées, tickets de caisse et factures directes apparaissent ici.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_all_sales" name="Toutes les ventes" parent="sale.sale_order_menu"
+              action="action_all_sales" sequence="0"
+              groups="sales_team.group_sale_salesman,account.group_account_invoice"/>
+</odoo>
