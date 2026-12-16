@@ -24,6 +24,7 @@
             "tpt_ui/static/src/dashboard/*",
             "tpt_ui/static/src/theme/*",
             "tpt_ui/static/src/help/*",
+            "tpt_ui/static/src/report/*",
         ],
         "point_of_sale._assets_pos": [
             "tpt_ui/static/src/pos/*",

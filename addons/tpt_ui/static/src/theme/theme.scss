@@ -210,3 +210,89 @@ $tpt-field-bg: #fbfcfc;
 .o_field_image img.o_tpt_image_pick {
     cursor: pointer;
 }
+
+// =============================================================================
+// Visibilité renforcée (demande du gérant, 16/12/2026) : champs à saisir, boutons et
+// fonctions qu'Odoo ne montre qu'au survol (icônes seules) rendus visibles.
+// =============================================================================
+$tpt-field-border: #b9c6ca;
+
+// Champs à saisir : bordure nette, fond blanc
+.o_form_view .o_inner_group .o_field_widget:not(.o_readonly_modifier):not(.o_field_boolean):not(.o_field_radio):not(.o_field_many2many_tags):not(.o_field_html) .o_input,
+.o_form_view .o_inner_group .o_field_many2many_tags .o_field_many2many_selection,
+.modal .o_inner_group .o_field_widget:not(.o_readonly_modifier):not(.o_field_boolean):not(.o_field_radio):not(.o_field_html) .o_input {
+    border: 1px solid $tpt-field-border !important;
+    background: #fff !important;
+    border-radius: 8px;
+    padding: 0.3rem 0.55rem;
+    &:focus { border-color: $tpt-primary !important; box-shadow: 0 0 0 3px $tpt-primary-soft; }
+}
+// Titre à saisir (nom du client, du produit…) : trait sous le champ
+.o_form_view .oe_title .o_field_widget:not(.o_readonly_modifier) .o_input {
+    border-bottom: 2px solid $tpt-field-border !important;
+    &:focus { border-bottom-color: $tpt-primary !important; }
+}
+// Zones de texte libre (conditions générales, notes) : cadre pointillé
+.o_form_view .o_field_html:not(.o_readonly_modifier) .note-editable,
+.o_form_view .o_field_html:not(.o_readonly_modifier) .odoo-editor-editable,
+.o_form_view .o_field_text:not(.o_readonly_modifier) textarea {
+    border: 1px dashed $tpt-field-border;
+    border-radius: 8px;
+    padding: 0.4rem 0.6rem;
+    min-height: 3rem;
+    background: #fff;
+}
+// Ligne en cours de saisie dans un tableau (lignes de devis / facture)
+.o_list_renderer .o_selected_row .o_field_widget:not(.o_readonly_modifier) .o_input {
+    border: 1px solid $tpt-field-border;
+    border-radius: 6px;
+    background: #fff;
+    padding: 0.15rem 0.35rem;
+}
+// Texte d'aide des champs vides plus lisible
+.o_web_client .o_input::placeholder { color: #8a989c; opacity: 1; }
+
+// Boutons secondaires : bordure et relief visibles
+.o_web_client .btn-secondary,
+.o_web_client .btn-light:not(.o_select_file_button):not(.o_clear_file_button):not(.o_dropdown_button) {
+    border: 1px solid #c3ced1;
+    box-shadow: 0 1px 1px rgba(18, 52, 59, 0.06);
+}
+// Liens d'action des tableaux (« Ajouter un produit », « Ajouter une ligne »…) : soulignés et en gras
+.o_field_x2many_list_row_add a, .o_field_x2many_list_row_add button,
+.o_x2m_control_panel .o_cp_buttons .btn-link {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+// Enregistrer / Annuler (icônes nuage et flèche seules chez Odoo) : avec leur texte
+.o_form_button_save, .o_form_button_cancel {
+    border: 1px solid #c3ced1 !important;
+    border-radius: 8px !important;
+    padding: 0.15rem 0.55rem !important;
+    margin-left: 0.25rem;
+}
+.o_form_button_save {
+    background: $tpt-primary !important;
+    color: #fff !important;
+    &::after { content: " Enregistrer"; font-weight: 600; font-size: 0.85rem; }
+}
+.o_form_button_cancel::after { content: " Annuler"; font-weight: 500; font-size: 0.85rem; }
+
+// Roue dentée à côté du titre (Dupliquer, Archiver, Supprimer…) : avec le mot « Actions »
+.o_control_panel .o_cp_action_menus .dropdown-toggle {
+    border: 1px solid #c3ced1;
+    border-radius: 8px;
+    padding: 0.1rem 0.5rem;
+    &::after { content: " Actions"; font-size: 0.85rem; font-weight: 500; border: 0; margin: 0; vertical-align: 0; }
+}
+
+// Petits « ? » d'aide des champs : bien visibles
+.o_form_view .o_form_label sup, .o_form_view label sup, .modal .o_form_label sup {
+    color: $tpt-primary;
+    font-weight: 700;
+}
+
+// Aperçu PDF avant impression
+.o_tpt_pdf_preview .modal-body { padding-top: 0.5rem; }

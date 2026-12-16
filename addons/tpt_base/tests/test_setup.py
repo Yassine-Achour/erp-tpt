@@ -120,3 +120,7 @@ class TestTptSetup(TransactionCase):
             "company_ids": [(6, 0, companies.ids)],
             "group_ids": [(4, self.env.ref(role_xmlid).id)],
         })
+
+    def test_report_url_internal(self):
+        """Les PDF lisent leurs styles à l'adresse interne du conteneur (sinon : PDF sans mise en page)."""
+        self.assertEqual(self.env["ir.config_parameter"].sudo().get_param("report.url"), "http://127.0.0.1:8069")

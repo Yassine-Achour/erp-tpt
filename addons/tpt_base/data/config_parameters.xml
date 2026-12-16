@@ -13,4 +13,9 @@
 
     <!-- Pas d'inscription libre sur l'ERP (sur invitation uniquement) -->
     <function model="ir.config_parameter" name="set_param" eval="('auth_signup.invitation_scope', 'b2b')"/>
+
+    <!-- PDF (factures, devis, tickets) : wkhtmltopdf tourne dans le conteneur Odoo et doit y
+         lire les styles. L'adresse publique (web.base.url) n'y est pas joignable (port publié sur
+         l'hôte, ou HTTPS via nginx) : sans ce réglage, le PDF sort sans mise en page. -->
+    <function model="ir.config_parameter" name="set_param" eval="('report.url', 'http://127.0.0.1:8069')"/>
 </odoo>

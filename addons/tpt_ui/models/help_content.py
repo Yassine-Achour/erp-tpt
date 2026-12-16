@@ -183,7 +183,7 @@ TOPICS = {
             "Sinon : Facturation > Factures clients > « Nouveau », choisissez le client et ajoutez les lignes avec « Ajouter une ligne ».",
             "Vérifiez la Date de facturation et l'Échéance.",
             "Cliquez sur « Confirmer » : la facture reçoit son numéro définitif (FAC/…) et passe en « Comptabilisé ».",
-            "« Envoyer » pour l'e-mail au client, « Imprimer » pour le PDF. Les deux proposent « Avec cachet » (décoché par défaut) pour ajouter le cachet de la société.",
+            "« Envoyer » pour l'e-mail au client, « Imprimer » pour le PDF (il s'ouvre d'abord en aperçu ; imprimez ou téléchargez avec les boutons en haut à droite de l'aperçu). Les deux proposent « Avec cachet » (décoché par défaut) pour ajouter le cachet de la société.",
             "Quand le client paie : bouton « Payer » (voir Paiements).",
         ],
         "tips": [

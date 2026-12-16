@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="tpt_ui.PdfPreviewDialog">
+        <Dialog title="props.title" size="'xl'" contentClass="'o_tpt_pdf_preview'">
+            <div class="alert alert-info py-2 mb-2 small">
+                Aperçu du document. Pour l'imprimer ou l'enregistrer, utilisez les boutons
+                <i class="fa fa-print"/> (imprimer) et <i class="fa fa-download"/> (télécharger) en haut à droite de l'aperçu.
+            </div>
+            <iframe class="w-100 border rounded" t-att-src="viewerUrl" style="height: 75vh;"/>
+            <t t-set-slot="footer">
+                <button class="btn btn-secondary" t-on-click="props.close">Fermer</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>
