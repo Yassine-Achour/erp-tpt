@@ -231,3 +231,30 @@ class TestTptUi(TransactionCase):
         move.invalidate_recordset()
         self.assertFalse(move.invoice_pdf_report_id)
         self.assertFalse(stamped())
+
+    def test_stamp_and_signature_choice(self):
+        """Cachet seulement ou cachet + signature (caisse et impression)."""
+        png = (
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+        )
+        self.env.company.write({"tpt_stamp": png, "tpt_signature": png})
+        partner = self.env["res.partner"].create({"name": "Client signature"})
+        move = self.env["account.move"].create({
+            "move_type": "out_invoice",
+            "partner_id": partner.id,
+            "invoice_line_ids": [(0, 0, {"name": "Article", "quantity": 1, "price_unit": 100, "tax_ids": [(6, 0, [])]})],
+        })
+        move.action_post()
+        self.assertTrue(move.tpt_company_has_signature)
+        move.tpt_set_stamp("stamp_signature")
+        self.assertTrue(move.tpt_stamp and move.tpt_signature)
+        html = str(self.env["ir.actions.report"]._render_qweb_html("account.report_invoice", move.ids)[0])
+        self.assertIn('alt="Signature"', html)
+        self.assertIn("Cachet et signature", html)
+        move.tpt_set_stamp("stamp")
+        self.assertTrue(move.tpt_stamp)
+        self.assertFalse(move.tpt_signature)
+        html = str(self.env["ir.actions.report"]._render_qweb_html("account.report_invoice", move.ids)[0])
+        self.assertNotIn('alt="Signature"', html)
+        move.tpt_set_stamp("none")
+        self.assertFalse(move.tpt_stamp or move.tpt_signature)

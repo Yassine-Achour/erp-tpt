@@ -7,10 +7,13 @@
                         t-on-click="() => doInvoicePrint.call()">
                     <i t-attf-class="fa {{doInvoicePrint.status === 'loading' ? 'fa-fw fa-spin fa-circle-o-notch' : 'fa-file-text-o'}} me-1"/>Imprimer la facture
                 </button>
-                <label class="tpt-stamp-switch form-check form-switch d-flex align-items-center gap-2 fs-5 mb-0 ms-1">
-                    <input type="checkbox" class="form-check-input" t-att-checked="tptStamp.value"
-                           t-on-change="(ev) => this.onTptStampChange(ev)"/>
-                    <span>Facture avec cachet (impression et e-mail)</span>
+                <label t-if="tptStamp.choices.length > 1" class="tpt-stamp-choice d-flex align-items-center gap-2 fs-5 mb-0">
+                    <span class="text-nowrap">Facture (impression et e-mail) :</span>
+                    <select class="form-select" t-on-change="(ev) => this.onTptStampChange(ev)">
+                        <t t-foreach="tptStamp.choices" t-as="choice" t-key="choice.id">
+                            <option t-att-value="choice.id" t-att-selected="choice.id === tptStamp.mode" t-esc="choice.label"/>
+                        </t>
+                    </select>
                 </label>
             </t>
         </xpath>

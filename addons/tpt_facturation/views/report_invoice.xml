@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Échéancier imprimé sur la facture quand le client paie en plusieurs fois. -->
+    <template id="report_invoice_document_tpt_installments" inherit_id="account.report_invoice_document">
+        <xpath expr="//div[@id='payment_term']" position="after">
+            <div t-if="o.tpt_installment_ids" id="tpt_installments" class="mt-3 avoid-page-break-inside">
+                <strong>Échéancier de paiement</strong>
+                <table class="table table-sm o_main_table mt-1" style="width: auto; min-width: 60%;">
+                    <thead>
+                        <tr>
+                            <th class="text-start">Échéance</th>
+                            <th class="text-start">Moyen</th>
+                            <th class="text-start">Référence</th>
+                            <th class="text-end">Montant</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="o.tpt_installment_ids.sorted(lambda l: (l.due_date, l.sequence))" t-as="inst">
+                            <td><span t-field="inst.due_date"/></td>
+                            <td><span t-field="inst.method"/></td>
+                            <td><span t-field="inst.reference"/></td>
+                            <td class="text-end"><span t-field="inst.amount"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </xpath>
+    </template>
+</odoo>

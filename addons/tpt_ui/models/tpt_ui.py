@@ -23,6 +23,7 @@ SIDEBAR = [
         ("invoices", "Factures clients", "fa-file-o", ["account.menu_action_move_out_invoice_type"]),
         ("refunds", "Avoirs", "fa-undo", ["account.menu_action_move_out_refund_type"]),
         ("payments", "Paiements", "fa-money", ["account.menu_action_account_payments_receivable"]),
+        ("installments", "Échéances clients", "fa-calendar-check-o", ["tpt_facturation.menu_installments"]),
     ]),
     ("Achats", [
         ("vendors", "Fournisseurs", "fa-building-o",

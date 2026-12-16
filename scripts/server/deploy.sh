@@ -26,7 +26,7 @@ COMPOSE=(docker compose -f compose.yaml -f compose.server.yaml)
 # 3. Mise à jour des modules (Odoo arrêté pendant l'opération)
 "${COMPOSE[@]}" stop odoo
 # Modules maison : installés s'ils sont nouveaux (-i), mis à jour sinon (-u).
-MODULES="tpt_base tpt_ui"
+MODULES="tpt_base tpt_ui tpt_facturation"
 INSTALL=""; UPDATE=""
 for m in $MODULES; do
   STATE=$("${COMPOSE[@]}" exec -T db psql -U "$POSTGRES_USER" -d "$ODOO_DB_NAME" -tAc \

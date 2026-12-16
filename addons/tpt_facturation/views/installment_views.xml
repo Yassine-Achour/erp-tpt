@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Liste des échéances (menu Facturation > Échéances clients, et onglet de la facture) -->
+    <record id="view_installment_list" model="ir.ui.view">
+        <field name="name">tpt.payment.installment.list</field>
+        <field name="model">tpt.payment.installment</field>
+        <field name="arch" type="xml">
+            <list string="Échéances clients" decoration-danger="is_late" decoration-success="state == 'paid'"
+                  decoration-warning="state == 'unpaid'" decoration-muted="state == 'paid'">
+                <field name="due_date"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="method"/>
+                <field name="reference" optional="show"/>
+                <field name="bank" optional="hide"/>
+                <field name="has_guarantee" string="Garantie" widget="boolean" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount" sum="Total"/>
+                <field name="is_late" column_invisible="1"/>
+                <field name="days_late" string="Retard (j)" optional="show" invisible="not is_late"/>
+                <field name="state" widget="badge" decoration-info="state == 'todo'" decoration-success="state == 'paid'"
+                       decoration-danger="state == 'unpaid'"/>
+                <field name="company_id" column_invisible="1"/>
+                <button name="action_register_payment" type="object" string="Encaisser" icon="fa-money"
+                        class="btn-link" invisible="state != 'todo'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_installment_form" model="ir.ui.view">
+        <field name="name">tpt.payment.installment.form</field>
+        <field name="model">tpt.payment.installment</field>
+        <field name="arch" type="xml">
+            <form string="Échéance">
+                <header>
+                    <button name="action_register_payment" type="object" string="Encaisser" class="btn-primary"
+                            invisible="state != 'todo'"/>
+                    <button name="action_mark_paid" type="object" string="Marquer payée (sans écriture)"
+                            invisible="state != 'todo'" groups="account.group_account_manager"/>
+                    <button name="action_mark_unpaid" type="object" string="Impayée (rejet)"
+                            invisible="state == 'unpaid'"/>
+                    <button name="action_reset_todo" type="object" string="Remettre à encaisser"
+                            invisible="state == 'todo'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="todo,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <div class="o_stat_info"><span class="o_stat_text">Facture</span></div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="En retard" bg_color="text-bg-danger" invisible="not is_late"/>
+                    <widget name="web_ribbon" title="Payée" bg_color="text-bg-success" invisible="state != 'paid'"/>
+                    <widget name="web_ribbon" title="Impayée" bg_color="text-bg-warning" invisible="state != 'unpaid'"/>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="move_id" readonly="id"/>
+                            <field name="partner_id"/>
+                            <field name="due_date"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount"/>
+                            <field name="is_late" invisible="1"/>
+                            <field name="days_late" invisible="not is_late"/>
+                        </group>
+                        <group>
+                            <field name="method"/>
+                            <field name="reference" invisible="method not in ('traite', 'cheque')"/>
+                            <field name="bank" invisible="method not in ('traite', 'cheque', 'virement')"/>
+                            <field name="paid_date" invisible="state != 'paid'"/>
+                            <field name="payment_id" invisible="not payment_id"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Garantie (scan de la traite ou du chèque)">
+                        <field name="guarantee_attachment_ids" widget="many2many_binary" nolabel="1" colspan="2"/>
+                    </group>
+                    <field name="note" placeholder="Remarque (ex. chèque déposé à la banque le…)"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_installment_search" model="ir.ui.view">
+        <field name="name">tpt.payment.installment.search</field>
+        <field name="model">tpt.payment.installment</field>
+        <field name="arch" type="xml">
+            <search string="Échéances">
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <field name="reference"/>
+                <filter name="todo" string="À encaisser" domain="[('state', '=', 'todo')]"/>
+                <filter name="late" string="En retard" domain="[('is_late', '=', True)]"/>
+                <filter name="this_week" string="Cette semaine"
+                        domain="[('state', '=', 'todo'), ('due_date', '&lt;=', (context_today() + relativedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <filter name="unpaid" string="Impayées" domain="[('state', '=', 'unpaid')]"/>
+                <filter name="paid" string="Payées" domain="[('state', '=', 'paid')]"/>
+                <separator/>
+                <filter name="no_guarantee" string="Sans garantie scannée" domain="[('has_guarantee', '=', False)]"/>
+                <separator/>
+                <filter name="due_date" string="Date d'échéance" date="due_date"/>
+                <group>
+                    <filter name="group_partner" string="Client" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_month" string="Mois" context="{'group_by': 'due_date:month'}"/>
+                    <filter name="group_method" string="Moyen de paiement" context="{'group_by': 'method'}"/>
+                    <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_installment_calendar" model="ir.ui.view">
+        <field name="name">tpt.payment.installment.calendar</field>
+        <field name="model">tpt.payment.installment</field>
+        <field name="arch" type="xml">
+            <calendar string="Échéances" date_start="due_date" color="state" mode="month" quick_create="0">
+                <field name="partner_id"/>
+                <field name="amount"/>
+                <field name="method"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="action_installments" model="ir.actions.act_window">
+        <field name="name">Échéances clients</field>
+        <field name="res_model">tpt.payment.installment</field>
+        <field name="view_mode">list,calendar,form</field>
+        <field name="context">{'search_default_todo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune échéance</p>
+            <p>Ouvrez une facture payée en plusieurs fois, onglet « Échéancier », puis « Générer l'échéancier ».</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_installments" name="Échéances clients" parent="account.menu_finance_receivables"
+              action="action_installments" sequence="25" groups="account.group_account_invoice"/>
+
+    <!-- Fenêtre « Générer l'échéancier » -->
+    <record id="view_installment_wizard_form" model="ir.ui.view">
+        <field name="name">tpt.installment.wizard.form</field>
+        <field name="model">tpt.installment.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Générer l'échéancier">
+                <field name="move_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="amount_to_split"/>
+                        <field name="count"/>
+                        <field name="method"/>
+                    </group>
+                    <group>
+                        <field name="first_date"/>
+                        <field name="interval_months"/>
+                        <field name="replace"/>
+                    </group>
+                </group>
+                <div class="text-muted">
+                    Le montant est partagé en parts égales ; la dernière échéance absorbe l'arrondi.
+                    Vous pouvez ensuite modifier chaque échéance (date, montant, n° de traite, scan).
+                </div>
+                <footer>
+                    <button name="action_generate" type="object" string="Générer" class="btn-primary"/>
+                    <button special="cancel" string="Annuler"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
