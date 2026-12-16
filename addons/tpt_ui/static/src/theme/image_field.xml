@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="tpt_ui.ImageField" t-inherit="web.ImageField" t-inherit-mode="extension">
+        <xpath expr="//img" position="attributes">
+            <attribute name="t-on-click">(ev) => this.tptPickImage(ev)</attribute>
+            <attribute name="t-att-title">tptCanPick ? "Cliquer pour choisir une image" : undefined</attribute>
+            <attribute name="t-att-class">(imgClass || '') + (tptCanPick ? ' o_tpt_image_pick' : '')</attribute>
+        </xpath>
+    </t>
+</templates>

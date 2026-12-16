@@ -196,3 +196,17 @@ $tpt-field-bg: #fbfcfc;
         visibility: hidden;
     }
 }
+
+// Champs image modifiables : boutons « Modifier » / « Effacer » toujours visibles, image cliquable.
+.o_form_view .o_field_image .o_image_uploader_container,
+.modal .o_field_image .o_image_uploader_container {
+    opacity: 1 !important;
+    // La bande des boutons couvre les petites images (logo) : le clic passe à l'image, sauf sur les boutons.
+    pointer-events: none;
+    .btn {
+        pointer-events: auto;
+    }
+}
+.o_field_image img.o_tpt_image_pick {
+    cursor: pointer;
+}
