@@ -16,7 +16,10 @@ git checkout --quiet --force "$SHA"
 set -a; . ./.env; set +a
 REPO=$(git config --get remote.origin.url | sed -E 's#.*github.com[:/](.+)\.git$#\1#; s#.*github.com[:/](.+)$#\1#' | tr 'A-Z' 'a-z')
 export ERP_IMAGE="ghcr.io/$REPO:$SHA"
-echo "${GHCR_TOKEN:?}" | docker login ghcr.io -u deploy --password-stdin >/dev/null
+# Image publique : la connexion à ghcr.io n'est faite que si un jeton est fourni (runner GitHub).
+if [ -n "${GHCR_TOKEN:-}" ]; then
+  echo "$GHCR_TOKEN" | docker login ghcr.io -u deploy --password-stdin >/dev/null
+fi
 COMPOSE=(docker compose -f compose.yaml -f compose.server.yaml)
 "${COMPOSE[@]}" pull odoo
 
