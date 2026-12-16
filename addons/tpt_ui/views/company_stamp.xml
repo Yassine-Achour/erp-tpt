@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_tpt_stamp" model="ir.ui.view">
+        <field name="name">res.company.form.tpt.stamp</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='general_info']" position="after">
+                <page string="Cachet" name="tpt_stamp">
+                    <group>
+                        <field name="tpt_stamp" widget="image" options="{'size': [0, 160]}"/>
+                    </group>
+                    <div class="text-muted">
+                        Scannez ou photographiez le cachet sur fond blanc, idéalement en PNG à fond transparent.
+                        Il s'imprime en bas à droite des factures et avoirs validés (pas sur les brouillons).
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Cachet de la société en bas des factures et avoirs validés. -->
+    <template id="report_invoice_document_tpt_stamp" inherit_id="account.report_invoice_document">
+        <xpath expr="//div[@id='payment_term']" position="after">
+            <div t-if="o.company_id.tpt_stamp and o.state == 'posted'" id="tpt_stamp"
+                 class="clearfix mt-3 avoid-page-break-inside">
+                <div class="float-end text-center" style="width: 6cm;">
+                    <div class="small text-muted">Cachet et signature</div>
+                    <img t-att-src="image_data_uri(o.company_id.tpt_stamp)" alt="Cachet"
+                         style="max-height: 3.5cm; max-width: 6cm;"/>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

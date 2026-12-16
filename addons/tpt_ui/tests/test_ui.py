@@ -190,3 +190,23 @@ class TestTptUi(TransactionCase):
         lines = self.env["account.bank.statement.line"].search(action["domain"])
         self.assertEqual(sorted(lines.mapped("amount")), [-20.0, 5.0])
         self.assertIn(session.name + "-out-Fournitures", lines.mapped("payment_ref"))
+
+    def test_invoice_stamp(self):
+        """Le cachet de la société s'imprime sur la facture validée, pas sur le brouillon."""
+        png = (
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+        )
+        self.env.company.tpt_stamp = png
+        partner = self.env["res.partner"].create({"name": "Client cachet"})
+        move = self.env["account.move"].create({
+            "move_type": "out_invoice",
+            "partner_id": partner.id,
+            "invoice_line_ids": [(0, 0, {"name": "Article", "quantity": 1, "price_unit": 100, "tax_ids": [(6, 0, [])]})],
+        })
+        report = self.env["ir.actions.report"]
+        html = str(report._render_qweb_html("account.report_invoice", move.ids)[0])
+        self.assertNotIn("tpt_stamp", html)
+        move.action_post()
+        html = str(report._render_qweb_html("account.report_invoice", move.ids)[0])
+        self.assertIn('id="tpt_stamp"', html)
+        self.assertIn("Cachet et signature", html)

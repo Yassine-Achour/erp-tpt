@@ -387,6 +387,8 @@ TOPICS = {
             "Menu Gestion > Paramètres : les réglages de chaque application (Ventes, Facturation, Point de vente…).",
             "Société (logo, adresse, matricule fiscal imprimés sur les documents) : Paramètres > Utilisateurs & Sociétés > Sociétés, ouvrez la société.",
             "Caisse magasin : Paramètres > Point de vente, pour les moyens de paiement, le ticket et son QR code.",
+            "Cachet sur les factures : Paramètres > Utilisateurs & Sociétés > Sociétés, ouvrez la société, onglet « Cachet », ajoutez l'image. Il s'imprime en bas des factures et avoirs validés.",
+            "Modèle des factures (agencement, police, couleurs, pied de page) : Paramètres > Paramètres généraux > « Configurer la mise en page du document ».",
             "Les employés : voir la fiche « Utilisateurs et rôles ».",
         ],
         "tips": ["Ajoutez le logo de chaque société : il s'imprime sur les devis, factures et tickets de caisse."],
