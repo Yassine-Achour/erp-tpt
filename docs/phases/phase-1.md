@@ -94,3 +94,16 @@ Reste à vérifier sur le serveur : `odoo neutralize` sur la copie temporaire (c
 - [ ] Timbre fiscal : montant (1 DT), application à toutes les factures clients, clients exonérés, factures de la caisse (aujourd'hui sans timbre), avoirs (l'avoir reprend la ligne de timbre de la facture), factures fournisseurs (non gérées automatiquement).
 - [ ] Signature image sur les factures : valeur juridique d'une signature scannée (différente de la signature électronique El Fatoora / TTN).
 - [ ] Échéancier : traitement comptable des traites et chèques remis en garantie (effets à recevoir, remise à l'encaissement), à préciser.
+
+## Mise en production (17/12/2026)
+Installation faite par Claude avec l'autorisation écrite du gérant, après snapshot Hetzner et ajout du DNS `erp`.
+- Préparation non destructive (`bootstrap-shared.sh`) : Docker, swap, utilisateur `deploy`. Aucun service des sites redémarré.
+- `.env` généré sur le serveur (mots de passe aléatoires). Mot de passe `admin` aléatoire, conservé sur le serveur.
+- nginx : fichier séparé `erp.tptnegoce.tn` (test puis reload), certificat HTTPS pour ce seul nom.
+- Image CI `a1f7e38` : `tpt_base`, `tpt_ui`, `tpt_facturation` installés, deux sociétés, 2FA obligatoire, adresse publique `https://erp.tptnegoce.tn`.
+- Sites contrôlés en 200 avant, pendant et après.
+
+Reste à faire (par le gérant) :
+- [ ] Mot de passe SMTP dans le `.env` du serveur, puis redémarrer Odoo (codes 2FA et e-mails).
+- [ ] Storage Box + activation des sauvegardes automatiques.
+- [ ] Runner GitHub et environnement `production` (approbation) pour les mises à jour suivantes.
