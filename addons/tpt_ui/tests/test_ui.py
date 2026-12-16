@@ -3,6 +3,7 @@ from datetime import timedelta
 from odoo import fields
 from odoo.tests import TransactionCase, tagged
 
+from ..models.help_content import GUIDES, TOPICS
 from ..models.tpt_ui import SIDEBAR
 
 
@@ -119,3 +120,39 @@ class TestTptUi(TransactionCase):
     def test_quotes_list_shows_everyone(self):
         for xmlid in ("sale.action_quotations_with_onboarding", "sale.action_quotations"):
             self.assertNotIn("my_quotation", self.env.ref(xmlid).context or "")
+
+    # --- Aide intégrée -------------------------------------------------
+    def test_help_covers_every_screen(self):
+        """Chaque écran du menu latéral a sa fiche ; chaque guide ne cite que des fiches existantes."""
+        for _title, items in SIDEBAR:
+            for key, *_rest in items:
+                if key != "help":
+                    self.assertIn(key, TOPICS, f"Pas de fiche d'aide pour « {key} »")
+        for gkey, _title, group, _intro, lessons in GUIDES:
+            self.assertTrue(self.env.ref(group, raise_if_not_found=False), gkey)
+            for k in lessons:
+                self.assertIn(k, TOPICS, f"Guide {gkey} : fiche « {k} » inconnue")
+        for k, t in TOPICS.items():
+            self.assertTrue(t["title"] and t["purpose"] and t["steps"], k)
+
+    def test_help_follows_roles(self):
+        sales = self._user("vente.aide", "tpt_base.group_role_sales", self.tpt)
+        help_ = self.env["tpt.ui"].with_user(sales).get_help()
+        self.assertIn("quotes", help_["topics"])
+        self.assertIn("start", help_["topics"])
+        self.assertNotIn("purchases", help_["topics"])
+        self.assertNotIn("settings", help_["topics"])
+        guides = {g["key"] for g in help_["guides"]}
+        self.assertIn("vente", guides)
+        self.assertNotIn("finance", guides)
+        # Le bouton « ? » retrouve la fiche à partir de l'écran affiché
+        quotes_action = self.env.ref("sale.menu_sale_quotations").action
+        self.assertEqual(help_["by_action"][str(quotes_action.id)], "quotes")
+        self.assertEqual(help_["by_model"]["res.partner"], "customers")
+
+    def test_director_gets_every_guide(self):
+        director = self._user("gerant.aide", "tpt_base.group_role_director", self.both)
+        guides = {g["key"] for g in self.env["tpt.ui"].with_user(director).get_help()["guides"]}
+        self.assertEqual(guides, {g[0] for g in GUIDES})
+        keys = self._keys(director)
+        self.assertIn("help", keys)

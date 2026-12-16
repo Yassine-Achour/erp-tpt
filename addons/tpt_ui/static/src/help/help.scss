@@ -1,0 +1,98 @@
+// Aide intégrée : bouton « ? », fenêtre et page des guides.
+$tpt-teal: #1d8a7a;
+$tpt-dark: #12343b;
+
+.o_tpt_help_btn .btn-link {
+    color: $tpt-dark;
+    font-weight: 600;
+    text-decoration: none;
+    &:hover { color: $tpt-teal; }
+}
+
+.o_tpt_help_topic {
+    h3 { font-size: 1.35rem; font-weight: 700; color: $tpt-dark; display: flex; align-items: center; gap: .6rem; margin-bottom: .4rem; }
+    h4 { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #5a6670; margin: 1.1rem 0 .5rem; }
+}
+.o_tpt_help_num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2rem; height: 2rem; border-radius: 50%;
+    background: $tpt-teal; color: #fff; font-size: 1rem; flex: none;
+}
+.o_tpt_help_purpose { font-size: 1.05rem; color: #33424a; margin-bottom: .2rem; }
+.o_tpt_help_steps {
+    counter-reset: step; list-style: none; padding-left: 0; margin: 0;
+    li {
+        counter-increment: step; position: relative; padding: .55rem .75rem .55rem 2.6rem;
+        border-bottom: 1px solid #e8eef0; font-size: 1rem;
+        &::before {
+            content: counter(step); position: absolute; left: .5rem; top: .5rem;
+            width: 1.6rem; height: 1.6rem; border-radius: 50%;
+            background: rgba($tpt-teal, .12); color: $tpt-teal; font-weight: 700;
+            display: flex; align-items: center; justify-content: center; font-size: .85rem;
+        }
+    }
+}
+.o_tpt_help_tips { padding-left: 1.2rem; li { margin: .3rem 0; } }
+.o_tpt_help_warn {
+    margin-top: 1rem; padding: .75rem 1rem; border-radius: 10px;
+    background: #fff6d6; border: 1px solid #f3d36b; color: #5a4300;
+    ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+}
+
+.o_tpt_help_others {
+    margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #e8eef0;
+    display: flex; flex-wrap: wrap; gap: .4rem; align-items: center;
+}
+.o_tpt_help_chip {
+    border: 1px solid #d5dee1; border-radius: 999px; background: #fff; color: $tpt-dark;
+    &:hover, &.active { border-color: $tpt-teal; color: $tpt-teal; background: rgba($tpt-teal, .06); }
+}
+
+html .o_web_client > .o_action_manager > .o_action.o_tpt_help_page, .o_tpt_help_page {
+    flex-direction: row;
+    display: flex; height: 100%; overflow: hidden; background: #f3f6f7;
+}
+.o_tpt_help_nav {
+    width: 260px; flex: none; padding: 1.5rem 1rem; background: #fff; border-right: 1px solid #e3e8ea; overflow-y: auto;
+    h2 { font-size: 1.1rem; font-weight: 700; color: $tpt-dark; }
+}
+.o_tpt_help_navitem {
+    display: block; width: 100%; text-align: left; border: 0; background: none;
+    padding: .55rem .75rem; border-radius: 8px; color: $tpt-dark; font-weight: 600; margin-bottom: .15rem;
+    &:hover { background: #eef4f4; }
+    &.active { background: $tpt-teal; color: #fff; }
+}
+.o_tpt_help_hint {
+    margin-top: 1.5rem; padding: .75rem; border-radius: 8px; background: #eef4f4; font-size: .85rem; color: #33424a;
+}
+.o_tpt_help_main { flex: 1 1 auto; overflow-y: auto; padding: 1.5rem 2rem 3rem; }
+.o_tpt_help_head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem;
+    h1 { font-size: 1.9rem; font-weight: 700; color: $tpt-dark; margin-bottom: .3rem; }
+}
+.o_tpt_help_toc {
+    columns: 2 220px; background: #fff; border-radius: 12px; padding: 1rem 1rem 1rem 2.2rem;
+    border: 1px solid #e3e8ea; margin-bottom: 1.25rem;
+    a { color: $tpt-teal; font-weight: 600; }
+}
+.o_tpt_help_card {
+    background: #fff; border: 1px solid #e3e8ea; border-radius: 12px; padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem; max-width: 900px; scroll-margin-top: 1rem;
+}
+
+@media (max-width: 767.98px) {
+    html .o_web_client > .o_action_manager > .o_action.o_tpt_help_page, .o_tpt_help_page { flex-direction: column; overflow-y: auto; }
+    .o_tpt_help_nav { width: auto; border-right: 0; border-bottom: 1px solid #e3e8ea; }
+    .o_tpt_help_main { overflow: visible; padding: 1rem; }
+}
+
+// Impression : seulement le guide, une leçon ne se coupe pas entre deux pages.
+@media print {
+    body.o_web_client:has(.o_tpt_help_page) {
+        .o_navbar, .o_main_navbar, .o_tpt_sidebar, .o_tpt_help_nav, .o-mail-ChatWindowContainer { display: none !important; }
+        .o_action_manager, .o_tpt_help_page, .o_tpt_help_main { overflow: visible !important; height: auto !important; display: block !important; }
+        .o_tpt_help_main { padding: 0; }
+        .o_tpt_help_card { break-inside: avoid; border: 0; padding: 0 0 1rem; }
+    }
+    body.o_web_client:has(.o_tpt_help_page) { height: auto !important; overflow: visible !important; padding-left: 0 !important; }
+}

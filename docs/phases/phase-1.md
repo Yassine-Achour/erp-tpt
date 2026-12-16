@@ -60,6 +60,7 @@ Reste à vérifier sur le serveur : `odoo neutralize` sur la copie temporaire (c
 - **Société** : bloc en haut du menu pour passer de TPT à TPT Négoce, voir « Toutes les sociétés » (consolidé), ou « Ajouter une société » (administrateurs).
 - Listes de devis : celles de toute l'équipe (filtre « Mes devis » retiré).
 - Correctif : la liste de prix par défaut était en USD (créée avant le passage en TND) ; `tpt_base` la met en TND, avec un test.
+- **Aide intégrée** (demandée le 16/12/2026) : bouton « Aide » en haut à droite de chaque écran, qui ouvre la fiche de cet écran (but, étapes numérotées, astuces, points d'attention). Page « Guides d'utilisation » (menu Aide) : un cours par métier (Vendeur, Caisse magasin, Magasinier, Production 3D, Responsable finance, Gérant), imprimable en PDF. Chacun ne voit que les fiches des écrans auxquels son rôle donne accès. Contenu : `addons/tpt_ui/models/help_content.py`. Les fiches comptables renvoient à la phase 2 (expert-comptable) pour la TVA, le timbre et El Fatoora.
 - Démo locale : `scripts/dev/demo_data.py` (données inventées, base `tpt_demo` uniquement). Captures : `docs/captures/`.
 - Plus tard : « Commandes web » (phase 4) et « Exports comptable » (phase 2) s'ajouteront au menu.
 

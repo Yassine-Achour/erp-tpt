@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_help" model="ir.actions.client">
+        <field name="name">Guides d'utilisation</field>
+        <field name="tag">tpt_ui.help</field>
+    </record>
+
+    <menuitem id="menu_help" name="Aide" action="action_help"
+              sequence="900" groups="base.group_user"/>
+</odoo>

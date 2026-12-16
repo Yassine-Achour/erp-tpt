@@ -2,6 +2,8 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
 
+from .help_content import ALWAYS, GUIDES, TOPICS
+
 # Menu latéral : (rubrique, [(clé, libellé, icône, [menus Odoo candidats])]).
 # Un élément n'apparaît que si l'utilisateur voit le menu Odoo correspondant :
 # les droits restent ceux des rôles (tpt_base/security/roles.xml), rien n'est contourné.
@@ -38,6 +40,9 @@ SIDEBAR = [
         ("invoice_report", "Analyse des factures", "fa-line-chart", ["account.menu_action_account_invoice_report_all"]),
         ("settings", "Paramètres", "fa-cog", ["base.menu_administration"]),
     ]),
+    ("Aide", [
+        ("help", "Guides d'utilisation", "fa-life-ring", ["tpt_ui.menu_help"]),
+    ]),
 ]
 
 OPEN_STATES = ("not_paid", "partial")
@@ -56,22 +61,70 @@ class TptUi(models.AbstractModel):
             menu = menu.parent_id
         return True
 
-    @api.model
-    def get_sidebar(self):
+    def _visible_entries(self):
+        """{clé du menu latéral: menu Odoo} pour les entrées que l'utilisateur voit."""
         visible = self.env["ir.ui.menu"]._visible_menu_ids()
-        sections = []
-        for title, items in SIDEBAR:
-            entries = []
-            for key, label, icon, xmlids in items:
+        found = {}
+        for _title, items in SIDEBAR:
+            for key, _label, _icon, xmlids in items:
                 for xmlid in xmlids:
                     menu = self.env.ref(xmlid, raise_if_not_found=False)
                     # Un menu racine (application) n'a pas d'action : le client web ouvre son premier sous-menu.
                     if menu and (menu.action or not menu.parent_id) and self._chain_visible(menu, visible):
-                        entries.append({"key": key, "label": label, "icon": icon, "menu_id": menu.id})
+                        found[key] = menu
                         break
+        return found
+
+    @api.model
+    def get_sidebar(self):
+        found = self._visible_entries()
+        sections = []
+        for title, items in SIDEBAR:
+            entries = [
+                {"key": key, "label": label, "icon": icon, "menu_id": found[key].id}
+                for key, label, icon, _xmlids in items if key in found
+            ]
             if entries:
                 sections.append({"title": title, "items": entries})
         return sections
+
+    # ------------------------------------------------------------------ aide
+    @api.model
+    def get_help(self):
+        """Fiches d'aide des écrans accessibles + guides des métiers de l'utilisateur.
+
+        by_action / by_model permettent au bouton « ? » d'ouvrir la fiche de l'écran affiché.
+        """
+        found = self._visible_entries()
+        keys = [k for k in TOPICS if k in ALWAYS or k in found]
+        topics = {
+            k: {
+                "key": k,
+                "title": t["title"],
+                "purpose": t["purpose"],
+                "steps": t["steps"],
+                "tips": t.get("tips", []),
+                "warnings": t.get("warnings", []),
+            }
+            for k, t in TOPICS.items() if k in keys
+        }
+        by_action = {}
+        for key, menu in found.items():
+            if key in topics and menu.action:
+                by_action[str(menu.action.id)] = key
+        by_model = {}
+        for key in keys:
+            for model in TOPICS[key].get("models", []):
+                by_model.setdefault(model, key)
+        user = self.env.user
+        everything = user.has_group("tpt_base.group_role_director") or user.has_group("base.group_system")
+        guides = []
+        for gkey, title, group, intro, lessons in GUIDES:
+            if everything or user.has_group(group):
+                lessons = [k for k in lessons if k in topics]
+                if lessons:
+                    guides.append({"key": gkey, "title": title, "intro": intro, "lessons": lessons})
+        return {"topics": topics, "guides": guides, "by_action": by_action, "by_model": by_model}
 
     # ------------------------------------------------------- tableau de bord
     def _act(self, name, model, domain, views=("list", "form")):

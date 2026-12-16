@@ -10,6 +10,7 @@
         "views/dashboard.xml",
         "views/partner.xml",
         "views/actions.xml",
+        "views/help.xml",
     ],
     "assets": {
         "web._assets_primary_variables": [
@@ -19,6 +20,7 @@
             "tpt_ui/static/src/sidebar/*",
             "tpt_ui/static/src/dashboard/*",
             "tpt_ui/static/src/theme/*",
+            "tpt_ui/static/src/help/*",
         ],
     },
     "post_init_hook": "_post_init_hook",

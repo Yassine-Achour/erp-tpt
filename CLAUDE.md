@@ -26,7 +26,7 @@ Module de calcul du prix d'impression 3D (ancienne phase 5) : **abandonné par l
 - `compose.yaml` (commun) + `compose.dev.yaml` (local = staging) ou `compose.server.yaml` (prod sur le serveur PARTAGÉ avec les sites : nginx existant + certbot pour erp.tptnegoce.tn, Odoo sur 127.0.0.1, plafonds mémoire). `compose.caddy.yaml` : seulement pour un futur serveur dédié.
 - Serveur prod : Hetzner CX23 159.69.25.234 (4 Go), partagé avec pixlab.tn et tptnegoce.tn. Installé et opéré par le gérant (`docs/runbooks/installation-serveur-partage.md`). Ne jamais rien proposer qui touche aux sites, à nginx (hors vhost erp), au pare-feu ou à SSH de ce serveur.
 - `config/odoo.conf.tmpl` est rendu au démarrage à partir des variables d'environnement (`docker/render_config.py`).
-- `tpt_base` : sociétés, rôles, sécurité, audit. `tpt_ui` : menu latéral + tableau de bord (page d'accueil). Ajouter une entrée de menu : liste `SIDEBAR` dans `addons/tpt_ui/models/tpt_ui.py`.
+- `tpt_base` : sociétés, rôles, sécurité, audit. `tpt_ui` : menu latéral + tableau de bord (page d'accueil) + aide intégrée. Ajouter une entrée de menu : liste `SIDEBAR` dans `addons/tpt_ui/models/tpt_ui.py`, et sa fiche d'aide dans `addons/tpt_ui/models/help_content.py` (un test l'exige). Aide : libellés de boutons Odoo exacts, rien sur la TVA/timbre/El Fatoora avant validation de la phase 2.
 - Modules maison : préfixe `tpt_`, version `19.0.x.y.z`, licence LGPL-3, tests dans `tests/` (`TransactionCase`, tag `tpt`).
 - API externe : **JSON-2 + clés API uniquement** (`/json/2/...`). Pas de XML-RPC ni de JSON-RPC. Un utilisateur technique par intégration, avec des droits minimaux.
 - Synchronisation : événements (actions automatisées) + `queue_job` avec retry. Pas de polling.

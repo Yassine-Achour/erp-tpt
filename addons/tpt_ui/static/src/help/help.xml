@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="tpt_ui.HelpTopic">
+        <article class="o_tpt_help_topic">
+            <h3><span t-if="props.number" class="o_tpt_help_num" t-esc="props.number"/><t t-esc="props.topic.title"/></h3>
+            <p class="o_tpt_help_purpose" t-esc="props.topic.purpose"/>
+            <h4>Étapes</h4>
+            <ol class="o_tpt_help_steps">
+                <li t-foreach="props.topic.steps" t-as="step" t-key="step_index" t-esc="step"/>
+            </ol>
+            <t t-if="props.topic.tips.length">
+                <h4>Astuces</h4>
+                <ul class="o_tpt_help_tips">
+                    <li t-foreach="props.topic.tips" t-as="tip" t-key="tip_index" t-esc="tip"/>
+                </ul>
+            </t>
+            <div t-if="props.topic.warnings.length" class="o_tpt_help_warn">
+                <strong><i class="fa fa-exclamation-triangle me-1"/>Attention</strong>
+                <ul>
+                    <li t-foreach="props.topic.warnings" t-as="w" t-key="w_index" t-esc="w"/>
+                </ul>
+            </div>
+        </article>
+    </t>
+
+    <t t-name="tpt_ui.HelpDialog">
+        <Dialog title="topic ? 'Aide : ' + topic.title : 'Aide'" size="'lg'">
+            <div class="o_tpt_help_dialog">
+                <HelpTopic t-if="topic" topic="topic"/>
+                <div t-else="">
+                    <p class="o_tpt_help_purpose">Choisissez un sujet :</p>
+                </div>
+                <div class="o_tpt_help_others">
+                    <span class="text-muted me-1">Autres sujets :</span>
+                    <button t-foreach="others" t-as="t" t-key="t.key" class="btn btn-sm o_tpt_help_chip"
+                            t-att-class="{ 'active': t.key === state.key }" t-on-click="() => this.show(t.key)" t-esc="t.title"/>
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="openGuides">
+                    <i class="fa fa-book me-1"/>Guides par métier
+                </button>
+                <button class="btn btn-secondary" t-on-click="props.close">Fermer</button>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="tpt_ui.HelpButton">
+        <div class="o_tpt_help_btn d-flex align-items-center">
+            <button class="btn btn-link px-2" title="Aide sur cet écran" aria-label="Aide sur cet écran" t-on-click="open">
+                <i class="fa fa-question-circle fa-lg"/><span class="ms-1 d-none d-md-inline">Aide</span>
+            </button>
+        </div>
+    </t>
+
+    <t t-name="tpt_ui.HelpPage">
+        <div class="o_action o_tpt_help_page">
+            <aside class="o_tpt_help_nav">
+                <h2>Guides par métier</h2>
+                <p class="text-muted small">Lisez le guide de votre métier comme un cours, dans l'ordre.</p>
+                <button t-foreach="state.help.guides" t-as="g" t-key="g.key" class="o_tpt_help_navitem"
+                        t-att-class="{ 'active': !state.all and g.key === state.guide }" t-on-click="() => this.pick(g.key)">
+                    <t t-esc="g.title"/>
+                </button>
+                <button class="o_tpt_help_navitem" t-att-class="{ 'active': state.all }" t-on-click="pickAll">
+                    Toutes les fiches
+                </button>
+                <div class="o_tpt_help_hint">
+                    <i class="fa fa-question-circle me-1"/>Sur chaque écran, le bouton <strong>Aide</strong> en haut à droite ouvre la fiche de cet écran.
+                </div>
+            </aside>
+            <main class="o_tpt_help_main">
+                <header class="o_tpt_help_head">
+                    <div>
+                        <h1 t-esc="state.all ? 'Toutes les fiches' : 'Guide : ' + guide.title"/>
+                        <p t-if="!state.all" class="o_tpt_help_purpose" t-esc="guide.intro"/>
+                        <p class="text-muted small mb-0"><t t-esc="lessons.length"/> leçons · ERP TPT</p>
+                    </div>
+                    <button class="btn btn-primary d-print-none" t-on-click="print">
+                        <i class="fa fa-print me-1"/>Imprimer / PDF
+                    </button>
+                </header>
+                <ol class="o_tpt_help_toc d-print-none">
+                    <li t-foreach="lessons" t-as="l" t-key="l.key"><a href="#" t-on-click.prevent="() => this.goto(l.key)" t-esc="l.title"/></li>
+                </ol>
+                <section t-foreach="lessons" t-as="l" t-key="l.key" t-att-id="'tpt-help-' + l.key" class="o_tpt_help_card">
+                    <HelpTopic topic="l" number="l_index + 1"/>
+                </section>
+            </main>
+        </div>
+    </t>
+</templates>

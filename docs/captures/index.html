@@ -50,6 +50,8 @@ const S=[
 ["03-devis.png","Devis : lignes et totaux lisibles",["Étapes en haut à droite : Devis, Envoyé, Commande client","Boutons d'action groupés : Envoyer, Imprimer, Confirmer","Lignes de produits avec la TVA en pastille","Encadré des totaux : HT, TVA, total en DT"]],
 ["04-liste-factures.png","Factures : une liste qui se lit d'un coup d'œil",["Échéances en retard en rouge","Hors taxes et total en DT, statut en pastille","Les deux sociétés ensemble quand « Toutes les sociétés » est choisi"]],
 ["05-facture.png","Facture : même présentation que le devis",["Client, dates et devise en haut","Montant dû mis en avant","Boutons Payer, Avoir, Imprimer à portée de main"]],
+["07-aide-ecran.png","Aide sur chaque écran",["Le bouton « Aide » en haut à droite ouvre la fiche de l'écran affiché","But de l'écran, étapes numérotées, astuces et points d'attention","Les autres sujets sont à un clic, en bas de la fenêtre"]],
+["08-guides.png","Guides par métier, comme un cours",["Vendeur, Caisse magasin, Magasinier, Production 3D, Finance, Gérant","Chacun ne voit que les écrans de son rôle","Bouton « Imprimer / PDF » pour le distribuer aux employés"]],
 ["06-menu-reduit.png","Menu réduit : plus de place pour travailler",["Un clic sur « » » réduit le menu en icônes","Le choix est retenu d'une visite à l'autre","La liste des devis montre ceux de toute l'équipe"]]
 ];
 document.getElementById('ecrans').innerHTML=S.map(([f,t,l])=>`<section><div class="row"><div><h2>${t}</h2><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div><img class="s" src="${f}" alt="${t}" loading="lazy"></div></section>`).join('');
