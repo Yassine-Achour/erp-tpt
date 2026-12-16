@@ -61,6 +61,8 @@ Reste à vérifier sur le serveur : `odoo neutralize` sur la copie temporaire (c
 - Listes de devis : celles de toute l'équipe (filtre « Mes devis » retiré).
 - Correctif : la liste de prix par défaut était en USD (créée avant le passage en TND) ; `tpt_base` la met en TND, avec un test.
 - **Aide intégrée** (demandée le 16/12/2026) : bouton « Aide » en haut à droite de chaque écran, qui ouvre la fiche de cet écran (but, étapes numérotées, astuces, points d'attention). Page « Guides d'utilisation » (menu Aide) : un cours par métier (Vendeur, Caisse magasin, Magasinier, Production 3D, Responsable finance, Gérant), imprimable en PDF. Chacun ne voit que les fiches des écrans auxquels son rôle donne accès. Contenu : `addons/tpt_ui/models/help_content.py`. Les fiches comptables renvoient à la phase 2 (expert-comptable) pour la TVA, le timbre et El Fatoora.
+- **Compléments du 16/12/2026** : fiches précises « Utilisateurs et rôles », « Tickets de caisse », « Sessions de caisse », « Mouvements de stock » ; guide Administrateur ; ces 4 écrans ajoutés au menu latéral. Sur la fiche utilisateur, « Rôle TPT » est désormais en tête (rubrique « Poste dans l'entreprise », liste « Choisir un poste »).
+- **Caisse vérifiée en conditions réelles (base de démo)** : ticket envoyé par e-mail (image du ticket) ; avec la case Facture cochée (cochée d'office quand un client est choisi), facture créée et envoyée avec le PDF ; QR code du ticket : ouvrir le lien crée la facture du ticket et affiche une page de téléchargement, sans connexion. Le QR code ne servira aux clients qu'une fois l'ERP en ligne (adresse = `web.base.url`).
 - Démo locale : `scripts/dev/demo_data.py` (données inventées, base `tpt_demo` uniquement). Captures : `docs/captures/`.
 - Plus tard : « Commandes web » (phase 4) et « Exports comptable » (phase 2) s'ajouteront au menu.
 
@@ -74,3 +76,5 @@ Reste à vérifier sur le serveur : `odoo neutralize` sur la copie temporaire (c
 ## À valider par l'expert-comptable (phase 2)
 - [ ] Préfixes des factures par société (aujourd'hui FAC/2026/… dans les deux sociétés).
 - [ ] TVA par catégorie de produit : 7 % machines, 19 % pièces et consommables (la démo met tout à 19 %).
+- [ ] Ticket de caisse : mentions obligatoires (raison sociale, matricule fiscal, adresse, n° de ticket). Ajouter le logo et l'adresse de chaque société dans Paramètres > Sociétés.
+- [ ] Factures créées par le client via le QR code du ticket : acceptées telles quelles, ou à désactiver (Paramètres > Point de vente) ?

@@ -16,6 +16,8 @@ SIDEBAR = [
         ("quotes", "Devis", "fa-file-text-o", ["sale.menu_sale_quotations"]),
         ("orders", "Commandes", "fa-shopping-cart", ["sale.menu_sale_order"]),
         ("pos", "Caisse magasin", "fa-calculator", ["point_of_sale.menu_pos_dashboard"]),
+        ("pos_orders", "Tickets de caisse", "fa-ticket", ["point_of_sale.menu_point_ofsale"]),
+        ("pos_sessions", "Sessions de caisse", "fa-clock-o", ["point_of_sale.menu_pos_session_all"]),
     ]),
     ("Facturation", [
         ("invoices", "Factures clients", "fa-file-o", ["account.menu_action_move_out_invoice_type"]),
@@ -34,10 +36,12 @@ SIDEBAR = [
         ("deliveries", "Livraisons", "fa-sign-out", ["stock.out_picking"]),
         ("receipts", "Réceptions", "fa-sign-in", ["stock.in_picking"]),
         ("inventory", "Inventaire", "fa-check-square-o", ["stock.menu_action_inventory_tree"]),
+        ("stock_moves", "Mouvements de stock", "fa-exchange", ["stock.stock_move_line_menu"]),
     ]),
     ("Gestion", [
         ("sales_report", "Analyse des ventes", "fa-bar-chart", ["sale.menu_reporting_sales"]),
         ("invoice_report", "Analyse des factures", "fa-line-chart", ["account.menu_action_account_invoice_report_all"]),
+        ("users", "Utilisateurs", "fa-user-plus", ["base.menu_action_res_users"]),
         ("settings", "Paramètres", "fa-cog", ["base.menu_administration"]),
     ]),
     ("Aide", [
@@ -120,7 +124,8 @@ class TptUi(models.AbstractModel):
         everything = user.has_group("tpt_base.group_role_director") or user.has_group("base.group_system")
         guides = []
         for gkey, title, group, intro, lessons in GUIDES:
-            if everything or user.has_group(group):
+            # Le gérant voit les guides de tous les postes ; le guide Administrateur reste aux administrateurs.
+            if user.has_group(group) or (everything and group.startswith("tpt_base.")):
                 lessons = [k for k in lessons if k in topics]
                 if lessons:
                     guides.append({"key": gkey, "title": title, "intro": intro, "lessons": lessons})

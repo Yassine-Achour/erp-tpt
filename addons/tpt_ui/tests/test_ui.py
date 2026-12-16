@@ -153,6 +153,25 @@ class TestTptUi(TransactionCase):
     def test_director_gets_every_guide(self):
         director = self._user("gerant.aide", "tpt_base.group_role_director", self.both)
         guides = {g["key"] for g in self.env["tpt.ui"].with_user(director).get_help()["guides"]}
-        self.assertEqual(guides, {g[0] for g in GUIDES})
+        self.assertEqual(guides, {g[0] for g in GUIDES if g[2].startswith("tpt_base.")})
+        self.assertNotIn("admin", guides)
         keys = self._keys(director)
         self.assertIn("help", keys)
+
+    def test_admin_help_and_new_screens(self):
+        admin = self.env.ref("base.user_admin")
+        help_ = self.env["tpt.ui"].get_help()  # admin (environnement de test)
+        self.assertIn("admin", {g["key"] for g in help_["guides"]})
+        for key in ("users", "pos_orders", "pos_sessions", "stock_moves"):
+            self.assertIn(key, help_["topics"])
+        keys = self._keys(admin)
+        for key in ("users", "pos_orders", "pos_sessions", "stock_moves"):
+            self.assertIn(key, keys)
+
+    def test_role_field_first_on_user_form(self):
+        """« Rôle TPT » est en tête de l'onglet Droits d'accès (rubrique « Poste dans l'entreprise »)."""
+        privilege = self.env.ref("tpt_base.privilege_tpt_role")
+        category = privilege.category_id
+        self.assertEqual(category, self.env.ref("tpt_base.module_category_tpt_role"))
+        first = self.env["ir.module.category"].search([("privilege_ids.group_ids", "!=", False)], limit=1)
+        self.assertEqual(first, category)

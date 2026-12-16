@@ -6,10 +6,18 @@
   Rôles « Stock » et « Production 3D » : prévus, sans utilisateur pour l'instant.
 -->
 <odoo>
+    <!-- Rubrique placée en tête de l'onglet « Droits d'accès » de la fiche utilisateur -->
+    <record id="module_category_tpt_role" model="ir.module.category">
+        <field name="name">Poste dans l'entreprise</field>
+        <field name="sequence">0</field>
+    </record>
+
     <record id="privilege_tpt_role" model="res.groups.privilege">
         <field name="name">Rôle TPT</field>
-        <field name="description">Rôle métier dans l'ERP TPT / TPT Négoce</field>
+        <field name="description">Poste de l'employé : il décide des menus et des droits (voir l'aide « Utilisateurs et rôles »).</field>
+        <field name="placeholder">Choisir un poste</field>
         <field name="sequence">1</field>
+        <field name="category_id" ref="module_category_tpt_role"/>
     </record>
 
     <record id="group_role_sales" model="res.groups">
