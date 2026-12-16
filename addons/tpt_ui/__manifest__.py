@@ -7,6 +7,7 @@
     "license": "LGPL-3",
     "depends": ["tpt_base"],
     "data": [
+        "security/ir.model.access.csv",
         "views/dashboard.xml",
         "views/partner.xml",
         "views/actions.xml",

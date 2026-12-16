@@ -12,17 +12,51 @@
                     </group>
                     <div class="text-muted">
                         Scannez ou photographiez le cachet sur fond blanc, idéalement en PNG à fond transparent.
-                        Il s'imprime en bas à droite des factures et avoirs validés (pas sur les brouillons).
+                        Il n'est jamais mis d'office : à chaque impression ou envoi d'une facture, cochez « Avec cachet » si vous le voulez.
                     </div>
                 </page>
             </xpath>
         </field>
     </record>
 
-    <!-- Cachet de la société en bas des factures et avoirs validés. -->
+    <!-- Choix « Avec cachet » à l'impression (bouton Imprimer de la facture). -->
+    <record id="view_tpt_invoice_print_wizard" model="ir.ui.view">
+        <field name="name">tpt.invoice.print.wizard.form</field>
+        <field name="model">tpt.invoice.print.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Imprimer la facture">
+                <field name="move_id" invisible="1"/>
+                <group>
+                    <field name="tpt_stamp"/>
+                </group>
+                <footer>
+                    <button name="action_print" type="object" string="Imprimer" class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Annuler" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Choix « Avec cachet » à l'envoi (bouton Envoyer de la facture). -->
+    <record id="account_move_send_wizard_form_tpt_stamp" model="ir.ui.view">
+        <field name="name">account.move.send.wizard.form.tpt.stamp</field>
+        <field name="model">account.move.send.wizard</field>
+        <field name="inherit_id" ref="account.account_move_send_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='extra_edis']" position="after">
+                <field name="tpt_company_has_stamp" invisible="1"/>
+                <div class="m-0 mb-2" invisible="not tpt_company_has_stamp">
+                    <field name="tpt_stamp" class="me-1"/>
+                    <label for="tpt_stamp" string="Avec cachet"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Le cachet ne s'imprime que si on l'a choisi, et seulement sur une facture validée. -->
     <template id="report_invoice_document_tpt_stamp" inherit_id="account.report_invoice_document">
         <xpath expr="//div[@id='payment_term']" position="after">
-            <div t-if="o.company_id.tpt_stamp and o.state == 'posted'" id="tpt_stamp"
+            <div t-if="o.tpt_stamp and o.company_id.tpt_stamp and o.state == 'posted'" id="tpt_stamp"
                  class="clearfix mt-3 avoid-page-break-inside">
                 <div class="float-end text-center" style="width: 6cm;">
                     <div class="small text-muted">Cachet et signature</div>

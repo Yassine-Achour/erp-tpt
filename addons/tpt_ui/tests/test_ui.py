@@ -192,7 +192,7 @@ class TestTptUi(TransactionCase):
         self.assertIn(session.name + "-out-Fournitures", lines.mapped("payment_ref"))
 
     def test_invoice_stamp(self):
-        """Le cachet de la société s'imprime sur la facture validée, pas sur le brouillon."""
+        """Le cachet n'est jamais mis d'office : il faut le choisir à l'impression ou à l'envoi."""
         png = (
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
         )
@@ -204,9 +204,30 @@ class TestTptUi(TransactionCase):
             "invoice_line_ids": [(0, 0, {"name": "Article", "quantity": 1, "price_unit": 100, "tax_ids": [(6, 0, [])]})],
         })
         report = self.env["ir.actions.report"]
-        html = str(report._render_qweb_html("account.report_invoice", move.ids)[0])
-        self.assertNotIn("tpt_stamp", html)
+
+        def stamped():
+            return 'id="tpt_stamp"' in str(report._render_qweb_html("account.report_invoice", move.ids)[0])
+
+        move.tpt_set_stamp(True)
+        self.assertFalse(stamped(), "jamais sur un brouillon")
         move.action_post()
-        html = str(report._render_qweb_html("account.report_invoice", move.ids)[0])
-        self.assertIn('id="tpt_stamp"', html)
-        self.assertIn("Cachet et signature", html)
+        move.tpt_set_stamp(False)
+        self.assertFalse(stamped(), "pas de cachet sans le choisir")
+        # « Imprimer » demande d'abord le choix.
+        action = move.action_print_pdf()
+        self.assertEqual(action["res_model"], "tpt.invoice.print.wizard")
+        wizard = self.env["tpt.invoice.print.wizard"].create({"move_id": move.id, "tpt_stamp": True})
+        wizard.action_print()
+        self.assertTrue(move.tpt_stamp)
+        self.assertTrue(stamped())
+        # Un PDF déjà gardé avec l'autre choix est détaché pour être refait.
+        pdf = self.env["ir.attachment"].create({
+            "name": "f.pdf", "raw": b"%PDF-1.4", "res_model": "account.move", "res_id": move.id,
+            "res_field": "invoice_pdf_report_file",
+        })
+        move.invalidate_recordset()
+        self.assertEqual(move.invoice_pdf_report_id, pdf)
+        move.tpt_set_stamp(False)
+        move.invalidate_recordset()
+        self.assertFalse(move.invoice_pdf_report_id)
+        self.assertFalse(stamped())

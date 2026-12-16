@@ -1,5 +1,6 @@
 import { patch } from "@web/core/utils/patch";
 import { useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
+import { useState } from "@odoo/owl";
 import OrderPaymentValidation from "@point_of_sale/app/utils/order_payment_validation";
 import { ReceiptScreen } from "@point_of_sale/app/screens/receipt_screen/receipt_screen";
 
@@ -51,8 +52,11 @@ export async function printInvoicePdf(moveId) {
 patch(ReceiptScreen.prototype, {
     setup() {
         super.setup(...arguments);
+        // Cachet : jamais d'office. Le choix vaut pour l'impression ET l'e-mail de cette facture.
+        this.tptStamp = useState({ value: false });
         this.doInvoicePrint = useTrackedAsync(async () => {
             try {
+                await this.tptSaveStamp();
                 await printInvoicePdf(this.invoiceMoveId);
             } catch (error) {
                 this.notification.add("Impossible d'imprimer la facture. Réessayez, ou imprimez-la depuis Factures clients.", {
@@ -65,5 +69,18 @@ patch(ReceiptScreen.prototype, {
     get invoiceMoveId() {
         const move = this.currentOrder.account_move;
         return (move && move.id) || this.currentOrder.raw?.account_move || false;
+    },
+    async tptSaveStamp() {
+        if (this.invoiceMoveId) {
+            await this.pos.data.call("account.move", "tpt_set_stamp", [[this.invoiceMoveId], this.tptStamp.value]);
+        }
+    },
+    async onTptStampChange(ev) {
+        this.tptStamp.value = ev.target.checked;
+        await this.tptSaveStamp();
+    },
+    async _sendReceiptToCustomer() {
+        await this.tptSaveStamp();
+        return await super._sendReceiptToCustomer(...arguments);
     },
 });
