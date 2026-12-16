@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="tpt_ui.ReceiptScreenInvoice" t-inherit="point_of_sale.ReceiptScreen" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('receipt-options')]/div[1]" position="after">
+            <button t-if="invoiceMoveId" class="button print-invoice btn btn-lg btn-secondary w-100 py-3"
+                    t-on-click="() => doInvoicePrint.call()">
+                <i t-attf-class="fa {{doInvoicePrint.status === 'loading' ? 'fa-fw fa-spin fa-circle-o-notch' : 'fa-file-text-o'}} me-1"/>Imprimer la facture
+            </button>
+        </xpath>
+    </t>
+</templates>

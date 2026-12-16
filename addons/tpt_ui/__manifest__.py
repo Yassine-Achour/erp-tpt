@@ -23,6 +23,9 @@
             "tpt_ui/static/src/theme/*",
             "tpt_ui/static/src/help/*",
         ],
+        "point_of_sale._assets_pos": [
+            "tpt_ui/static/src/pos/*",
+        ],
     },
     "post_init_hook": "_post_init_hook",
     "installable": True,
