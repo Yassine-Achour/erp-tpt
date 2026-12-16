@@ -127,7 +127,7 @@ TOPICS = {
         "tips": [
             "QR code du ticket : le client qui veut sa facture plus tard scanne le QR code (ou va sur l'adresse imprimée avec le code du ticket). Si le ticket a un client, la facture est créée tout de suite et il peut la télécharger ; sinon il saisit ses coordonnées.",
             "Un client revient avec un article : bouton « Commandes » en haut, retrouvez le ticket, puis « Remboursement ».",
-            "Sortie ou ajout d'espèces sans vente (achat urgent, dépôt) : menu ☰ > « Cash entrant/sortant », avec un motif.",
+            "Sortie ou ajout d'espèces sans vente (achat urgent, dépôt) : menu ☰ > « Cash entrant/sortant », choisissez « Cash sortant » ou « Cash entrant », le montant et le Motif, puis « Confirmer ». Le gérant le retrouve dans Sessions de caisse > la session > bouton « Entrées/sorties d'espèces ».",
             "Tout est enregistré : voir les fiches « Tickets de caisse » et « Sessions de caisse ».",
         ],
         "warnings": [
@@ -163,6 +163,8 @@ TOPICS = {
             "Colonnes : Ouvert par, Date d'ouverture, Date de clôture, Solde initial (fond de caisse), Solde final (espèces comptées), Solde de clôture théorique (ce qui devait y être) et Statut.",
             "Si « Solde final » et « Solde de clôture théorique » diffèrent, il y a un écart de caisse : ouvrez la session pour voir la note du caissier.",
             "Les boutons en haut de la session ouvrent ses tickets (Commandes) et ses paiements.",
+            "Sorties et entrées d'espèces (« Cash entrant/sortant ») : ouvrez la session, bouton « Entrées/sorties d'espèces ». Chaque ligne donne l'heure, qui l'a saisie, le motif et le montant (en rouge = sortie).",
+            "Le fil de la session (en bas ou à droite) garde aussi la trace : « Tiroir-caisse ouvert (Espèces out - Montant : …) », les comptages à l'ouverture et à la fermeture et la note du caissier.",
             "Une session restée « En cours » la veille : ouvrez la caisse et fermez-la proprement (comptage), ou « Valider la fermeture & Enregistrer les écritures » depuis la fiche de la session (responsable).",
         ],
         "tips": [

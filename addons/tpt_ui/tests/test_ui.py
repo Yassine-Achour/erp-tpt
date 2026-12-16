@@ -175,3 +175,18 @@ class TestTptUi(TransactionCase):
         self.assertEqual(category, self.env.ref("tpt_base.module_category_tpt_role"))
         first = self.env["ir.module.category"].search([("privilege_ids.group_ids", "!=", False)], limit=1)
         self.assertEqual(first, category)
+
+    def test_cash_moves_button(self):
+        """Les « Cash entrant/sortant » d'une session sont listés avec leur motif, sans la ligne de clôture."""
+        journal = self.env["account.journal"].create({"name": "Espèces test", "type": "cash", "code": "TCSH"})
+        cash = self.env["pos.payment.method"].create({"name": "Espèces test", "journal_id": journal.id})
+        config = self.env["pos.config"].create({"name": "Caisse test", "payment_method_ids": [(6, 0, cash.ids)]})
+        self.assertTrue(config.cash_control)
+        config.open_ui()
+        session = config.current_session_id
+        session.try_cash_in_out("out", 20.0, "Fournitures", False, {"translatedType": "out"})
+        session.try_cash_in_out("in", 5.0, "Monnaie", False, {"translatedType": "in"})
+        action = session.action_tpt_cash_moves()
+        lines = self.env["account.bank.statement.line"].search(action["domain"])
+        self.assertEqual(sorted(lines.mapped("amount")), [-20.0, 5.0])
+        self.assertIn(session.name + "-out-Fournitures", lines.mapped("payment_ref"))

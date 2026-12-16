@@ -11,6 +11,7 @@
         "views/partner.xml",
         "views/actions.xml",
         "views/help.xml",
+        "views/pos_session.xml",
     ],
     "assets": {
         "web._assets_primary_variables": [
