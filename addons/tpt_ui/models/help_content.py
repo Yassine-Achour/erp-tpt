@@ -151,7 +151,7 @@ TOPICS = {
         ],
         "tips": [
             "« Payé » : vente encaissée, session encore ouverte. « Comptabilisé » : la session a été fermée et passée en comptabilité. « Facturé » : une facture existe.",
-            "Pour facturer un ticket après coup, le plus simple est le QR code du ticket, ou depuis la caisse : « Commandes », retrouvez le ticket, puis le bouton « Facture ».",
+            "Pour facturer un ticket après coup, le plus simple est le QR code du ticket, ou depuis la caisse : « Commandes », retrouvez le ticket, puis le bouton « Facture » (sans client, la caisse demande de le choisir). La caisse demande ensuite « Sans cachet » ou « Avec cachet » et ouvre la fenêtre d'impression ; « Réimprimer une facture » fait de même pour un ticket déjà facturé.",
         ],
         "models": ["pos.order", "report.pos.order"],
     },
