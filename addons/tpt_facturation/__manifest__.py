@@ -16,6 +16,11 @@
         "views/res_partner_views.xml",
         "views/report_invoice.xml",
     ],
+    "assets": {
+        "point_of_sale._assets_pos": [
+            "tpt_facturation/static/src/pos/*",
+        ],
+    },
     "installable": True,
     "application": False,
 }

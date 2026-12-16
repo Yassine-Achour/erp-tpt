@@ -118,6 +118,7 @@ TOPICS = {
             "Touchez un produit pour l'ajouter au ticket. Pour changer la quantité, une remise ou le prix : touchez la ligne, puis « Qté », « % » ou « Prix » et tapez le chiffre.",
             "Pour une facture ou un envoi par e-mail, cliquez sur « Client » et choisissez-le (ou « Créer » s'il est nouveau, avec son e-mail et son matricule fiscal).",
             "Cliquez sur « Paiement », choisissez Espèces, Carte ou Compte client. Pour les espèces, tapez le montant reçu : la monnaie à rendre s'affiche.",
+            "Avance (le client paie une partie, ou rien) : choisissez un client, tapez l'avance en Espèces ou Carte, puis cliquez sur « Compte client » pour le reste. La facture est ajoutée d'office et une échéance « À encaisser » est créée pour le reste (Facturation > Échéances clients), à 30 jours : corrigez la date avec le client.",
             "Facture : quand un client est choisi, la case « Facture » est cochée d'avance. Décochez-la si le client ne veut qu'un ticket. La facture est créée et enregistrée au clic sur « Valider » (rien n'est téléchargé).",
             "Cliquez sur « Valider ». L'écran « Paiement réussi » propose : « Imprimer le reçu complet », ou l'envoi par e-mail (l'adresse du client est déjà remplie, cliquez sur l'avion).",
             "Pour remettre la facture papier : sur l'écran du reçu, « Imprimer la facture » ouvre la fenêtre d'impression (le bouton n'apparaît que si la vente est facturée). Juste dessous, la liste « Facture » permet de choisir Sans cachet, Cachet seulement ou Cachet + signature, à l'impression comme à l'e-mail.",
@@ -242,6 +243,7 @@ TOPICS = {
             "Quelques jours avant chaque échéance (3 par défaut), une activité « Encaisser l'échéance » apparaît pour le vendeur de la facture (icône horloge en haut).",
             "L'échéancier s'imprime sur la facture : le client voit ses dates et montants.",
             "Le filtre « Sans garantie scannée » montre les échéances sans traite ou chèque en dossier.",
+            "Avance en caisse : le reste payé par « Compte client » crée tout seul une échéance sur la facture du ticket.",
         ],
         "warnings": [
             "Si le total de l'échéancier diffère du total de la facture, un avertissement jaune l'indique sous les échéances.",
