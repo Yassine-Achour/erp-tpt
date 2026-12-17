@@ -1,4 +1,8 @@
+import logging
+
 from odoo import api, models
+
+_logger = logging.getLogger(__name__)
 
 # Entrepôt de chaque société : (nom, code court utilisé dans les références WH/OUT/…)
 WAREHOUSES = {
@@ -31,7 +35,13 @@ class ResCompany(models.Model):
                     "partner_id": company.partner_id.id,
                 })
             else:
-                existing.filtered(lambda w: w.name == "My Company").write({"name": name})
+                # Renommage cosmétique (« My Company » -> nom de la société) : ne doit jamais bloquer.
+                for wh in existing.filtered(lambda w: w.name == "My Company"):
+                    try:
+                        with self.env.cr.savepoint():
+                            wh.write({"name": name})
+                    except Exception as exc:  # noqa: BLE001
+                        _logger.warning("Entrepôt %s non renommé : %s", wh.id, exc)
             # Devis déjà créés sans entrepôt (avant ce correctif) : on leur donne celui de leur société.
             warehouse = Warehouse.search([("company_id", "=", company.id)], limit=1)
             orders = self.env["sale.order"].sudo().search([
