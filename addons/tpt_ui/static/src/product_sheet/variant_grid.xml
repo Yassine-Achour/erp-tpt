@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="tpt_ui.VariantGrid">
+        <div class="o_tpt_vgrid">
+            <div class="o_tpt_vscroll">
+            <table class="table table-sm align-middle o_tpt_vtable">
+                <thead>
+                    <tr>
+                        <t t-foreach="grid.attributes" t-as="attr" t-key="attr_index">
+                            <th class="o_tpt_vattr">
+                                <div class="d-flex align-items-center">
+                                    <input class="o_input" t-att-value="attr" placeholder="Nom (ex. Couleur)"
+                                           t-att-disabled="props.readonly"
+                                           t-on-change="(ev) => this.renameColumn(attr_index, ev.target.value)"/>
+                                    <button t-if="!props.readonly" type="button" class="btn btn-link text-danger px-1"
+                                            title="Retirer cette colonne" t-on-click="() => this.removeColumn(attr_index)">✕</button>
+                                </div>
+                            </th>
+                        </t>
+                        <th>Référence</th>
+                        <th class="text-end">Prix de vente</th>
+                        <th class="text-end">Stock actuel</th>
+                        <th class="text-end">Stock minimum</th>
+                        <th>État</th>
+                        <th/>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-foreach="grid.rows" t-as="row" t-key="row_index">
+                        <tr>
+                            <t t-foreach="grid.attributes" t-as="col" t-key="col_index">
+                                <td><input class="o_input" t-att-value="row.values[col_index]" t-att-disabled="props.readonly"
+                                           placeholder="ex. Blanc"
+                                           t-on-change="(ev) => this.setValue(row_index, col_index, ev.target.value)"/></td>
+                            </t>
+                            <td><input class="o_input" t-att-value="row.code" t-att-disabled="props.readonly"
+                                       t-on-change="(ev) => this.setField(row_index, 'code', ev.target.value)"/></td>
+                            <td class="o_tpt_vnum"><input class="o_input text-end" t-att-value="fmt(row.price)" t-att-disabled="props.readonly"
+                                       t-on-change="(ev) => this.setField(row_index, 'price', ev.target.value)"/></td>
+                            <td class="o_tpt_vnum">
+                                <input t-if="stockable" class="o_input text-end" t-att-value="fmt(row.qty, 2)" t-att-disabled="props.readonly"
+                                       t-on-change="(ev) => this.setField(row_index, 'qty', ev.target.value)"/>
+                                <span t-else="" class="text-muted">—</span>
+                            </td>
+                            <td class="o_tpt_vnum">
+                                <input t-if="stockable" class="o_input text-end" t-att-value="fmt(row.min, 2)" t-att-disabled="props.readonly"
+                                       t-on-change="(ev) => this.setField(row_index, 'min', ev.target.value)"/>
+                            </td>
+                            <td><t t-set="st" t-value="state(row)"/><span t-attf-class="badge rounded-pill {{st[0]}}" t-esc="st[1]"/></td>
+                            <td class="text-nowrap text-end">
+                                <button t-if="row.id and stockable" type="button" class="btn btn-link btn-sm"
+                                        t-on-click="() => this.toggleHistory(row.id)">
+                                    Historique <t t-esc="history.open[row.id] ? '▴' : '▾'"/>
+                                </button>
+                                <button t-if="!props.readonly and grid.attributes.length" type="button"
+                                        class="btn btn-link text-danger btn-sm" title="Retirer cette variante"
+                                        t-on-click="() => this.removeRow(row_index)">✕</button>
+                            </td>
+                        </tr>
+                        <tr t-if="row.id and history.open[row.id]" class="o_tpt_vhist">
+                            <td t-att-colspan="grid.attributes.length + 6">
+                                <t t-set="lines" t-value="history.lines[row.id] || []"/>
+                                <div t-if="!lines.length" class="text-muted">Aucune entrée ni sortie pour l'instant.</div>
+                                <table t-else="" class="table table-sm mb-0">
+                                    <thead><tr><th>Date</th><th>Mouvement</th><th>Document</th><th class="text-end">Quantité</th><th>Par</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="lines" t-as="line" t-key="line_index">
+                                            <td t-esc="line.date"/>
+                                            <td t-esc="line.label"/>
+                                            <td t-esc="line.document"/>
+                                            <td t-attf-class="text-end fw-bold {{line.qty &gt; 0 ? 'text-success' : line.qty &lt; 0 ? 'text-danger' : ''}}">
+                                                <t t-esc="(line.qty &gt; 0 ? '+' : '') + fmt(line.qty, 2)"/>
+                                            </td>
+                                            <td t-esc="line.user"/>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    </t>
+                </tbody>
+            </table>
+            </div>
+            <div t-if="!props.readonly" class="d-flex flex-wrap gap-2 mt-2">
+                <button type="button" class="btn btn-primary" t-on-click="addRow">＋ Ajouter une variante</button>
+                <button type="button" class="btn btn-outline-primary" t-on-click="addColumn">＋ Ajouter une colonne (Couleur, Taille, Grammage…)</button>
+            </div>
+            <div class="text-muted small mt-2">
+                Tapez directement dans les cases, puis « Enregistrer » en haut : produit, variantes et stock sont enregistrés ensemble.
+                Le stock saisi devient une correction d'inventaire, visible dans « Historique ».
+            </div>
+        </div>
+    </t>
+</templates>

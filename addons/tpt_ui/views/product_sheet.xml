@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Fiche produit sur une seule page (vue par défaut des produits : priorité 1). -->
+    <record id="view_tpt_product_sheet" model="ir.ui.view">
+        <field name="name">product.template.tpt.sheet</field>
+        <field name="model">product.template</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <form string="Produit" class="o_tpt_product_sheet">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="o_tpt_sheet_top">
+                        <field name="image_1920" widget="image" class="o_tpt_sheet_photo" nolabel="1"
+                               options="{'convert_to_webp': True, 'preview_image': 'image_256'}"/>
+                        <div class="o_tpt_sheet_fields">
+                            <div class="o_tpt_f o_tpt_f2">
+                                <label for="name" string="Nom du produit"/>
+                                <field name="name" placeholder="ex. Encre DTF" required="1"/>
+                            </div>
+                            <div class="o_tpt_f">
+                                <label for="default_code" string="Référence"/>
+                                <field name="default_code" placeholder="ex. ENC-DTF"/>
+                            </div>
+                            <div class="o_tpt_f">
+                                <label for="categ_id" string="Catégorie"/>
+                                <field name="categ_id" placeholder="Tapez pour choisir ou créer"
+                                       options="{'no_open': True, 'no_create_edit': True}"/>
+                            </div>
+                            <div class="o_tpt_f">
+                                <label for="type" string="Type"/>
+                                <field name="type" widget="selection"/>
+                            </div>
+                            <div class="o_tpt_f">
+                                <label for="standard_price" string="Prix d'achat"/>
+                                <field name="standard_price" widget="monetary" options="{'currency_field': 'cost_currency_id'}"/>
+                                <field name="cost_currency_id" invisible="1"/>
+                            </div>
+                            <div class="o_tpt_f">
+                                <label for="list_price" string="Prix de vente"/>
+                                <field name="list_price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                <field name="currency_id" invisible="1"/>
+                            </div>
+                            <div class="o_tpt_f">
+                                <label for="taxes_id" string="TVA"/>
+                                <field name="taxes_id" widget="many2many_tax_tags"
+                                       context="{'search_default_domestictax': True}"/>
+                            </div>
+                            <div class="o_tpt_f">
+                                <label for="company_id" string="Société"/>
+                                <field name="company_id" placeholder="Les deux sociétés" options="{'no_create': True, 'no_open': True}"
+                                       groups="base.group_multi_company"/>
+                            </div>
+                            <div class="o_tpt_f o_tpt_f2 o_tpt_checks">
+                                <span class="o_form_label">Publié sur le site</span>
+                                <div>
+                                    <field name="tpt_publish_pixlab" nolabel="1"/><label for="tpt_publish_pixlab" string="pixlab.tn"/>
+                                    <field name="tpt_publish_tptnegoce" nolabel="1"/><label for="tpt_publish_tptnegoce" string="tptnegoce.tn"/>
+                                </div>
+                            </div>
+                            <div class="o_tpt_f o_tpt_f2 o_tpt_checks">
+                                <span class="o_form_label">Ventes</span>
+                                <div>
+                                    <field name="available_in_pos" nolabel="1"/><label for="available_in_pos" string="Vendu à la caisse"/>
+                                    <field name="sale_ok" nolabel="1"/><label for="sale_ok" string="Vendu (devis, factures)"/>
+                                    <field name="purchase_ok" nolabel="1"/><label for="purchase_ok" string="Acheté"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="o_tpt_block">
+                        <h3>Variantes, prix et stock <small class="text-muted">— stock de <field name="tpt_stock_company" class="d-inline" readonly="1"/></small></h3>
+                        <field name="tpt_variant_grid" widget="tpt_variant_grid" nolabel="1"/>
+                    </div>
+
+                    <div class="o_tpt_block">
+                        <h3>Caractéristiques techniques</h3>
+                        <field name="tpt_spec_ids" nolabel="1">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="name" placeholder="ex. Compatibilité"/>
+                                <field name="value" placeholder="ex. Epson i3200, XP600"/>
+                            </list>
+                        </field>
+                    </div>
+
+                    <div class="o_tpt_block">
+                        <h3>Description</h3>
+                        <field name="description_sale" nolabel="1" placeholder="Texte repris sur les devis et factures (facultatif)"/>
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Liste des produits : une ligne par variante, prix / stock / minimum modifiables sur place. -->
+    <record id="view_tpt_variant_list" model="ir.ui.view">
+        <field name="name">product.product.tpt.list</field>
+        <field name="model">product.product</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="Produits" editable="bottom" create="0" delete="0" default_order="name, id"
+                  decoration-warning="tpt_stock_state == 'low'" decoration-danger="tpt_stock_state == 'out'">
+                <header>
+                    <button name="tpt_new_product" type="object" string="＋ Nouveau produit" class="btn-primary"
+                            display="always"/>
+                </header>
+                <field name="display_name" string="Produit / variante" readonly="1"/>
+                <field name="default_code" string="Référence"/>
+                <field name="categ_id" string="Catégorie" readonly="1" optional="show"/>
+                <field name="company_id" string="Société" readonly="1" optional="hide" groups="base.group_multi_company"/>
+                <field name="tpt_price" string="Prix de vente"/>
+                <field name="tpt_qty" string="Stock" readonly="type != 'consu'"/>
+                <field name="tpt_min_qty" string="Minimum"/>
+                <field name="tpt_stock_state" string="État" widget="badge" readonly="1"
+                       decoration-success="tpt_stock_state == 'ok'" decoration-warning="tpt_stock_state == 'low'"
+                       decoration-danger="tpt_stock_state == 'out'"/>
+                <field name="type" column_invisible="1"/>
+                <button name="tpt_open_sheet" type="object" string="Fiche" icon="fa-pencil-square-o" class="btn-link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tpt_variant_search" model="ir.ui.view">
+        <field name="name">product.product.tpt.search</field>
+        <field name="model">product.product</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <search string="Produits">
+                <field name="name" string="Produit, référence, couleur…"
+                       filter_domain="['|', '|', ('name', 'ilike', self), ('default_code', 'ilike', self), ('product_template_attribute_value_ids.name', 'ilike', self)]"/>
+                <field name="categ_id" string="Catégorie" filter_domain="[('categ_id', 'child_of', raw_value)]"/>
+                <field name="company_id" string="Société"/>
+                <filter name="low_stock" string="⚠ Stock faible ou rupture" domain="[('tpt_stock_state', 'in', ['low', 'out'])]"/>
+                <separator/>
+                <filter name="published" string="Publiés sur un site" domain="['|', ('tpt_publish_pixlab', '=', True), ('tpt_publish_tptnegoce', '=', True)]"/>
+                <filter name="not_published" string="Non publiés" domain="[('tpt_publish_pixlab', '=', False), ('tpt_publish_tptnegoce', '=', False)]"/>
+                <separator/>
+                <filter name="pos" string="Vendus à la caisse" domain="[('available_in_pos', '=', True)]"/>
+                <separator/>
+                <filter name="archived" string="Archivés" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_categ" string="Catégorie" context="{'group_by': 'categ_id'}"/>
+                    <filter name="group_product" string="Produit" context="{'group_by': 'product_tmpl_id'}"/>
+                    <filter name="group_company" string="Société" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tpt_products" model="ir.actions.act_window">
+        <field name="name">Produits</field>
+        <field name="res_model">product.product</field>
+        <field name="view_mode">list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_tpt_variant_list')})]"/>
+        <field name="search_view_id" ref="view_tpt_variant_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun produit</p>
+            <p>Cliquez sur « ＋ Nouveau produit ». Le stock, le prix et le minimum se modifient ensuite directement dans cette liste.</p>
+        </field>
+    </record>
+</odoo>

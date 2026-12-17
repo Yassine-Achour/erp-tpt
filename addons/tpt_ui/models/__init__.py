@@ -5,3 +5,4 @@ from . import account_move
 from . import pos_config
 from . import sample_data
 from . import catalog
+from . import product_sheet

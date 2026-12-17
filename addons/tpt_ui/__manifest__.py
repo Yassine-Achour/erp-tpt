@@ -14,6 +14,7 @@
         "views/help.xml",
         "views/pos_session.xml",
         "views/company_stamp.xml",
+        "views/product_sheet.xml",
         "views/catalog.xml",
     ],
     "assets": {
@@ -26,6 +27,7 @@
             "tpt_ui/static/src/theme/*",
             "tpt_ui/static/src/help/*",
             "tpt_ui/static/src/report/*",
+            "tpt_ui/static/src/product_sheet/*",
         ],
         "point_of_sale._assets_pos": [
             "tpt_ui/static/src/pos/*",

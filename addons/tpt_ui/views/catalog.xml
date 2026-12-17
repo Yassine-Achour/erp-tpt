@@ -90,8 +90,8 @@
         </field>
     </record>
 
-    <menuitem id="menu_tpt_products_by_category" name="Produits (par catégorie)"
-              parent="stock.menu_stock_inventory_control" action="action_tpt_products_by_category" sequence="1"/>
+    <menuitem id="menu_tpt_products_by_category" name="Produits"
+              parent="stock.menu_stock_inventory_control" action="action_tpt_products" sequence="1"/>
 
     <!-- Fusion des catégories de caisse et d'articles (voir models/catalog.py). -->
     <function model="product.category" name="_tpt_merge_categories"/>

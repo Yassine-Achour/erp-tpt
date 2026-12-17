@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Produits (ERP TPT)</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#fff; --ink:#1d2733; --muted:#66727f; --line:#d8dee5;
+    --brand:#0f6e5c; --brand-dark:#0a5245; --brand-soft:#e3f2ee;
+    --warn:#b5520b; --warn-soft:#fdeedd; --danger:#b42318; --danger-soft:#fde8e6;
+    --focus:#2f6fde;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  .app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+  aside{background:#123;color:#cfd8e3;padding:18px 12px}
+  aside h1{font-size:18px;color:#fff;margin:0 8px 18px}
+  .co{display:flex;gap:6px;margin:0 4px 18px}
+  .co button{flex:1;padding:8px 4px;border-radius:8px;border:1px solid #345;background:transparent;color:#cfd8e3;font:inherit;font-size:13px;cursor:pointer}
+  .co button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  nav a{display:block;padding:10px 12px;border-radius:8px;color:inherit;text-decoration:none;margin-bottom:2px}
+  nav a.on{background:#1d3a4f;color:#fff;font-weight:600}
+  nav a small{float:right;background:var(--warn);color:#fff;border-radius:10px;padding:0 7px;font-size:12px}
+  main{padding:22px 28px 90px}
+  .note{background:#fff8d6;border:1px solid #ecd77a;border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:16px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tabs button{padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer}
+  .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .head h2{margin:0;font-size:22px;flex:1}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:8px;border:1.5px solid var(--brand);background:#fff;color:var(--brand);font:inherit;font-weight:600;cursor:pointer}
+  .btn:hover{background:var(--brand-soft)}
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-dark)}
+  .btn.ghost{border-color:var(--line);color:var(--ink)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+  .card h3{margin:0 0 14px;font-size:16px}
+  .grid{display:grid;grid-template-columns:150px repeat(4,1fr);gap:14px 18px;align-items:start}
+  .photo{grid-row:span 3;border:2px dashed var(--line);border-radius:10px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:13px;cursor:pointer;text-align:center}
+  .photo b{font-size:30px;color:var(--brand)}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:600}
+  input,select{width:100%;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px #2f6fde22}
+  .span2{grid-column:span 2}
+  .checks{display:flex;gap:18px;align-items:center;padding-top:6px;flex-wrap:wrap}
+  .checks label{display:flex;gap:7px;align-items:center;color:var(--ink);font-weight:500;margin:0;font-size:14px}
+  .checks input{width:18px;height:18px}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);text-align:left;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:4px;border-bottom:1px solid #edf0f3}
+  td input{border-color:transparent;background:#f8fafb}
+  td input:hover{border-color:var(--line)}
+  td.num input{text-align:right}
+  .tag{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600}
+  .ok{background:var(--brand-soft);color:var(--brand)}
+  .low{background:var(--warn-soft);color:var(--warn)}
+  .out{background:var(--danger-soft);color:var(--danger)}
+  .del{border:none;background:none;color:var(--danger);font-size:18px;cursor:pointer;padding:6px}
+  .add{margin-top:12px}
+  .hint{font-size:13px;color:var(--muted);margin-top:8px}
+  .bar{position:fixed;left:220px;z-index:5;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 28px;display:flex;gap:12px;align-items:center}
+  .bar span{flex:1;color:var(--muted);font-size:14px}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .filters input{max-width:320px}
+  .filters select{width:auto}
+  .chip{padding:8px 14px;border-radius:20px;border:1.5px solid var(--line);background:#fff;font:inherit;cursor:pointer}
+  .chip.on{border-color:var(--warn);background:var(--warn-soft);color:var(--warn);font-weight:600}
+  tr.parent td{background:#f8fafb;font-weight:600;padding:10px 8px}
+  tr.parent td .muted{font-weight:400;color:var(--muted);font-size:13px}
+  tr.child td:first-child{padding-left:28px;color:var(--muted)}
+  .stockcell{width:90px}
+  .toast{position:fixed;right:24px;bottom:80px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:.25s}
+  .toast.show{opacity:1}
+  .hidden{display:none}
+  .card{overflow-x:auto}
+  main,aside,.grid>*{min-width:0}
+  .app{grid-template-columns:220px minmax(0,1fr)}
+  aside{position:sticky;top:0;height:100vh;overflow-y:auto}
+  aside .sec{font-size:11px;letter-spacing:.08em;color:#7f93a6;margin:14px 12px 4px;text-transform:uppercase}
+  .co{flex-direction:column}
+  .co button{text-align:left;padding:8px 12px}
+  nav a{padding:8px 12px}
+  @media (max-width:1000px){
+    .app{grid-template-columns:170px minmax(0,1fr)}
+    .bar{left:170px}
+    main{padding:14px 12px 90px}
+    .grid{grid-template-columns:1fr 1fr}
+    .photo{grid-row:auto;grid-column:span 2;height:90px}
+    table{min-width:640px}
+  }
+  .inline-new{display:none;gap:6px;margin-top:6px}
+  .inline-new.show{display:flex}
+  .inline-new input{flex:1}
+  .hist{display:none}
+  .hist.show{display:table-row}
+  .hist td{background:#fbfcfd;padding:8px 12px 12px 28px;font-size:13px}
+  .hist table{min-width:0}
+  .hist th{font-size:11px;padding:4px 6px}
+  .hist td td{background:none;padding:4px 6px;border-bottom:1px solid #eef1f4}
+  .link{background:none;border:none;color:var(--focus);cursor:pointer;font:inherit;font-size:13px;padding:4px}
+  .in{color:var(--brand);font-weight:600}.outm{color:var(--danger);font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h1>ERP TPT</h1>
+    <div class="sec">Société</div>
+    <div class="co"><button>TPT</button><button class="on">TPT Négoce</button><button>Toutes les sociétés</button></div>
+    <nav>
+      <a href="#">Tableau de bord</a>
+      <div class="sec">Ventes</div>
+      <a href="#">Clients</a><a href="#">Devis</a><a href="#">Toutes les ventes</a><a href="#">Commandes</a>
+      <a href="#">Caisse magasin</a><a href="#">Tickets de caisse</a><a href="#">Sessions de caisse</a>
+      <div class="sec">Facturation</div>
+      <a href="#">Factures clients</a><a href="#">Avoirs</a><a href="#">Paiements</a><a href="#">Échéances clients</a>
+      <div class="sec">Achats</div>
+      <a href="#">Fournisseurs</a><a href="#">Commandes fournisseurs</a><a href="#">Factures fournisseurs</a>
+      <div class="sec">Stock</div>
+      <a href="#" class="on">Produits <small>3</small></a><a href="#">Catégories d'articles</a><a href="#">Livraisons</a>
+      <a href="#">Réceptions</a><a href="#">Inventaire</a><a href="#">Mouvements de stock</a>
+      <div class="sec">Gestion</div>
+      <a href="#">Analyse des ventes</a><a href="#">Analyse des factures</a><a href="#">Employés (caisse)</a>
+      <a href="#">Utilisateurs</a><a href="#">Paramètres</a>
+      <div class="sec">Aide</div>
+      <a href="#">Guides d'utilisation</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="note"><b>Maquette</b> — rien n'est enregistré. Testez : modifiez une case, ajoutez une variante, passez de la fiche à la liste.</div>
+    <div class="tabs">
+      <button class="on" data-tab="fiche">1. Fiche produit</button>
+      <button data-tab="liste">2. Liste des produits</button>
+    </div>
+
+    <!-- ===== FICHE PRODUIT ===== -->
+    <section id="fiche">
+      <div class="head">
+        <h2>Encre DTF</h2>
+        <button class="btn ghost">Dupliquer</button>
+        <button class="btn ghost">Archiver</button>
+      </div>
+
+      <div class="card">
+        <div class="grid">
+          <div class="photo" title="Cliquer pour choisir une photo"><b>＋</b>Ajouter une photo</div>
+          <div class="span2"><label>Nom du produit</label><input value="Encre DTF"></div>
+          <div><label>Référence</label><input value="ENC-DTF"></div>
+          <div><label>Catégorie</label>
+            <select><option>Encres</option><option>Papiers</option><option>Pièces de rechange</option><option>Machines</option><option>Consommables</option></select>
+            <button class="link" id="newCatBtn">＋ Nouvelle catégorie</button>
+            <div class="inline-new" id="newCat"><input placeholder="Nom de la catégorie"><button class="btn primary" style="padding:6px 12px">Créer</button></div></div>
+          <div><label>Prix d'achat (DT)</label><input value="62,000" class="r"></div>
+          <div><label>Prix de vente (DT)</label><input value="95,000"></div>
+          <div><label>TVA</label><select><option>19 %</option><option>13 %</option><option>7 %</option><option>Exonéré</option></select></div>
+          <div><label>Société</label><select><option>TPT Négoce</option><option>TPT</option><option>Les deux</option></select></div>
+          <div class="span2"><label>Publié sur le site</label>
+            <div class="checks"><label><input type="checkbox"> pixlab.tn</label><label><input type="checkbox" checked> tptnegoce.tn</label></div></div>
+          <div class="span2"><label>Vendu à la caisse</label>
+            <div class="checks"><label><input type="checkbox" checked> Oui, visible à la caisse</label></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Variantes (couleur, contenance, grammage…)</h3>
+        <table id="variants">
+          <thead><tr>
+            <th>Couleur</th><th>Contenance</th><th>Référence</th>
+            <th style="text-align:right">Prix de vente</th><th style="text-align:right">Stock actuel</th>
+            <th style="text-align:right">Stock minimum</th><th>État</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <button class="btn add" id="addVariant">＋ Ajouter une variante</button>
+        <div class="hint">Le stock se tape directement ici. « Historique » déplie, sur place, toutes les entrées et sorties de la variante.</div>
+      </div>
+
+      <div class="card">
+        <h3>Caractéristiques techniques</h3>
+        <table id="specs" style="min-width:0">
+          <thead><tr><th style="width:35%">Caractéristique</th><th>Valeur</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <button class="btn add" id="addSpec">＋ Ajouter une caractéristique</button>
+        <div class="hint">Les noms déjà utilisés sont proposés automatiquement (ex. « Compatibilité » pour toutes les encres).</div>
+      </div>
+    </section>
+
+    <!-- ===== LISTE ===== -->
+    <section id="liste" class="hidden">
+      <div class="head">
+        <h2>Produits</h2>
+        <button class="btn primary">＋ Nouveau produit</button>
+      </div>
+      <div class="filters">
+        <input id="q" placeholder="Rechercher un produit, une référence, une couleur…">
+        <select><option>Toutes les catégories</option><option>Encres</option><option>Papiers</option><option>Pièces de rechange</option><option>Machines</option><option>Consommables</option></select>
+        <select><option>Publiés et non publiés</option><option>Publiés sur un site</option><option>Non publiés</option></select>
+        <button class="chip" id="lowOnly">⚠ Stock faible (3)</button>
+      </div>
+      <div class="card" style="padding:8px 12px">
+        <table id="list">
+          <thead><tr><th>Produit / variante</th><th>Référence</th><th>Catégorie</th><th style="text-align:right">Prix de vente</th><th style="text-align:right">Stock</th><th style="text-align:right">Minimum</th><th>État</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="hint">Cliquez sur une case de stock pour la corriger directement. Cliquez sur un nom de produit pour ouvrir sa fiche.</div>
+    </section>
+  </main>
+</div>
+
+<div class="bar" id="bar"><span id="dirty">Aucune modification</span>
+  <button class="btn ghost" id="cancel">Annuler</button>
+  <button class="btn primary" id="save">Enregistrer</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const fmt = n => n.toLocaleString('fr-FR',{minimumFractionDigits:3,maximumFractionDigits:3});
+const state = (s,m) => s<=0?['out','Rupture']:s<=m?['low','Stock faible']:['ok','En stock'];
+let variants = [
+  ['Blanc','1 L','ENC-DTF-BL-1L',95,12,5],['Cyan','1 L','ENC-DTF-CY-1L',95,3,5],
+  ['Magenta','1 L','ENC-DTF-MG-1L',95,8,5],['Jaune','1 L','ENC-DTF-JA-1L',95,0,5],
+  ['Noir','1 L','ENC-DTF-NO-1L',95,15,5],['Blanc','5 L','ENC-DTF-BL-5L',420,2,1]];
+const tb = document.querySelector('#variants tbody');
+function drawVariants(){
+  tb.innerHTML='';
+  variants.forEach((v,i)=>{
+    const [c,t] = state(v[4],v[5]);
+    tb.insertAdjacentHTML('beforeend',`<tr>
+      <td><input value="${v[0]}" data-i="${i}" data-k="0"></td>
+      <td><input value="${v[1]}" data-i="${i}" data-k="1"></td>
+      <td><input value="${v[2]}" data-i="${i}" data-k="2"></td>
+      <td class="num"><input value="${fmt(v[3])}" data-i="${i}" data-k="3"></td>
+      <td class="num stockcell"><input value="${v[4]}" data-i="${i}" data-k="4"></td>
+      <td class="num stockcell"><input value="${v[5]}" data-i="${i}" data-k="5"></td>
+      <td><span class="tag ${c}">${t}</span></td>
+      <td style="white-space:nowrap"><button class="link" data-h="${i}">Historique ▾</button><button class="del" title="Retirer cette variante" data-del="${i}">✕</button></td></tr>
+      <tr class="hist ${openHist.has(i)?'show':''}" id="h${i}"><td colspan="8"><table>
+        <thead><tr><th>Date</th><th>Mouvement</th><th>Document</th><th style="text-align:right">Quantité</th><th>Par</th></tr></thead>
+        <tbody>
+          <tr><td>16/12/2026</td><td>Réception fournisseur</td><td>BR/2026/0042</td><td style="text-align:right" class="in">+10</td><td>Vous</td></tr>
+          <tr><td>17/12/2026</td><td>Livraison client — Imprimerie Carthage</td><td>BL/2026/0118</td><td style="text-align:right" class="outm">−2</td><td>Mayssa</td></tr>
+          <tr><td>17/12/2026</td><td>Vente caisse</td><td>Ticket 0031</td><td style="text-align:right" class="outm">−1</td><td>Mayssa</td></tr>
+          <tr><td>18/12/2026</td><td>Correction manuelle (case « Stock actuel »)</td><td>—</td><td style="text-align:right" class="in">+${v[4]}</td><td>Vous</td></tr>
+        </tbody></table></td></tr>`);
+  });
+}
+const openHist=new Set();
+let dirty=0;
+function touch(){dirty++;document.getElementById('dirty').textContent=dirty+' modification(s) non enregistrée(s)';}
+tb.addEventListener('change',e=>{const i=e.target.dataset.i,k=+e.target.dataset.k;if(i===undefined)return;
+  let val=e.target.value; if(k>=3) val=parseFloat(val.replace(/\s/g,'').replace(',','.'))||0;
+  variants[i][k]=val; drawVariants(); touch();});
+tb.addEventListener('click',e=>{const h=e.target.dataset.h;if(h!==undefined){const i=+h;openHist.has(i)?openHist.delete(i):openHist.add(i);document.getElementById('h'+i).classList.toggle('show');return;}
+  if(e.target.dataset.del!==undefined){variants.splice(+e.target.dataset.del,1);drawVariants();touch();}});
+document.getElementById('addVariant').onclick=()=>{variants.push(['','','',95,0,5]);drawVariants();touch();
+  tb.lastElementChild.querySelector('input').focus();};
+document.querySelector('#fiche .card').addEventListener('change',touch);
+/* Catégorie créée sur place */
+document.getElementById('newCatBtn').onclick=()=>{const b=document.getElementById('newCat');b.classList.add('show');b.querySelector('input').focus();};
+document.querySelector('#newCat button').onclick=()=>{const box=document.getElementById('newCat'),inp=box.querySelector('input'),n=inp.value.trim();if(!n)return;
+  const sel=box.parentElement.querySelector('select');sel.add(new Option(n,n,true,true));inp.value='';box.classList.remove('show');touch();toast('✓ Catégorie « '+n+' » créée (aussi visible à la caisse)');};
+/* Caractéristiques techniques */
+let specs=[['Compatibilité','Epson i3200, XP600'],['Type d\'encre','Pigmentée, à base d\'eau'],['Durée de conservation','12 mois'],['Pays d\'origine','Chine']];
+const sb=document.querySelector('#specs tbody');
+function drawSpecs(){sb.innerHTML='';specs.forEach((s,i)=>sb.insertAdjacentHTML('beforeend',
+  `<tr><td><input list="specNames" value="${s[0]}" data-s="${i}" data-k="0"></td><td><input value="${s[1]}" data-s="${i}" data-k="1"></td><td><button class="del" data-sdel="${i}">✕</button></td></tr>`));}
+document.body.insertAdjacentHTML('beforeend','<datalist id="specNames"><option>Compatibilité<option>Dimensions<option>Grammage<option>Poids<option>Puissance<option>Garantie<option>Pays d\'origine</datalist>');
+sb.addEventListener('change',e=>{const i=e.target.dataset.s;if(i!==undefined){specs[i][+e.target.dataset.k]=e.target.value;touch();}});
+sb.addEventListener('click',e=>{if(e.target.dataset.sdel!==undefined){specs.splice(+e.target.dataset.sdel,1);drawSpecs();touch();}});
+document.getElementById('addSpec').onclick=()=>{specs.push(['','']);drawSpecs();touch();sb.lastElementChild.querySelector('input').focus();};
+drawSpecs();
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)};
+document.getElementById('save').onclick=()=>{dirty=0;document.getElementById('dirty').textContent='Tout est enregistré : produit, variantes et stock';toast('✓ Enregistré');};
+document.getElementById('cancel').onclick=()=>{dirty=0;document.getElementById('dirty').textContent='Modifications annulées';};
+
+/* Liste */
+const products=[
+  {n:'Encre DTF',r:'ENC-DTF',cat:'Encres',v:()=>variants.map(v=>({n:v[0]+' · '+v[1],r:v[2],p:v[3],s:v[4],m:v[5],ref:v}))},
+  {n:'Papier couché',r:'PAP-CO',cat:'Papiers',vv:[['Blanc · 90 g','PAP-CO-90',0.18,4200,1000],['Blanc · 135 g','PAP-CO-135',0.26,600,1000],['Ivoire · 135 g','PAP-CO-IV135',0.29,1500,500]]},
+  {n:'Tête d\'impression i3200',r:'PR-I3200',cat:'Pièces de rechange',vv:[['—','PR-I3200',2350,4,1]]},
+  {n:'Nettoyant tête 500 ml',r:'CON-NET',cat:'Consommables',vv:[['—','CON-NET',38,22,10]]},
+];
+products.forEach(p=>{if(p.vv)p.items=p.vv.map(v=>({n:v[0],r:v[1],p:v[2],s:v[3],m:v[4]}));});
+let lowOnly=false;
+function drawList(){
+  const q=document.getElementById('q').value.toLowerCase(), body=document.querySelector('#list tbody');
+  body.innerHTML=''; let lowCount=0;
+  products.forEach(p=>{
+    const items=p.v?p.v():p.items;
+    items.forEach(it=>{if(it.s<=it.m)lowCount++;});
+    const shown=items.filter(it=>(!lowOnly||it.s<=it.m)&&(p.n+' '+it.n+' '+it.r).toLowerCase().includes(q));
+    if(!shown.length)return;
+    const tot=items.reduce((a,b)=>a+b.s,0);
+    body.insertAdjacentHTML('beforeend',`<tr class="parent"><td><a href="#" data-open>${p.n}</a> <span class="muted">· ${items.length} variante(s)</span></td><td>${p.r}</td><td>${p.cat}</td><td></td><td style="text-align:right">${tot}</td><td></td><td></td></tr>`);
+    shown.forEach(it=>{const [c,t]=state(it.s,it.m);
+      const tr=document.createElement('tr');tr.className='child';
+      tr.innerHTML=`<td>${it.n}</td><td>${it.r}</td><td></td><td style="text-align:right">${fmt(it.p)}</td>
+        <td class="num stockcell"><input value="${it.s}"></td><td class="num stockcell"><input value="${it.m}"></td><td><span class="tag ${c}">${t}</span></td>`;
+      const [si,mi]=tr.querySelectorAll('input');
+      const upd=()=>{it.s=+si.value||0;it.m=+mi.value||0;if(it.ref){it.ref[4]=it.s;it.ref[5]=it.m;drawVariants();}drawList();toast('✓ Stock enregistré');};
+      si.onchange=upd; mi.onchange=upd; body.appendChild(tr);});
+  });
+  document.getElementById('lowOnly').textContent='⚠ Stock faible ('+lowCount+')';
+  document.querySelector('nav a.on small').textContent=lowCount;
+}
+document.getElementById('q').oninput=drawList;
+document.getElementById('lowOnly').onclick=e=>{lowOnly=!lowOnly;e.target.classList.toggle('on',lowOnly);drawList();};
+document.querySelector('#list').addEventListener('click',e=>{if(e.target.dataset.open!==undefined){e.preventDefault();show('fiche');}});
+
+function show(tab){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  document.getElementById('fiche').classList.toggle('hidden',tab!=='fiche');document.getElementById('liste').classList.toggle('hidden',tab!=='liste');
+  document.getElementById('bar').classList.toggle('hidden',tab!=='fiche'); if(tab==='liste')drawList();}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+drawVariants(); drawList();
+</script>
+</body>
+</html>

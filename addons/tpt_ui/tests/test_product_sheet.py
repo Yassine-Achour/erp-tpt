@@ -1,0 +1,92 @@
+from odoo.exceptions import UserError
+from odoo.tests import TransactionCase, tagged
+
+
+@tagged("post_install", "-at_install", "tpt")
+class TestProductSheet(TransactionCase):
+    """Fiche produit sur une page : variantes, prix, stock et minimum depuis le tableau."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.tmpl = cls.env["product.template"].create({
+            "name": "Encre test", "type": "consu", "is_storable": True, "list_price": 95.0,
+        })
+
+    def _grid(self, attributes, rows):
+        self.tmpl.write({"tpt_variant_grid": {"attributes": attributes, "rows": rows}})
+        self.tmpl.invalidate_recordset()
+        return self.tmpl.product_variant_ids
+
+    def _variant(self, *values):
+        wanted = {v.lower() for v in values}
+        return self.tmpl.product_variant_ids.filtered(
+            lambda p: {v.name.lower() for v in p.product_template_attribute_value_ids} == wanted)
+
+    def test_simple_product_row(self):
+        self._grid([], [{"id": False, "values": [], "code": "ENC-T", "price": 99.0, "qty": 7, "min": 3}])
+        variant = self.tmpl.product_variant_ids
+        self.assertEqual(len(variant), 1)
+        self.assertEqual(variant.default_code, "ENC-T")
+        self.assertEqual(self.tmpl.list_price, 99.0)
+        self.assertEqual(variant.tpt_qty, 7)
+        self.assertEqual(variant.tpt_stock_state, "ok")
+        variant.tpt_qty = 2
+        self.assertEqual(variant.tpt_stock_state, "low")
+
+    def test_two_columns_only_listed_combinations(self):
+        rows = [
+            {"values": ["Blanc", "1 L"], "code": "B1", "price": 95, "qty": 12, "min": 5},
+            {"values": ["Cyan", "1 L"], "code": "C1", "price": 95, "qty": 3, "min": 5},
+            {"values": ["Blanc", "5 L"], "code": "B5", "price": 420, "qty": 2, "min": 1},
+        ]
+        variants = self._grid(["Couleur", "Contenance"], rows)
+        self.assertEqual(len(variants), 3, "Cyan 5 L n'est pas dans le tableau : pas de variante")
+        b5 = self._variant("Blanc", "5 L")
+        self.assertEqual(b5.default_code, "B5")
+        self.assertEqual(b5.lst_price, 420.0)
+        self.assertEqual(b5._price_compute("list_price")[b5.id], 420.0, "même prix dans les devis et factures")
+        self.assertEqual(self._variant("Blanc", "1 L").lst_price, 95.0)
+        self.assertEqual(self._variant("Cyan", "1 L").tpt_qty, 3)
+        self.assertEqual(self._variant("Cyan", "1 L").tpt_stock_state, "low")
+        low = self.env["product.product"].search([("tpt_stock_state", "in", ["low", "out"]),
+                                                  ("product_tmpl_id", "=", self.tmpl.id)])
+        self.assertEqual(low, self._variant("Cyan", "1 L"))
+
+        # Grille relue telle qu'enregistrée, puis une ligne retirée et une ajoutée
+        grid = self.tmpl.tpt_variant_grid
+        self.assertEqual(grid["attributes"], ["Couleur", "Contenance"])
+        self.assertEqual(len(grid["rows"]), 3)
+        rows = [r for r in grid["rows"] if r["values"] != ["Cyan", "1 L"]]
+        rows.append({"id": False, "values": ["Magenta", "1 L"], "code": "M1", "price": 97, "qty": 4, "min": 2})
+        variants = self._grid(grid["attributes"], rows)
+        self.assertEqual(len(variants), 3)
+        self.assertFalse(self._variant("Cyan", "1 L"))
+        self.assertEqual(self._variant("Magenta", "1 L").lst_price, 97.0)
+
+    def test_stock_history(self):
+        variants = self._grid(["Couleur"], [{"values": ["Noir"], "qty": 10, "min": 0}])
+        variants.tpt_qty = 8
+        history = variants.tpt_stock_history()
+        self.assertEqual([h["qty"] for h in history], [-2, 10])
+
+    def test_bad_grids(self):
+        with self.assertRaises(UserError):
+            self._grid(["Couleur", "couleur"], [{"values": ["Blanc", "Noir"]}])
+        with self.assertRaises(UserError):
+            self._grid(["Couleur"], [{"values": ["Blanc"]}, {"values": ["blanc"]}])
+        with self.assertRaises(UserError):
+            self._grid(["Couleur", "Taille"], [{"values": ["Blanc", ""]}])
+
+    def test_specs_and_publish(self):
+        self.tmpl.write({
+            "tpt_spec_ids": [(0, 0, {"name": "Compatibilité", "value": "Epson i3200"})],
+            "tpt_publish_tptnegoce": True,
+        })
+        self.assertEqual(self.tmpl.tpt_spec_ids.value, "Epson i3200")
+        found = self.env["product.product"].search([("tpt_publish_tptnegoce", "=", True)])
+        self.assertIn(self.tmpl.product_variant_ids, found)
+
+    def test_sheet_is_default_form(self):
+        view = self.env["product.template"].get_view(view_type="form")
+        self.assertEqual(view["id"], self.env.ref("tpt_ui.view_tpt_product_sheet").id)

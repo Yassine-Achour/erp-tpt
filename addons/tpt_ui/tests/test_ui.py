@@ -295,7 +295,8 @@ class TestTptUi(TransactionCase):
             self.assertTrue(tip.exists())
 
     def test_pos_category_on_product_form(self):
-        arch = self.env["product.template"].get_view(view_type="form")["arch"]
+        view = self.env.ref("product.product_template_only_form_view")
+        arch = self.env["product.template"].get_view(view.id, "form")["arch"]
         self.assertIn('name="pos_categ_ids"', arch)
 
     def test_product_categories_page(self):
