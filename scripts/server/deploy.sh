@@ -38,6 +38,9 @@ ARGS=()
 [ -n "$UPDATE" ] && ARGS+=(-u "${UPDATE#,}")
 "${COMPOSE[@]}" run --rm -T odoo odoo -d "$ODOO_DB_NAME" "${ARGS[@]}" --stop-after-init --no-http
 
+# 3 bis. Fichiers d'écran (CSS/JS) générés tout de suite : pas d'attente pour le premier utilisateur.
+"${COMPOSE[@]}" run --rm -T odoo odoo shell -d "$ODOO_DB_NAME" --no-http --log-level=warn < scripts/server/warm_assets.py || true
+
 # 4. Redémarrage et contrôle de santé
 "${COMPOSE[@]}" up -d --remove-orphans
 for _ in $(seq 1 30); do
