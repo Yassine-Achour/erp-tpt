@@ -1,0 +1,10 @@
+[Unit]
+Description=Copie quotidienne de l'ERP — planification (avant la sauvegarde Hetzner de l'après-midi)
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+OnCalendar=*-*-* 13:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

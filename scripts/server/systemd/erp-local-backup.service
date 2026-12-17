@@ -1,0 +1,10 @@
+[Unit]
+Description=Copie quotidienne de l'ERP sur le serveur (pg_dump + filestore)
+After=docker.service
+
+[Service]
+Type=oneshot
+Environment=APP_DIR=/opt/erp-tpt
+ExecStart=/opt/erp-tpt/scripts/backup/local-backup.sh
+Nice=10
+IOSchedulingClass=idle
