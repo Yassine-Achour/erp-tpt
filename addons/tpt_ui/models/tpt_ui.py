@@ -43,6 +43,7 @@ SIDEBAR = [
     ("Gestion", [
         ("sales_report", "Analyse des ventes", "fa-bar-chart", ["sale.menu_reporting_sales"]),
         ("invoice_report", "Analyse des factures", "fa-line-chart", ["account.menu_action_account_invoice_report_all"]),
+        ("employees", "Employés (caisse)", "fa-id-badge", ["hr.menu_hr_employee_payroll"]),
         ("users", "Utilisateurs", "fa-user-plus", ["base.menu_action_res_users"]),
         ("settings", "Paramètres", "fa-cog", ["base.menu_administration"]),
     ]),

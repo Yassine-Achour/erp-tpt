@@ -14,6 +14,7 @@
         "account",
         "l10n_tn",
         "point_of_sale",
+        "hr",  # employés : connexion des caissiers par code PIN (pos_hr s'installe seul)
         "auth_totp_mail",
         "auth_password_policy",
         # OCA

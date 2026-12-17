@@ -11,4 +11,7 @@
 
     <!-- « Commandes » de la caisse -> « Tickets de caisse » (voir RENAMED_ACTIONS). -->
     <function model="tpt.ui" name="_tpt_rename_labels"/>
+
+    <!-- Caisses : connexion des caissiers par code PIN (voir pos_config.py). -->
+    <function model="pos.config" name="_tpt_enable_cashier_login"/>
 </odoo>

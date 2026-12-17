@@ -395,6 +395,27 @@ TOPICS = {
         ],
         "models": ["account.invoice.report"],
     },
+    "employees": {
+        "title": "Caissiers (connexion par code PIN)",
+        "purpose": "Plusieurs vendeurs sur la même caisse, chacun avec son code PIN : pas besoin d'un compte ni d'un e-mail par vendeur, et chaque ticket est enregistré au nom du vendeur.",
+        "steps": [
+            "Menu Gestion > Employés (caisse), puis « Nouveau ».",
+            "Tapez le nom du vendeur. Onglet « Paramètres » : tapez son code dans « Code PIN » (4 chiffres, à garder secret). Enregistrez.",
+            "Le matin, un compte (le vôtre ou celui du responsable) ouvre la caisse. L'écran demande alors qui vend : le vendeur choisit son nom et tape son PIN.",
+            "Changer de vendeur sans fermer la caisse : cliquez sur le nom du vendeur en haut de la caisse, puis choisissez l'autre et tapez son PIN.",
+            "Qui a vendu quoi : Ventes > Tickets de caisse, colonne « Employé ».",
+        ],
+        "tips": [
+            "Niveaux d'accès (Point de Vente > Configuration > Paramètres, rubrique des employés) : « accès minimal » ne peut pas retirer d'article ou faire de retour ; « accès de base » pour un vendeur normal ; « accès de manager » peut en plus faire les sorties d'espèces et fermer la caisse avec un écart.",
+            "Sans liste choisie, tous les employés de la société peuvent se connecter à la caisse.",
+            "Un vendeur quitte l'entreprise : ouvrez sa fiche, ⚙ Actions > « Archiver ».",
+        ],
+        "warnings": [
+            "Un PIN par personne, jamais partagé : c'est ce qui dit qui a encaissé et qui a sorti de l'argent.",
+            "Les employés de caisse n'ont pas accès à l'ERP : pour la gestion (stock, factures), créez un vrai compte (fiche « Utilisateurs et rôles »).",
+        ],
+        "models": ["hr.employee", "hr.employee.public"],
+    },
     "users": {
         "title": "Utilisateurs et rôles",
         "purpose": "Donner un compte à chaque employé et lui attribuer son poste : le poste décide des menus et des droits qu'il a.",
@@ -418,6 +439,7 @@ TOPICS = {
         ],
         "warnings": [
             "Un compte par personne, jamais de compte partagé : l'historique dit qui a fait quoi.",
+            "Vendeurs du magasin : pas besoin d'un compte chacun. Créez-les comme employés avec un code PIN (fiche « Caissiers »).",
             "Ne supprimez pas un utilisateur : archivez-le.",
         ],
         "models": ["res.users"],
@@ -448,7 +470,7 @@ GUIDES = [
       "pos_orders", "products"]),
     ("caisse", "Caisse magasin", "tpt_base.group_role_sales",
      "Les ventes au comptoir, de l'ouverture à la fermeture de la caisse, et l'historique des tickets.",
-     ["start", "pos", "pos_orders", "pos_sessions", "customers", "products"]),
+     ["start", "pos", "employees", "pos_orders", "pos_sessions", "customers", "products"]),
     ("stock", "Magasinier", "tpt_base.group_role_stock",
      "Faire entrer, sortir et compter la marchandise, et retrouver chaque mouvement.",
      ["start", "company", "products", "receipts", "deliveries", "inventory", "stock_moves", "purchases"]),
@@ -465,7 +487,7 @@ GUIDES = [
       "payments", "installments", "pos_sessions", "pos_orders", "purchases", "deliveries", "inventory", "stock_moves"]),
     ("admin", "Administrateur", "base.group_system",
      "Créer les comptes des employés, leur donner un poste, régler les sociétés et la caisse.",
-     ["start", "company", "users", "settings"]),
+     ["start", "company", "users", "employees", "settings"]),
 ]
 
 # Fiches toujours proposées, quel que soit le rôle.

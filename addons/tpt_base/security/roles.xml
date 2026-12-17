@@ -79,6 +79,7 @@
             (4, ref('group_role_print3d')),
             (4, ref('group_role_finance')),
             (4, ref('point_of_sale.group_pos_manager')),
+            (4, ref('hr.group_hr_user')),
             (4, ref('base.group_multi_company')),
         ]"/>
     </record>

@@ -262,3 +262,12 @@ class TestTptUi(TransactionCase):
     def test_pos_orders_renamed(self):
         action = self.env.ref("point_of_sale.action_pos_pos_form")
         self.assertEqual(action.with_context(lang="fr_FR").name, "Tickets de caisse")
+
+    def test_cashier_pin_login_enabled(self):
+        """Connexion des caissiers par code PIN : module installé et activé sur les caisses."""
+        self.assertEqual(self.env["ir.module.module"].search([("name", "=", "pos_hr")]).state, "installed")
+        config = self.env["pos.config"].create({"name": "Caisse PIN"})
+        self.assertTrue(config.module_pos_hr)
+        self.env["pos.config"].search([]).write({"module_pos_hr": False})
+        self.env["pos.config"]._tpt_enable_cashier_login()
+        self.assertTrue(all(self.env["pos.config"].search([]).mapped("module_pos_hr")))

@@ -1,0 +1,26 @@
+import logging
+
+from odoo import api, fields, models
+
+_logger = logging.getLogger(__name__)
+
+
+class PosConfig(models.Model):
+    _inherit = "pos.config"
+
+    # Connexion des caissiers par code PIN (module Point de Vente – RH) : activée par défaut.
+    module_pos_hr = fields.Boolean(default=True)
+
+    @api.model
+    def _tpt_enable_cashier_login(self):
+        """Active la connexion par code PIN sur les caisses existantes.
+
+        Une caisse à la fois, dans sa société : pos_hr relit la société de la caisse à l'écriture.
+        """
+        for config in self.sudo().search([("module_pos_hr", "=", False)]):
+            try:
+                with self.env.cr.savepoint():
+                    config.with_company(config.company_id).write({"module_pos_hr": True})
+            except Exception as exc:  # une caisse récalcitrante ne doit pas bloquer la mise à jour
+                _logger.warning("Connexion par PIN non activée sur la caisse %s : %s", config.name, exc)
+        return True
