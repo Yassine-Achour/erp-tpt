@@ -305,3 +305,34 @@ class TestTptUi(TransactionCase):
         self.assertIn('editable="bottom"', view.arch_db)
         self.assertEqual(action.res_model, "product.category")
         self.assertIn("product_categories", self._keys(self.env.ref("base.user_admin")))
+
+    def test_single_categories(self):
+        """Une catégorie d'article = un onglet de caisse ; la caisse du produit suit sa catégorie."""
+        machines = self.env["product.category"].create({"name": "Machines"})
+        self.assertEqual(machines.pos_category_id.name, "Machines")
+        filaments = self.env["product.category"].create({"name": "Filaments", "parent_id": machines.id})
+        self.assertEqual(filaments.pos_category_id.parent_id, machines.pos_category_id)
+        machines.name = "Machines DTF"
+        self.assertEqual(machines.pos_category_id.name, "Machines DTF")
+
+        product = self.env["product.template"].create({"name": "Imprimante", "categ_id": machines.id,
+                                                       "available_in_pos": True})
+        self.assertEqual(product.pos_categ_ids, machines.pos_category_id)
+        product.categ_id = filaments
+        self.assertEqual(product.pos_categ_ids, filaments.pos_category_id)
+
+        # Fusion : une catégorie de caisse créée à la main devient une catégorie d'article.
+        old_pos = self.env["pos.category"].create({"name": "Consommables"})
+        goods = self.env.ref("product.product_category_goods")
+        old_product = self.env["product.template"].create({"name": "Encre", "categ_id": goods.id,
+                                                           "available_in_pos": True})
+        old_product.pos_categ_ids = old_pos
+        self.env["product.category"]._tpt_merge_categories()
+        merged = self.env["product.category"].search([("pos_category_id", "=", old_pos.id)])
+        self.assertEqual(merged.name, "Consommables")
+        self.assertEqual(old_product.categ_id, merged)
+        self.assertEqual(goods.name, "Divers")
+
+        pos_categ = filaments.pos_category_id
+        filaments.unlink()
+        self.assertFalse(pos_categ.exists())

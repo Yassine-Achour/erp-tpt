@@ -4,3 +4,4 @@ from . import res_company
 from . import account_move
 from . import pos_config
 from . import sample_data
+from . import catalog

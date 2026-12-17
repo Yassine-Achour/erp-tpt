@@ -34,20 +34,6 @@
               parent="point_of_sale.menu_point_config_product" action="action_tpt_sample_data"
               sequence="99" groups="base.group_system"/>
 
-    <!-- Fiche produit : la catégorie de caisse juste sous « Catégorie », création directe en tapant le nom. -->
-    <record id="product_template_form_tpt_pos_categ" model="ir.ui.view">
-        <field name="name">product.template.form.tpt.pos.categ</field>
-        <field name="model">product.template</field>
-        <field name="inherit_id" ref="product.product_template_form_view"/>
-        <field name="arch" type="xml">
-            <xpath expr="(//field[@name='categ_id'])[1]" position="after">
-                <field name="pos_categ_ids" string="Catégories de caisse" widget="many2many_tags"
-                       invisible="not available_in_pos"
-                       options="{'color_field': 'color', 'no_create_edit': False}"
-                       placeholder="Tapez un nom : la catégorie est créée si elle n'existe pas"/>
-            </xpath>
-        </field>
-    </record>
 
     <!-- Catégories d'articles (champ « Catégorie » de la fiche produit) : une page, ajout et renommage dans la liste. -->
     <record id="view_tpt_product_category_list" model="ir.ui.view">
@@ -78,4 +64,35 @@
 
     <menuitem id="menu_tpt_product_categories" name="Catégories d'articles"
               parent="stock.menu_stock_inventory_control" action="action_tpt_product_categories" sequence="5"/>
+
+    <!-- Onglet « Point de Vente » de la fiche produit : la catégorie de caisse suit la « Catégorie » (lecture seule). -->
+    <record id="product_template_form_tpt_pos_categ_auto" model="ir.ui.view">
+        <field name="name">product.template.form.tpt.pos.categ.auto</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="point_of_sale.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='pos_categ_ids']" position="attributes">
+                <attribute name="readonly">1</attribute>
+                <attribute name="help">Automatique : c'est la « Catégorie » de l'article (onglet Informations générales).</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Page Produits rangée par catégorie. -->
+    <record id="action_tpt_products_by_category" model="ir.actions.act_window">
+        <field name="name">Produits</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_group_by_categ_id': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun produit</p>
+            <p>Créez vos catégories (Stock > Catégories d'articles), puis vos produits : ils sont rangés ici par catégorie.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_tpt_products_by_category" name="Produits (par catégorie)"
+              parent="stock.menu_stock_inventory_control" action="action_tpt_products_by_category" sequence="1"/>
+
+    <!-- Fusion des catégories de caisse et d'articles (voir models/catalog.py). -->
+    <function model="product.category" name="_tpt_merge_categories"/>
 </odoo>
