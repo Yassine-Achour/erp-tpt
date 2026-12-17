@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Fiche du BL : imprimer avec ou sans prix ; valeur déclarée au transporteur. -->
+    <record id="view_picking_form_tpt_prices" model="ir.ui.view">
+        <field name="name">stock.picking.form.tpt.prices</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="tpt_currency_id" invisible="1"/>
+                <field name="tpt_print_prices" invisible="picking_type_code != 'outgoing'"/>
+                <field name="tpt_declared_value" invisible="picking_type_code != 'outgoing' or tpt_print_prices"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Impression : prix de la vente et totaux, ou BL sans prix avec la valeur déclarée. -->
+    <template id="report_delivery_document_tpt_prices" inherit_id="stock.report_delivery_document">
+        <xpath expr="//table[@name='stock_move_table']" position="attributes">
+            <attribute name="t-if">o.state!='done' and not (o.tpt_print_prices and o.picking_type_code == 'outgoing')</attribute>
+        </xpath>
+        <xpath expr="//table[@name='stock_move_line_table']" position="attributes">
+            <attribute name="t-elif">o.move_line_ids and o.state=='done' and not (o.tpt_print_prices and o.picking_type_code == 'outgoing')</attribute>
+        </xpath>
+        <xpath expr="//table[@name='stock_move_table']" position="before">
+            <t t-if="o.tpt_print_prices and o.picking_type_code == 'outgoing'">
+                <t t-set="tpt_v" t-value="o._tpt_valued_lines()"/>
+                <table class="table table-sm o_main_table" name="tpt_valued_table">
+                    <thead>
+                        <tr>
+                            <th class="text-start">Désignation</th>
+                            <th class="text-end">Quantité</th>
+                            <th class="text-end">P.U. HT</th>
+                            <th class="text-end" t-if="any(l['discount'] for l in tpt_v['lines'])">Remise %</th>
+                            <th class="text-end">Total HT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="tpt_v['lines']" t-as="l">
+                            <td>
+                                <span t-field="l['move'].product_id"/>
+                                <div t-if="l['move'].description_picking and l['move'].description_picking.strip() != l['move'].product_id.name.strip()"
+                                     class="text-muted small" t-esc="l['move']._get_report_description_picking()"/>
+                            </td>
+                            <td class="text-end"><span t-esc="l['qty']" t-options="{'widget': 'float', 'precision': 2}"/> <span t-field="l['move'].product_uom" groups="uom.group_uom"/></td>
+                            <td class="text-end"><span t-esc="l['price']" t-options="{'widget': 'monetary', 'display_currency': l['currency']}"/></td>
+                            <td class="text-end" t-if="any(x['discount'] for x in tpt_v['lines'])"><span t-esc="l['discount']" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                            <td class="text-end"><span t-esc="l['subtotal']" t-options="{'widget': 'monetary', 'display_currency': l['currency']}"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="row justify-content-end" name="tpt_valued_totals">
+                    <div class="col-5">
+                        <table class="table table-sm">
+                            <tr><td>Total HT</td><td class="text-end"><span t-esc="tpt_v['untaxed']" t-options="{'widget': 'monetary', 'display_currency': tpt_v['currency']}"/></td></tr>
+                            <tr><td>TVA</td><td class="text-end"><span t-esc="tpt_v['tax']" t-options="{'widget': 'monetary', 'display_currency': tpt_v['currency']}"/></td></tr>
+                            <tr class="fw-bold"><td>Total TTC</td><td class="text-end"><span t-esc="tpt_v['total']" t-options="{'widget': 'monetary', 'display_currency': tpt_v['currency']}"/></td></tr>
+                        </table>
+                        <p class="small text-muted">Hors timbre fiscal, qui figure sur la facture.</p>
+                    </div>
+                </div>
+            </t>
+            <p t-if="not o.tpt_print_prices and o.tpt_declared_value" name="tpt_declared_value" class="fw-bold">
+                Valeur déclarée au transporteur :
+                <span t-field="o.tpt_declared_value" t-options="{'widget': 'monetary', 'display_currency': o.company_id.currency_id}"/>
+            </p>
+        </xpath>
+    </template>
+</odoo>

@@ -334,7 +334,10 @@ TOPICS = {
             "Vérifiez les quantités réellement préparées, puis « Valider ».",
             "S'il manque une partie, Odoo propose « Créer un reliquat » (le reste partira plus tard) ou « Aucun reliquat ».",
         ],
-        "tips": ["« Imprimer » donne le bon de livraison à joindre au colis."],
+        "tips": [
+            "Le bouton « Imprimer » donne le BL à joindre au colis, avec les prix de la commande et le total HT, TVA, TTC.",
+            "Pour un BL sans prix : décochez « Prix sur le BL » ; la case « Valeur déclarée au transporteur » apparaît, et le montant saisi est imprimé sous ce libellé. La facture n’est pas modifiée.",
+        ],
         "models": ["stock.picking"],
     },
     "receipts": {

@@ -5,7 +5,7 @@
     "category": "Accounting",
     "author": "TPT",
     "license": "LGPL-3",
-    "depends": ["tpt_ui", "point_of_sale", "sale_management", "mail"],
+    "depends": ["tpt_ui", "point_of_sale", "sale_management", "sale_stock", "mail"],
     "data": [
         "security/ir.model.access.csv",
         "security/rules.xml",
@@ -16,6 +16,7 @@
         "views/res_company_views.xml",
         "views/res_partner_views.xml",
         "views/report_invoice.xml",
+        "views/stock_picking_views.xml",
     ],
     "assets": {
         "point_of_sale._assets_pos": [
