@@ -12,12 +12,12 @@ SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 set -a; . "$APP_DIR/.env"; set +a
 DB=${ODOO_DB_NAME:?}
 
+if [ $# -eq 0 ]; then
   echo "Copies disponibles :"
   found=0
   for d in "$DEST"/20*/; do [ -d "$d" ] && { basename "$d"; found=1; }; done
   [ "$found" -eq 1 ] || echo "(aucune)"
   exit 0
-  echo "Copies disponibles :"; ls -1 "$DEST" | grep '^20' || echo "(aucune)"; exit 0
 fi
 SRC="$DEST/$1"
 [ -s "$SRC/$DB.dump" ] && [ -s "$SRC/filestore.tar.gz" ] || { echo "Copie incomplète ou introuvable : $SRC" >&2; exit 1; }
