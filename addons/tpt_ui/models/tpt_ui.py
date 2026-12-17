@@ -35,6 +35,7 @@ SIDEBAR = [
     ("Stock", [
         ("products", "Produits", "fa-cube",
          ["stock.menu_product_variant_config_stock", "sale.menu_product_template_action"]),
+        ("product_categories", "Catégories d'articles", "fa-sitemap", ["tpt_ui.menu_tpt_product_categories"]),
         ("pos_categories", "Catégories (caisse)", "fa-tags", ["point_of_sale.menu_products_pos_category"]),
         ("deliveries", "Livraisons", "fa-sign-out", ["stock.out_picking"]),
         ("receipts", "Réceptions", "fa-sign-in", ["stock.in_picking"]),

@@ -48,4 +48,34 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Catégories d'articles (champ « Catégorie » de la fiche produit) : une page, ajout et renommage dans la liste. -->
+    <record id="view_tpt_product_category_list" model="ir.ui.view">
+        <field name="name">product.category.list.tpt</field>
+        <field name="model">product.category</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Catégories d'articles" editable="bottom">
+                <field name="name" string="Catégorie"/>
+                <field name="parent_id" string="Dans la catégorie" optional="show"
+                       placeholder="(facultatif) catégorie parente"/>
+                <field name="product_count" string="Articles" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_tpt_product_categories" model="ir.actions.act_window">
+        <field name="name">Catégories d'articles</field>
+        <field name="res_model">product.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_tpt_product_category_list')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune catégorie</p>
+            <p>Cliquez sur « Nouveau » et tapez le nom (ex. Machines, Consommables, Pièces détachées).
+               Choisissez-la ensuite dans le champ « Catégorie » de chaque fiche produit.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_tpt_product_categories" name="Catégories d'articles"
+              parent="stock.menu_stock_inventory_control" action="action_tpt_product_categories" sequence="5"/>
 </odoo>

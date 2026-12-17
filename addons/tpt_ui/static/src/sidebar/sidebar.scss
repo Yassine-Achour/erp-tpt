@@ -9,11 +9,7 @@ $tpt-sidebar-collapsed: 64px;
     body.o_tpt_has_sidebar {
         padding-left: $tpt-sidebar-width;
         transition: padding-left 0.15s ease;
-
-        // Les sous-menus de l'application en haut font doublon avec le menu latéral
-        .o_main_navbar .o_menu_sections {
-            visibility: hidden;
-        }
+        // Les sous-menus de l'application (Commandes, Produits, Analyse, Configuration) restent visibles en haut.
     }
     body.o_tpt_has_sidebar.o_tpt_sidebar_collapsed {
         padding-left: $tpt-sidebar-collapsed;

@@ -297,3 +297,11 @@ class TestTptUi(TransactionCase):
     def test_pos_category_on_product_form(self):
         arch = self.env["product.template"].get_view(view_type="form")["arch"]
         self.assertIn('name="pos_categ_ids"', arch)
+
+    def test_product_categories_page(self):
+        """Page des catégories d'articles : liste modifiable, dans le menu latéral du magasinier."""
+        action = self.env.ref("tpt_ui.action_tpt_product_categories")
+        view = self.env.ref("tpt_ui.view_tpt_product_category_list")
+        self.assertIn('editable="bottom"', view.arch_db)
+        self.assertEqual(action.res_model, "product.category")
+        self.assertIn("product_categories", self._keys(self.env.ref("base.user_admin")))

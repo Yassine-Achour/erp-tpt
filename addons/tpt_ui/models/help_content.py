@@ -416,6 +416,21 @@ TOPICS = {
         ],
         "models": ["hr.employee", "hr.employee.public"],
     },
+    "product_categories": {
+        "title": "Catégories d'articles",
+        "purpose": "Classer les articles (ex. Machines, Consommables, Pièces détachées) : c'est le champ « Catégorie » de la fiche produit, utilisé aussi dans les analyses de ventes et de stock.",
+        "steps": [
+            "Menu Stock > Catégories d'articles : toutes les catégories sur une page, avec le nombre d'articles de chacune.",
+            "Ajouter : « Nouveau », tapez le nom directement dans la liste, puis Entrée. Renommer : cliquez sur le nom.",
+            "Sur la fiche produit, champ « Catégorie » : choisissez la catégorie dans la liste (ou tapez un nouveau nom puis « Créer … »).",
+        ],
+        "tips": [
+            "« Dans la catégorie » (facultatif) permet des sous-catégories, ex. Consommables / Filaments.",
+            "Pour ranger la caisse par onglets, il y a aussi les « Catégories (caisse) », juste en dessous dans le menu.",
+        ],
+        "warnings": ["Ne supprimez pas une catégorie qui contient encore des articles : déplacez-les d'abord."],
+        "models": ["product.category"],
+    },
     "pos_categories": {
         "title": "Catégories (caisse)",
         "purpose": "Ranger les articles de la caisse par onglets (ex. Machines, Consommables, Impression 3D).",
@@ -503,7 +518,7 @@ GUIDES = [
      ["start", "pos", "employees", "pos_orders", "pos_sessions", "customers", "products"]),
     ("stock", "Magasinier", "tpt_base.group_role_stock",
      "Faire entrer, sortir et compter la marchandise, et retrouver chaque mouvement.",
-     ["start", "company", "products", "receipts", "deliveries", "inventory", "stock_moves", "purchases"]),
+     ["start", "company", "products", "product_categories", "pos_categories", "receipts", "deliveries", "inventory", "stock_moves", "purchases"]),
     ("3d", "Production 3D", "tpt_base.group_role_print3d",
      "Devis et commandes de l'activité impression 3D, et suivi du stock de consommables.",
      ["start", "company", "customers", "quotes", "orders", "products", "deliveries", "stock_moves"]),
