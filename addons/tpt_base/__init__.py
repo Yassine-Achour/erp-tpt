@@ -1,3 +1,4 @@
+from . import models
 COMPANY_XMLIDS = ("base.main_company", "tpt_base.company_tpt_negoce")
 
 

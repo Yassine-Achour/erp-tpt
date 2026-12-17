@@ -28,4 +28,7 @@
             <field name="company_ids" eval="[(4, ref('base.main_company')), (4, ref('company_tpt_negoce'))]"/>
         </record>
     </data>
+
+    <!-- Un entrepôt par société (Odoo ne le crée que pour la première). -->
+    <function model="res.company" name="_tpt_ensure_warehouses"/>
 </odoo>

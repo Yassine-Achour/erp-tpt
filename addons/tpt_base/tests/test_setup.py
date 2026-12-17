@@ -124,3 +124,22 @@ class TestTptSetup(TransactionCase):
     def test_report_url_internal(self):
         """Les PDF lisent leurs styles à l'adresse interne du conteneur (sinon : PDF sans mise en page)."""
         self.assertEqual(self.env["ir.config_parameter"].sudo().get_param("report.url"), "http://127.0.0.1:8069")
+
+    def test_each_company_has_a_warehouse(self):
+        """Sans entrepôt, une commande de la société ne peut pas être confirmée."""
+        for xmlid in ("base.main_company", "tpt_base.company_tpt_negoce"):
+            company = self.env.ref(xmlid)
+            self.assertTrue(self.env["stock.warehouse"].search([("company_id", "=", company.id)]), company.name)
+        self.assertFalse(self.env["stock.warehouse"].search([("name", "=", "My Company")]))
+        # Devis de TPT Négoce : entrepôt de TPT Négoce, et confirmation possible
+        negoce = self.env.ref("tpt_base.company_tpt_negoce")
+        partner = self.env["res.partner"].create({"name": "Client Négoce"})
+        product = self.env["product.product"].create({"name": "Machine", "type": "consu", "list_price": 100})
+        order = self.env["sale.order"].with_company(negoce).create({
+            "partner_id": partner.id,
+            "company_id": negoce.id,
+            "order_line": [(0, 0, {"product_id": product.id, "product_uom_qty": 1})],
+        })
+        self.assertEqual(order.warehouse_id.company_id, negoce)
+        order.action_confirm()
+        self.assertEqual(order.state, "sale")
