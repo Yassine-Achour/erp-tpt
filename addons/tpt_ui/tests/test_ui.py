@@ -271,3 +271,29 @@ class TestTptUi(TransactionCase):
         self.env["pos.config"].search([]).write({"module_pos_hr": False})
         self.env["pos.config"]._tpt_enable_cashier_login()
         self.assertTrue(all(self.env["pos.config"].search([]).mapped("module_pos_hr")))
+
+    def test_sample_data_cleanup(self):
+        """Seules les données d'exemple d'Odoo sont supprimées ; articles techniques et réels gardés."""
+        Data = self.env["ir.model.data"]
+        sample = self.env["product.template"].create({"name": "Chaise d'exemple", "available_in_pos": True})
+        Data.create({"module": "point_of_sale", "name": "tpt_test_sample_chair", "model": "product.template",
+                     "res_id": sample.id})
+        categ = self.env["pos.category"].create({"name": "Desks exemple"})
+        Data.create({"module": "point_of_sale", "name": "tpt_test_sample_categ", "model": "pos.category",
+                     "res_id": categ.id})
+        mine = self.env["product.template"].create({"name": "Imprimante DTF", "available_in_pos": True})
+        tip = self.env.ref("point_of_sale.product_product_tip_product_template", raise_if_not_found=False)
+
+        wizard = self.env["tpt.sample.data.wizard"].create({})
+        self.assertIn("Chaise d'exemple", wizard.summary)
+        self.assertNotIn("Imprimante DTF", wizard.summary)
+        wizard.action_remove()
+        self.assertFalse(sample.exists())
+        self.assertFalse(categ.exists())
+        self.assertTrue(mine.exists())
+        if tip:
+            self.assertTrue(tip.exists())
+
+    def test_pos_category_on_product_form(self):
+        arch = self.env["product.template"].get_view(view_type="form")["arch"]
+        self.assertIn('name="pos_categ_ids"', arch)

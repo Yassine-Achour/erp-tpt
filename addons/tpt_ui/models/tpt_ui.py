@@ -35,6 +35,7 @@ SIDEBAR = [
     ("Stock", [
         ("products", "Produits", "fa-cube",
          ["stock.menu_product_variant_config_stock", "sale.menu_product_template_action"]),
+        ("pos_categories", "Catégories (caisse)", "fa-tags", ["point_of_sale.menu_products_pos_category"]),
         ("deliveries", "Livraisons", "fa-sign-out", ["stock.out_picking"]),
         ("receipts", "Réceptions", "fa-sign-in", ["stock.in_picking"]),
         ("inventory", "Inventaire", "fa-check-square-o", ["stock.menu_action_inventory_tree"]),
@@ -44,6 +45,7 @@ SIDEBAR = [
         ("sales_report", "Analyse des ventes", "fa-bar-chart", ["sale.menu_reporting_sales"]),
         ("invoice_report", "Analyse des factures", "fa-line-chart", ["account.menu_action_account_invoice_report_all"]),
         ("employees", "Employés (caisse)", "fa-id-badge", ["hr.menu_hr_employee_payroll"]),
+        ("sample_data", "Supprimer l'exemple", "fa-eraser", ["tpt_ui.menu_sample_data"]),
         ("users", "Utilisateurs", "fa-user-plus", ["base.menu_action_res_users"]),
         ("settings", "Paramètres", "fa-cog", ["base.menu_administration"]),
     ]),

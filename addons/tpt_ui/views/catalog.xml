@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Supprimer les données d'exemple d'Odoo (« Charger l'exemple » de la caisse). Administrateur seulement. -->
+    <record id="view_tpt_sample_data_wizard" model="ir.ui.view">
+        <field name="name">tpt.sample.data.wizard.form</field>
+        <field name="model">tpt.sample.data.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Supprimer les données d'exemple">
+                <div class="alert alert-warning" role="alert">
+                    Suppression <strong>définitive</strong> des articles et catégories d'exemple d'Odoo.
+                    Vos propres articles ne sont pas touchés. Un article d'exemple déjà utilisé (vente, stock)
+                    est archivé au lieu d'être supprimé.
+                </div>
+                <field name="product_count" invisible="1"/>
+                <field name="summary" nolabel="1" class="text-break"/>
+                <footer>
+                    <button name="action_remove" type="object" string="Supprimer définitivement"
+                            class="btn-danger" invisible="not product_count"
+                            confirm="Supprimer définitivement ces données d'exemple ?"/>
+                    <button special="cancel" string="Annuler" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tpt_sample_data" model="ir.actions.act_window">
+        <field name="name">Supprimer les données d'exemple</field>
+        <field name="res_model">tpt.sample.data.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_sample_data" name="Supprimer les données d'exemple"
+              parent="point_of_sale.menu_point_config_product" action="action_tpt_sample_data"
+              sequence="99" groups="base.group_system"/>
+
+    <!-- Fiche produit : la catégorie de caisse juste sous « Catégorie », création directe en tapant le nom. -->
+    <record id="product_template_form_tpt_pos_categ" model="ir.ui.view">
+        <field name="name">product.template.form.tpt.pos.categ</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="(//field[@name='categ_id'])[1]" position="after">
+                <field name="pos_categ_ids" string="Catégories de caisse" widget="many2many_tags"
+                       invisible="not available_in_pos"
+                       options="{'color_field': 'color', 'no_create_edit': False}"
+                       placeholder="Tapez un nom : la catégorie est créée si elle n'existe pas"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

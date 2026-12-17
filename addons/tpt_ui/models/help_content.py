@@ -416,6 +416,36 @@ TOPICS = {
         ],
         "models": ["hr.employee", "hr.employee.public"],
     },
+    "pos_categories": {
+        "title": "Catégories (caisse)",
+        "purpose": "Ranger les articles de la caisse par onglets (ex. Machines, Consommables, Impression 3D).",
+        "steps": [
+            "Le plus simple : sur la fiche produit, champ « Catégories de caisse » (sous « Catégorie »), tapez le nom de la catégorie puis choisissez « Créer … ». Elle est créée et rattachée en une fois.",
+            "Pour voir ou renommer toutes les catégories : menu Stock > Catégories (caisse), puis « Nouveau ».",
+            "Dans la caisse : ☰ > « Recharger les données » pour voir les nouveaux onglets.",
+        ],
+        "tips": [
+            "Le champ « Catégories de caisse » n'apparaît que si la case « Point de Vente » du produit est cochée.",
+            "Une caisse réglée sur « Limiter les catégories » (Point de Vente > Configuration > Paramètres) n'affiche que les catégories choisies : décochez-la pour tout afficher.",
+        ],
+        "models": ["pos.category"],
+    },
+    "sample_data": {
+        "title": "Supprimer les données d'exemple",
+        "purpose": "Retirer les articles et catégories de démonstration d'Odoo (meubles, lampes, vêtements…) ajoutés par « Charger l'exemple » à la caisse.",
+        "steps": [
+            "Menu Gestion > Supprimer l'exemple (réservé à l'administrateur).",
+            "La fenêtre liste ce qui sera supprimé : vérifiez que vos propres articles n'y figurent pas.",
+            "Cliquez sur « Supprimer définitivement », puis confirmez.",
+            "Dans la caisse : ☰ > « Recharger les données ».",
+        ],
+        "tips": [
+            "Les articles techniques (Pourboires, Acompte) et vos propres articles ne sont jamais touchés.",
+            "Un article d'exemple déjà vendu ou en stock est archivé au lieu d'être supprimé.",
+        ],
+        "warnings": ["N'utilisez pas « Charger l'exemple » sur l'écran vide de la caisse : il ajoute ces données dans votre vraie base."],
+        "models": ["tpt.sample.data.wizard"],
+    },
     "users": {
         "title": "Utilisateurs et rôles",
         "purpose": "Donner un compte à chaque employé et lui attribuer son poste : le poste décide des menus et des droits qu'il a.",

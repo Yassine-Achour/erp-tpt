@@ -14,6 +14,7 @@
         "views/help.xml",
         "views/pos_session.xml",
         "views/company_stamp.xml",
+        "views/catalog.xml",
     ],
     "assets": {
         "web._assets_primary_variables": [
