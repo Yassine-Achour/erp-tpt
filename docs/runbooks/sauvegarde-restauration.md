@@ -1,6 +1,24 @@
 # Sauvegarde et restauration
 
-## Ce qui tourne tout seul (prod)
+## En service aujourd'hui (serveur partagé, choix du gérant : pas de Storage Box)
+
+| Quand | Quoi |
+|---|---|
+| 04:00 et 14:00 (heure de Tunis) | `scripts/backup/local-backup.sh` (timer `erp-local-backup`) : `pg_dump` + filestore, contrôlés, gardés 7 jours sur le serveur. |
+| Chaque jour | **Sauvegarde Hetzner** du serveur entier (7 jours, hors du disque du serveur). Elle emporte les copies ci-dessus, cohérentes même si l'image disque est prise pendant une écriture. |
+
+Restaurer (gérant uniquement ; l'état actuel est d'abord sauvegardé dans `avant-restauration/`) :
+```bash
+sudo bash /opt/erp-tpt/scripts/backup/local-restore.sh                     # liste les copies
+sudo CONFIRM_RESTORE=oui bash /opt/erp-tpt/scripts/backup/local-restore.sh 20261217T170004Z
+```
+Si le serveur entier est perdu : restaurer d'abord la sauvegarde Hetzner (console Hetzner > Backups), puis, si besoin, la copie la plus récente avec la commande ci-dessus.
+
+Test de restauration du 2026-12-17 : copie restaurée dans une base temporaire (600 tables, `pg_restore` sans erreur, 744 fichiers sur 744), base temporaire supprimée ensuite.
+
+## Option prévue, non activée : restic + Storage Box
+
+### Ce qui tournerait tout seul
 
 | Quand | Script | Effet |
 |---|---|---|
