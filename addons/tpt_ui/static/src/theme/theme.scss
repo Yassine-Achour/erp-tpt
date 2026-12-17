@@ -64,7 +64,7 @@ $tpt-field-bg: #fbfcfc;
     }
 
     // Champs à saisir encadrés (lisibles d'un coup d'œil), uniquement dans les groupes
-    .o_inner_group .o_field_widget:not(.o_readonly_modifier):not(.o_field_boolean):not(.o_field_radio):not(.o_field_many2many_tags):not(.o_field_html) .o_input {
+    .o_inner_group .o_field_widget:not(.o_readonly_modifier):not(.o_field_boolean):not(.o_field_radio):not(.o_field_many2many_tags):not(.o_field_html) .o_input:not(.pe-none) {
         border: 1px solid $tpt-line;
         border-radius: 8px;
         background: $tpt-field-bg;
@@ -218,9 +218,9 @@ $tpt-field-bg: #fbfcfc;
 $tpt-field-border: #b9c6ca;
 
 // Champs à saisir : bordure nette, fond blanc
-.o_form_view .o_inner_group .o_field_widget:not(.o_readonly_modifier):not(.o_field_boolean):not(.o_field_radio):not(.o_field_many2many_tags):not(.o_field_html) .o_input,
+.o_form_view .o_inner_group .o_field_widget:not(.o_readonly_modifier):not(.o_field_boolean):not(.o_field_radio):not(.o_field_many2many_tags):not(.o_field_html) .o_input:not(.pe-none),
 .o_form_view .o_inner_group .o_field_many2many_tags .o_field_many2many_selection,
-.modal .o_inner_group .o_field_widget:not(.o_readonly_modifier):not(.o_field_boolean):not(.o_field_radio):not(.o_field_html) .o_input {
+.modal .o_inner_group .o_field_widget:not(.o_readonly_modifier):not(.o_field_boolean):not(.o_field_radio):not(.o_field_html) .o_input:not(.pe-none) {
     border: 1px solid $tpt-field-border !important;
     background: #fff !important;
     border-radius: 8px;
@@ -228,7 +228,7 @@ $tpt-field-border: #b9c6ca;
     &:focus { border-color: $tpt-primary !important; box-shadow: 0 0 0 3px $tpt-primary-soft; }
 }
 // Titre à saisir (nom du client, du produit…) : trait sous le champ
-.o_form_view .oe_title .o_field_widget:not(.o_readonly_modifier) .o_input {
+.o_form_view .oe_title .o_field_widget:not(.o_readonly_modifier) .o_input:not(.pe-none) {
     border-bottom: 2px solid $tpt-field-border !important;
     &:focus { border-bottom-color: $tpt-primary !important; }
 }
@@ -243,7 +243,7 @@ $tpt-field-border: #b9c6ca;
     background: #fff;
 }
 // Ligne en cours de saisie dans un tableau (lignes de devis / facture)
-.o_list_renderer .o_selected_row .o_field_widget:not(.o_readonly_modifier) .o_input {
+.o_list_renderer .o_selected_row .o_field_widget:not(.o_readonly_modifier) .o_input:not(.pe-none) {
     border: 1px solid $tpt-field-border;
     border-radius: 6px;
     background: #fff;
@@ -267,18 +267,18 @@ $tpt-field-border: #b9c6ca;
 }
 
 // Enregistrer / Annuler (icônes nuage et flèche seules chez Odoo) : avec leur texte
-.o_form_button_save, .o_form_button_cancel {
+.o_form_status_indicator_buttons .o_form_button_save, .o_form_status_indicator_buttons .o_form_button_cancel {
     border: 1px solid #c3ced1 !important;
     border-radius: 8px !important;
     padding: 0.15rem 0.55rem !important;
     margin-left: 0.25rem;
 }
-.o_form_button_save {
+.o_form_status_indicator_buttons .o_form_button_save {
     background: $tpt-primary !important;
     color: #fff !important;
     &::after { content: " Enregistrer"; font-weight: 600; font-size: 0.85rem; }
 }
-.o_form_button_cancel::after { content: " Annuler"; font-weight: 500; font-size: 0.85rem; }
+.o_form_status_indicator_buttons .o_form_button_cancel::after { content: " Annuler"; font-weight: 500; font-size: 0.85rem; }
 
 // Roue dentée à côté du titre (Dupliquer, Archiver, Supprimer…) : avec le mot « Actions »
 .o_control_panel .o_cp_action_menus .dropdown-toggle {
@@ -296,3 +296,20 @@ $tpt-field-border: #b9c6ca;
 
 // Aperçu PDF avant impression
 .o_tpt_pdf_preview .modal-body { padding-top: 0.5rem; }
+
+// Montants (prix, coût…) : Odoo superpose au champ une couche transparente qui n'affiche que la
+// devise (« DT »). Elle ne doit jamais avoir de fond ni de bordure, sinon elle cache le montant saisi.
+.o_field_monetary span.o_input.position-absolute,
+.o_field_monetary .o_input.pe-none {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    // Même marge intérieure que le champ, pour que « DT » reste juste après le montant.
+    padding: 0.3rem 0.55rem;
+    border: 1px solid transparent;
+}
+// Le montant lui-même : bien lisible.
+.o_field_monetary input.o_input {
+    color: $tpt-ink;
+    font-weight: 500;
+}
