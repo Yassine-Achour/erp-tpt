@@ -8,6 +8,9 @@
 # Plus tard, sur un serveur dédié, ajouter compose.caddy.yaml (Caddy fait alors le HTTPS).
 services:
   odoo:
+    # Nom de machine réel : sinon Odoo se présente au serveur d'e-mails (EHLO) et signe ses
+    # Message-ID avec l'identifiant aléatoire du conteneur, ce que les filtres anti-spam pénalisent.
+    hostname: ${ERP_DOMAIN:?ERP_DOMAIN manquant}
     ports:
       - "127.0.0.1:8069:8069"
       - "127.0.0.1:8072:8072"
