@@ -40,3 +40,7 @@
         .o_tpt_vhist > td { background: $gray-100; padding: 8px 12px 12px 24px; }
     }
 }
+.o_tpt_product_list {
+    td.o_data_cell[name="display_name"] { cursor: pointer; color: $primary; font-weight: 500; }
+    td.o_data_cell[name="display_name"]:hover { text-decoration: underline; }
+}

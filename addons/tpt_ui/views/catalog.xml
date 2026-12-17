@@ -95,4 +95,5 @@
 
     <!-- Fusion des catégories de caisse et d'articles (voir models/catalog.py). -->
     <function model="product.category" name="_tpt_merge_categories"/>
+    <function model="pos.config" name="_tpt_unlimit_categories"/>
 </odoo>

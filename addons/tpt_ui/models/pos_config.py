@@ -24,3 +24,18 @@ class PosConfig(models.Model):
             except Exception as exc:  # une caisse récalcitrante ne doit pas bloquer la mise à jour
                 _logger.warning("Connexion par PIN non activée sur la caisse %s : %s", config.name, exc)
         return True
+
+    @api.model
+    def _tpt_unlimit_categories(self):
+        """Toutes les catégories visibles à la caisse.
+
+        Les catégories de caisse suivent les catégories d'articles (models/catalog.py) : une caisse
+        « limitée » (réglage posé par les scénarios d'exemple d'Odoo) cachait les nouveaux produits.
+        """
+        for config in self.sudo().search([("limit_categories", "=", True)]):
+            try:
+                with self.env.cr.savepoint():
+                    config.with_company(config.company_id).write({"limit_categories": False})
+            except Exception as exc:  # noqa: BLE001
+                _logger.warning("Caisse %s : catégories toujours limitées (%s)", config.name, exc)
+        return True

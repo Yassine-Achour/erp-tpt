@@ -90,3 +90,13 @@ class TestProductSheet(TransactionCase):
     def test_sheet_is_default_form(self):
         view = self.env["product.template"].get_view(view_type="form")
         self.assertEqual(view["id"], self.env.ref("tpt_ui.view_tpt_product_sheet").id)
+
+    def test_new_pos_category_reaches_limited_till(self):
+        config = self.env["pos.config"].search([], limit=1)
+        if not config:
+            return
+        config.limit_categories = True
+        categ = self.env["product.category"].create({"name": "Encres UV test"})
+        self.assertIn(categ.pos_category_id, config.iface_available_categ_ids)
+        self.env["pos.config"]._tpt_unlimit_categories()
+        self.assertFalse(config.limit_categories)

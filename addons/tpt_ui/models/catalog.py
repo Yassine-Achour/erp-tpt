@@ -41,7 +41,11 @@ class ProductCategory(models.Model):
                 if vals:
                     categ.pos_category_id.sudo().write(vals)
             else:
-                categ.sudo().pos_category_id = self.env["pos.category"].sudo().create(categ._tpt_pos_values())
+                pos_categ = self.env["pos.category"].sudo().create(categ._tpt_pos_values())
+                categ.sudo().pos_category_id = pos_categ
+                # Caisse encore « limitée » à certaines catégories : la nouvelle y est ajoutée.
+                for config in self.env["pos.config"].sudo().search([("limit_categories", "=", True)]):
+                    config.iface_available_categ_ids = [(4, pos_categ.id)]
 
     @api.model_create_multi
     def create(self, vals_list):
