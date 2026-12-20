@@ -53,4 +53,6 @@
     </data>
 
     <function model="product.pricelist" name="_tpt_setup_pricelists"/>
+    <!-- Produits restés sans variante (attribut « à la demande ») : variantes recréées. -->
+    <function model="product.template" name="_tpt_repair_dynamic_variants"/>
 </odoo>

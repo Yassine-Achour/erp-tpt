@@ -151,3 +151,23 @@ class TestTptSaleFlow(TransactionCase):
         order.tpt_action_post_invoice()
         action = order.tpt_picking_id.tpt_action_invoice()
         self.assertEqual(action.get("res_id"), order.tpt_invoice_id.id)
+
+    def test_pricelist_change_after_confirmation(self):
+        from odoo.tests import Form
+        order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [Command.create({"product_id": self.product.id, "product_uom_qty": 1,
+                                           "tax_ids": [Command.set(self.vat.ids)]})],
+        })
+        order.action_confirm()
+        self.assertAlmostEqual(order.order_line.price_unit, 100.0)
+        order.tpt_action_create_invoice()
+        revendeur = self.env.ref("tpt_ui.pricelist_revendeur")
+        with Form(order) as form:
+            form.pricelist_id = revendeur
+        self.assertEqual(order.pricelist_id, revendeur)
+        self.assertAlmostEqual(order.order_line.price_unit, 85.0, msg="prix recalculés tout seuls")
+        inv_line = order.tpt_invoice_id.invoice_line_ids.filtered(lambda l: l.sale_line_ids)
+        self.assertAlmostEqual(inv_line.price_unit, 85.0, msg="la facture brouillon suit")
+        self.assertIn("Liste de prix changée", order.message_ids[:3].mapped("body")[0] + "".join(
+            order.message_ids[:3].mapped("body")))

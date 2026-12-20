@@ -118,3 +118,20 @@ class TestProductSheet(TransactionCase):
         self.assertAlmostEqual(cells["revendeur"]["price"], 80.0)
         product._tpt_set_manual_price("revendeur", None)
         self.assertAlmostEqual(product._tpt_pricelist_cells()["revendeur"]["price"], 85.0)
+
+    def test_dynamic_attribute_keeps_variants(self):
+        """Attribut réglé « à la demande » : les variantes du tableau sont quand même créées."""
+        self.env["product.attribute"].create({"name": "Teinte TPT", "create_variant": "dynamic"})
+        rows = [{"values": [c], "code": f"T-{c[0]}", "price": 100, "qty": 0, "min": 0}
+                for c in ("Blanc", "Magenta", "Cyan")]
+        variants = self._grid(["Teinte TPT"], rows)
+        self.assertEqual(len(variants), 3)
+        self.assertEqual(len(self.tmpl.tpt_variant_grid["rows"]), 3, "le tableau montre les 3 variantes")
+        self.assertEqual(self._variant("Magenta").default_code, "T-M")
+        # Produit déjà cassé (aucune variante) : réparé à la mise à jour du module
+        variants.write({"active": False})
+        self.tmpl.invalidate_recordset()
+        self.assertFalse(self.tmpl.product_variant_ids)
+        self.env["product.template"]._tpt_repair_dynamic_variants()
+        self.tmpl.invalidate_recordset()
+        self.assertEqual(len(self.tmpl.product_variant_ids), 3)

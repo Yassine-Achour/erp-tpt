@@ -320,6 +320,11 @@ class ProductTemplate(models.Model):
         }
         if len(attributes) == 2:
             self._tpt_sync_exclusions(attributes, wanted, ptav_of, values_by_attr)
+        if attributes and self.has_dynamic_attributes():
+            # Attribut réglé « à la demande » (dynamique) : Odoo ne crée aucune variante et efface les
+            # anciennes. Le tableau est la référence : on crée nous-mêmes chaque variante saisie.
+            for combo in wanted:
+                self._tpt_create_variant(self.env["product.template.attribute.value"].browse(list(combo)))
         if attributes:
             for variant in self.with_context(active_test=False).product_variant_ids:
                 combo = frozenset(variant.product_template_attribute_value_ids.ids)
@@ -356,6 +361,35 @@ class ProductTemplate(models.Model):
                     variant._tpt_set_stock(qty)
             for key, price in (row.get("pl_set") or {}).items():
                 variant._tpt_set_manual_price(key, None if price in (None, "") else float(price))
+
+    def _tpt_create_variant(self, ptavs):
+        """Crée (ou réactive) la variante de cette combinaison, même avec un attribut dynamique."""
+        self.ensure_one()
+        no_variant = self.attribute_line_ids.filtered(lambda l: l.attribute_id.create_variant == "no_variant")
+        extra = self.env["product.template.attribute.value"]
+        for line in no_variant:
+            extra |= line.product_template_value_ids._only_active()[:1]
+        return self._create_product_variant(ptavs | extra)
+
+    @api.model
+    def _tpt_repair_dynamic_variants(self):
+        """Produits enregistrés avec un attribut « à la demande » et restés sans variante : on recrée
+        les variantes des valeurs saisies (rien n'est supprimé). Lancé à chaque mise à jour du module."""
+        import itertools
+        templates = self.search([("attribute_line_ids.attribute_id.create_variant", "=", "dynamic")])
+        for tmpl in templates.filtered(lambda t: not t.product_variant_ids):
+            lines = tmpl._tpt_attribute_lines()
+            values = [line.product_template_value_ids._only_active() for line in lines]
+            if not all(values) or len(list(itertools.product(*values))) > 100:
+                continue
+            archived = {v.product_template_attribute_value_ids: v
+                        for v in tmpl.with_context(active_test=False).product_variant_ids}
+            for combo in itertools.product(*values):
+                ptavs = self.env["product.template.attribute.value"].concat(*combo)
+                if ptavs in archived:
+                    archived[ptavs].active = True
+                else:
+                    tmpl._tpt_create_variant(ptavs)
 
     def _tpt_sync_exclusions(self, attributes, wanted, ptav_of, values_by_attr):
         """Deux colonnes : les combinaisons absentes du tableau sont exclues (Odoo ne les recrée pas)."""

@@ -92,6 +92,13 @@
             <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="after">
                 <field name="tpt_price_unit_incl" string="P.U. TTC"/>
             </xpath>
+            <!-- Liste de prix modifiable après confirmation ; les prix se recalculent tout seuls. -->
+            <xpath expr="//div[@groups='product.group_product_pricelist']/field[@name='pricelist_id']" position="attributes">
+                <attribute name="readonly">state == 'cancel'</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_update_prices']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
         </field>
     </record>
 

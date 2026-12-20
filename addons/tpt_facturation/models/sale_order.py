@@ -70,6 +70,48 @@ class SaleOrder(models.Model):
                 or not order.currency_id.is_zero(l.untaxed_amount_to_invoice)
                 for l in lines))
 
+    # --- Liste de prix modifiable, même après confirmation ------------------------------------
+
+    @api.onchange("pricelist_id")
+    def _onchange_pricelist_id_show_update_prices(self):
+        """Changer la liste de prix recalcule tout de suite les prix des lignes (plus de bouton
+        « Mettre à jour les prix ») ; chaque prix reste modifiable ensuite."""
+        super()._onchange_pricelist_id_show_update_prices()
+        if self.show_update_pricelist:
+            self._tpt_reprice_lines()
+
+    def _tpt_reprice_lines(self):
+        """Comme « Mettre à jour les prix » d'Odoo, mais aussi pour les lignes déjà facturées : la
+        facture brouillon suit, une facture confirmée se corrige par « Mettre à jour la facture »."""
+        lines = self._get_update_prices_lines().filtered(lambda l: l.product_id and not l.is_downpayment)
+        lines.invalidate_recordset(["pricelist_item_id"])
+        for line in lines:
+            line.with_context(sale_write_from_compute=True)._reset_price_unit()
+        lines.discount = 0.0
+        lines._compute_discount()
+        self.show_update_pricelist = False
+
+    def write(self, vals):
+        if "pricelist_id" not in vals:
+            return super().write(vals)
+        confirmed = self.filtered(lambda o: o.state == "sale")
+        if not confirmed:
+            return super().write(vals)
+        # Odoo interdit de changer la liste d'une commande confirmée ; ici le gérant le peut : les
+        # nouveaux prix des lignes suivent (facture brouillon, BL avec prix), et une facture déjà
+        # confirmée se corrige par « Mettre à jour la facture ».
+        vals = dict(vals)
+        pricelist = self.env["product.pricelist"].browse(vals.pop("pricelist_id"))
+        res = super().write(vals) if vals else True
+        if self - confirmed:
+            super(SaleOrder, self - confirmed).write({"pricelist_id": pricelist.id})
+        for order in confirmed.filtered(lambda o: o.pricelist_id != pricelist):
+            old = order.pricelist_id
+            models.BaseModel.write(order, {"pricelist_id": pricelist.id})
+            order.message_post(body=_("Liste de prix changée : %(old)s → %(new)s.",
+                                      old=old.display_name or "—", new=pricelist.display_name or "—"))
+        return res
+
     # --- Facture brouillon qui suit la commande ------------------------------------------------
 
     def _tpt_posted_qty(self, line):
