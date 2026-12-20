@@ -196,7 +196,6 @@
     <b>Imprimer :</b>
     <label><input type="radio" name="pp" value="prix" checked> BL avec prix</label>
     <label><input type="radio" name="pp" value="sans"> BL sans prix</label>
-    <label><input type="radio" name="pp" value="proforma"> Facture proforma</label>
     <span style="flex:1"></span><button class="btn primary" id="bPrint">Imprimer</button><button class="btn ghost" id="bClose">Fermer</button>
   </div>
   <div id="paper"></div>
@@ -278,16 +277,15 @@ function render(){
 }
 
 function printBl(){
-  const mode=document.querySelector('input[name=pp]:checked').value, sans=mode==="sans", pro=mode==="proforma";
+  const sans=document.querySelector("input[name=pp]:checked").value==="sans";
   const rows=S.lines.filter(l=>l.q).map(l=>`<tr><td>${l.p}</td><td style="text-align:right">${l.q}</td>${sans?"":`<td style="text-align:right">${fmt(shown(l))}</td><td style="text-align:right">${fmt(shown(l)*l.q)}</td>`}</tr>`).join("");
   const t=totals(S.lines);
-  const title=pro?`Facture proforma — BL ${S.bl.no}`:`Bon de livraison ${S.bl.no}`;
+  const title=`Bon de livraison ${S.bl.no}`;
   $("paper").innerHTML=`<b>TPT Négoce</b><br><span class="hint">Tunis</span><h2>${title}</h2>
-   ${pro?`<div class="alert" style="margin:6px 0 10px">Document d'information, sans numéro de facture. Il n'est pas enregistré dans l'ERP et <b>ne vaut pas facture</b>.</div>`:""}
    <p>Commande S00012 — Client : ${$("client").value}</p>
    <table><thead><tr><th>Désignation</th><th style="text-align:right">Qté</th>${sans?"":`<th style="text-align:right">P.U. ${ttc()?"TTC":"HT"}</th><th style="text-align:right">Total ${ttc()?"TTC":"HT"}</th>`}</tr></thead><tbody>${rows}</tbody></table>
    ${sans?"":`<table class="totals"><tr><td>Total HT</td><td style="text-align:right">${fmt(t.ht)}</td></tr><tr><td>TVA 19 %</td><td style="text-align:right">${fmt(t.tva)}</td></tr><tr><td>Total TTC</td><td style="text-align:right">${fmt(t.ttc)}</td></tr></table>`}
-   <p class="hint" style="margin-top:24px">${pro?"Proforma — la facture officielle sera émise par l'ERP.":"Signature du client : ____________________"}</p>`;
+   <p class="hint" style="margin-top:24px">Signature du client : ____________________</p>`;
 }
 
 document.addEventListener("click",e=>{
@@ -303,7 +301,7 @@ document.addEventListener("click",e=>{
   if(id==="bUpdInv"){S.credits++;log("Avoir AV/2026/000"+S.credits+" créé : annule "+S.inv.no+".");S.invNo++;S.inv.no="FAC/2026/"+String(40+S.invNo).padStart(5,"0");S.inv.total=totals(S.lines).ttc+1;S.inv.snap=snapshot();S.changed=false;log("Nouvelle facture "+S.inv.no+" confirmée, au montant de la commande.");toast("Avoir + nouvelle facture créés");render();}
   if(id==="bPrintBl"){printBl();$("modal").classList.add("show");}
   if(id==="bClose"||id==="modal"){$("modal").classList.remove("show");}
-  if(id==="bPrint"){toast("Le PDF serait téléchargé (rien n’est enregistré)");}
+  if(id==="bPrint"){toast("Le PDF du BL serait téléchargé");}
 });
 document.addEventListener("change",e=>{
   const t=e.target;
