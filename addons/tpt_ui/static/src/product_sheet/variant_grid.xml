@@ -104,7 +104,7 @@
             <div class="text-muted small mt-2">
                 Tapez directement dans les cases, puis « Enregistrer » en haut : produit, variantes et stock sont enregistrés ensemble.
                 Le stock saisi devient une correction d'inventaire, visible dans « Historique ».
-                Comptant, revendeur, interne : en italique gris, le prix calculé par la règle (Ventes › Configuration › Listes de prix) ; tapez un prix pour le fixer à la main (en gras), ✕ pour revenir à la règle.
+                Comptant, revendeur, interne : en italique gris, le prix calculé par la règle (Ventes › Produits › Listes de prix) ; tapez un prix pour le fixer à la main (en gras), ✕ pour revenir à la règle.
             </div>
         </div>
     </t>

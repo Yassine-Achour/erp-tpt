@@ -97,3 +97,57 @@ class TestTptSaleFlow(TransactionCase):
         order = self._order()
         order.tpt_picking_id.tpt_action_invoice()
         self.assertEqual(order.tpt_invoice_id.state, "draft")
+
+    def test_reseller_price_shown_directly(self):
+        revendeur = self.env.ref("tpt_ui.pricelist_revendeur")
+        order = self.env["sale.order"].create({
+            "partner_id": self.partner.id, "pricelist_id": revendeur.id,
+            "order_line": [Command.create({"product_id": self.product.id, "product_uom_qty": 1})],
+        })
+        line = order.order_line
+        self.assertAlmostEqual(line.price_unit, 85.0)
+        self.assertFalse(line.discount)
+
+    def test_price_incl_does_not_move_untaxed_price(self):
+        order = self._order(price=18.5)
+        line = order.order_line
+        line._tpt_apply_price_incl()  # TTC non modifié : le HT ne bouge pas
+        self.assertEqual(line.price_unit, 18.5)
+
+    def test_validate_delivery_button(self):
+        order = self._order(qty=2)
+        order.tpt_action_validate_delivery()
+        self.assertEqual(order.tpt_picking_id.state, "done")
+        self.assertEqual(order.order_line.qty_delivered, 2)
+
+    def test_validate_delivery_without_stock_explains(self):
+        from odoo.exceptions import UserError
+        order = self._order(qty=80)  # 50 en stock
+        with self.assertRaisesRegex(UserError, "il manque 30"):
+            order.tpt_action_validate_delivery()
+
+    def test_decrease_after_delivery_says_cancel_first(self):
+        from odoo.exceptions import UserError
+        order = self._order(qty=3)
+        self._deliver(order)
+        with self.assertRaisesRegex(UserError, "Annuler la livraison"):
+            order.order_line.write({"product_uom_qty": 2})
+        order.tpt_action_cancel_delivery()
+        order.order_line.write({"product_uom_qty": 2})
+        self.assertEqual(sum(order.tpt_picking_id.move_ids.mapped("product_uom_qty")), 2)
+
+    def test_cancelled_delivery_no_longer_counts(self):
+        order = self._order(qty=2)
+        self._deliver(order)
+        self.assertTrue(order.tpt_has_done_delivery)
+        order.tpt_action_cancel_delivery()
+        self.assertFalse(order.tpt_has_done_delivery)
+        self.assertFalse(order.tpt_delivery_outdated)
+        self.assertEqual(order.tpt_return_count, 1)
+
+    def test_invoice_from_bl_when_already_invoiced_opens_it(self):
+        order = self._order()
+        order.tpt_action_create_invoice()
+        order.tpt_action_post_invoice()
+        action = order.tpt_picking_id.tpt_action_invoice()
+        self.assertEqual(action.get("res_id"), order.tpt_invoice_id.id)

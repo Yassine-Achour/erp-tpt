@@ -3,7 +3,7 @@
 - « Prix public » = le prix de vente de la fiche produit (les listes « Default » d'Odoo, renommées).
 - « Prix comptant », « Prix revendeur » : % de remise sur le prix public ; « Prix interne » : prix
   d'achat + marge, pour les ventes entre TPT et TPT Négoce. Les % se changent dans
-  Ventes > Configuration > Listes de prix.
+  Ventes > Produits > Listes de prix.
 - Un prix tapé à la main sur la fiche produit (tableau des variantes) devient une règle « prix
   fixe » sur la variante, qui passe avant la règle en % (Odoo applique d'abord la règle la plus
   précise).

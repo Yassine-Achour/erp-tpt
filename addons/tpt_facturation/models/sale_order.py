@@ -11,7 +11,7 @@ Règles demandées par le gérant (maquette docs/maquettes/ventes.html, validée
 """
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import float_is_zero
+from odoo.tools import float_compare, float_is_zero
 
 # Champs d'une ligne de commande dont la modification doit être reportée sur la facture brouillon.
 TPT_SYNC_FIELDS = {"product_id", "product_uom_qty", "product_uom_id", "price_unit", "discount", "tax_ids", "name"}
@@ -21,17 +21,21 @@ class SaleOrder(models.Model):
     _inherit = "sale.order"
 
     tpt_picking_id = fields.Many2one("stock.picking", string="BL", compute="_compute_tpt_docs")
-    tpt_picking_state = fields.Selection(related="tpt_picking_id.state", string="État du BL")
+    tpt_picking_state = fields.Selection(
+        lambda self: self.env["stock.picking"]._fields["state"].selection, string="État du BL",
+        compute="_compute_tpt_docs")
     tpt_delivery_outdated = fields.Boolean(compute="_compute_tpt_docs")
     tpt_has_done_delivery = fields.Boolean(compute="_compute_tpt_docs")
     tpt_return_count = fields.Integer(compute="_compute_tpt_docs")
     tpt_invoice_id = fields.Many2one("account.move", string="Facture", compute="_compute_tpt_docs")
-    tpt_invoice_state = fields.Selection(related="tpt_invoice_id.state", string="État de la facture")
-    tpt_invoice_amount = fields.Monetary(related="tpt_invoice_id.amount_total", string="Montant facturé")
+    tpt_invoice_state = fields.Selection(
+        lambda self: self.env["account.move"]._fields["state"].selection, string="État de la facture",
+        compute="_compute_tpt_docs")
+    tpt_invoice_amount = fields.Monetary("Montant facturé", compute="_compute_tpt_docs")
     tpt_invoice_outdated = fields.Boolean(compute="_compute_tpt_docs")
     tpt_refund_count = fields.Integer(compute="_compute_tpt_docs")
 
-    @api.depends("picking_ids.state", "invoice_ids.state", "order_line.qty_delivered",
+    @api.depends("picking_ids.state", "invoice_ids.state", "invoice_ids.amount_total", "order_line.qty_delivered",
                  "order_line.product_uom_qty", "order_line.qty_invoiced",
                  "order_line.untaxed_amount_to_invoice")
     def _compute_tpt_docs(self):
@@ -39,18 +43,24 @@ class SaleOrder(models.Model):
             outgoing = order.picking_ids.filtered(
                 lambda p: p.picking_type_code == "outgoing" and p.state != "cancel")
             order.tpt_picking_id = outgoing.sorted("id")[-1:] if outgoing else False
+            order.tpt_picking_state = order.tpt_picking_id.state or False
             order.tpt_return_count = len(order.picking_ids.filtered(
                 lambda p: p.picking_type_code == "incoming" and p.state == "done"))
             lines = order.order_line.filtered(lambda l: not l.display_type)
-            done = outgoing.filtered(lambda p: p.state == "done")
-            order.tpt_has_done_delivery = bool(done)
+            # Livré « net » (les retours sont déduits) : un BL entièrement retourné ne compte plus.
+            stock_lines = lines.filtered(lambda l: l.product_id.type == "consu")
+            delivered = any(not float_is_zero(l.qty_delivered, precision_rounding=l.product_uom_id.rounding or 0.01)
+                            for l in stock_lines)
+            order.tpt_has_done_delivery = delivered
             order.tpt_delivery_outdated = bool(
-                done and any(
+                delivered and any(
                     not float_is_zero(l.product_uom_qty - l.qty_delivered,
                                       precision_rounding=l.product_uom_id.rounding or 0.01)
-                    for l in lines if l.product_id.type == "consu"))
+                    for l in stock_lines))
             invoices = order.invoice_ids.filtered(lambda m: m.move_type == "out_invoice" and m.state != "cancel")
             order.tpt_invoice_id = invoices.sorted("id")[-1:] if invoices else False
+            order.tpt_invoice_state = order.tpt_invoice_id.state or False
+            order.tpt_invoice_amount = order.tpt_invoice_id.amount_total
             order.tpt_refund_count = len(order.invoice_ids.filtered(
                 lambda m: m.move_type == "out_refund" and m.state == "posted"))
             posted = invoices.filtered(lambda m: m.state == "posted")
@@ -102,6 +112,22 @@ class SaleOrder(models.Model):
         picking = self.tpt_picking_id
         if not picking or picking.state in ("done", "cancel"):
             raise UserError(_("Aucune livraison à valider."))
+        picking.action_assign()
+        moves = picking.move_ids.filtered(lambda m: m.state not in ("done", "cancel"))
+        missing = [
+            _("%(product)s : il manque %(qty)s", product=m.product_id.display_name,
+              qty=f"{m.product_uom_qty - m.quantity:g}")
+            for m in moves if m.product_id.is_storable and float_compare(
+                m.quantity, m.product_uom_qty, precision_rounding=m.product_uom.rounding) < 0]
+        if missing:
+            raise UserError(_(
+                "Stock insuffisant dans %(company)s pour livrer :\n%(lines)s\n\nCorrigez le stock sur la fiche "
+                "produit (colonne « Stock actuel ») si la marchandise est bien là, puis recommencez.",
+                company=self.company_id.name, lines="\n".join(missing)))
+        for move in moves:
+            if not move.product_id.is_storable:
+                move.quantity = move.product_uom_qty
+            move.picked = True
         return picking.button_validate()
 
     def tpt_action_print_bl(self):
@@ -116,12 +142,11 @@ class SaleOrder(models.Model):
         """Annule une livraison faite : retour complet, puis nouveau BL selon la commande actuelle."""
         self.ensure_one()
         outgoing = self.picking_ids.filtered(lambda p: p.picking_type_code == "outgoing")
-        done = outgoing.filtered(lambda p: p.state == "done")
+        done = outgoing.filtered(lambda p: p.state == "done" and p._tpt_returnable_qty())
         if not done:
             raise UserError(_("Seule une livraison déjà validée peut être annulée."))
         for picking in done:
-            if picking._tpt_returnable_qty():
-                picking._tpt_return_all()
+            picking._tpt_return_all()
         # BL complémentaires pas encore livrés : annulés (conservés), remplacés par un BL unique.
         outgoing.filtered(lambda p: p.state not in ("done", "cancel")).action_cancel()
         before = self.picking_ids
@@ -137,6 +162,12 @@ class SaleOrder(models.Model):
         draft = self.invoice_ids.filtered(lambda m: m.state == "draft" and m.move_type == "out_invoice")
         if draft:
             return self.action_view_invoice(draft[:1])
+        if self.tpt_invoice_outdated:
+            raise UserError(_(
+                "La commande %(order)s est déjà facturée mais a changé depuis : ouvrez la commande et cliquez "
+                "sur « Mettre à jour la facture ».", order=self.name))
+        if self.tpt_invoice_id and self.invoice_status != "to invoice":
+            return self.action_view_invoice(self.tpt_invoice_id)  # déjà facturée : on l'ouvre
         invoices = self._create_invoices(final=True)
         return self.action_view_invoice(invoices)
 
@@ -181,7 +212,7 @@ class SaleOrderLine(models.Model):
     _inherit = "sale.order.line"
 
     tpt_price_unit_incl = fields.Float(
-        "P.U. TTC", digits="Product Price", compute="_compute_tpt_price_unit_incl",
+        "P.U. TTC", min_display_digits="Product Price", compute="_compute_tpt_price_unit_incl",
         inverse="_inverse_tpt_price_unit_incl",
         help="Prix unitaire TVA comprise. Tapez-le ici ou en HT : l'autre se calcule.")
 
@@ -195,20 +226,33 @@ class SaleOrderLine(models.Model):
         taxes = self.tax_ids.filtered(lambda t: t.amount_type == "percent" and not t.price_include)
         return 1 + sum(taxes.mapped("amount")) / 100.0
 
-    def _inverse_tpt_price_unit_incl(self):
+    def _tpt_apply_price_incl(self):
+        """Reporte le P.U. TTC tapé sur le P.U. HT, seulement s'il a vraiment changé : le TTC
+        affiché est arrondi, le recalcul ne doit pas déplacer le HT (18,500 → 18,504)."""
         for line in self:
             ratio = line._tpt_incl_ratio()
-            price = line.tpt_price_unit_incl / ratio if ratio else line.tpt_price_unit_incl
-            if not line.currency_id.is_zero(price - line.price_unit) and abs(price - line.price_unit) > 1e-6:
-                line.price_unit = price
+            digits = line.currency_id.decimal_places if line.currency_id else 3
+            if float_compare(line.price_unit * ratio, line.tpt_price_unit_incl, precision_digits=digits) == 0:
+                continue
+            line.price_unit = line.tpt_price_unit_incl / ratio if ratio else line.tpt_price_unit_incl
+
+    def _inverse_tpt_price_unit_incl(self):
+        self._tpt_apply_price_incl()
 
     @api.onchange("tpt_price_unit_incl")
     def _onchange_tpt_price_unit_incl(self):
-        for line in self:
-            ratio = line._tpt_incl_ratio()
-            price = line.tpt_price_unit_incl / ratio if ratio else line.tpt_price_unit_incl
-            if abs(price - line.price_unit) > 1e-6:
-                line.price_unit = price
+        self._tpt_apply_price_incl()
+
+    def _update_line_quantity(self, values):
+        """Odoo refuse de baisser une quantité déjà livrée ; on dit quoi faire, avec nos boutons."""
+        precision = self.env["decimal.precision"].precision_get("Product Unit")
+        delivered = self.filtered(lambda l: l.product_id.type == "consu").mapped("qty_delivered")
+        if delivered and float_compare(values["product_uom_qty"], max(delivered), precision_digits=precision) < 0:
+            raise UserError(_(
+                "Déjà livré : %(qty)s. Pour livrer moins, cliquez d'abord sur « Annuler la livraison » "
+                "(cadre Livraison) : la marchandise revient en stock, puis modifiez la quantité.",
+                qty=f"{max(delivered):g}"))
+        return super()._update_line_quantity(values)
 
     # Facture brouillon qui suit la commande
 

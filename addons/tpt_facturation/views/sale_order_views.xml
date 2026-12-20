@@ -27,8 +27,8 @@
                                 </span>
                             </div>
                             <div class="alert alert-warning py-2 mb-2" invisible="not tpt_delivery_outdated" role="alert">
-                                Commande modifiée après livraison (ou livraison partielle). « Annuler la livraison » remet le
-                                stock et crée un seul BL à jour, prêt à livrer.
+                                Une partie est déjà livrée ; ce BL contient le reste. Pour tout refaire en un seul BL :
+                                « Annuler la livraison » remet la marchandise en stock et crée un BL à jour.
                             </div>
                             <div class="d-flex flex-wrap gap-2" invisible="not tpt_picking_id">
                                 <button name="tpt_action_validate_delivery" type="object" string="Valider la livraison"
@@ -75,6 +75,14 @@
                         </div>
                     </div>
                 </div>
+            </xpath>
+            <!-- Une facture existe : on passe par le cadre « Facture » (mise à jour par avoir), pas par
+                 l'assistant d'Odoo qui créerait une facture ou un avoir partiel en plus. -->
+            <xpath expr="//button[@id='create_invoice']" position="attributes">
+                <attribute name="invisible">invoice_status != 'to invoice' or tpt_invoice_id</attribute>
+            </xpath>
+            <xpath expr="//button[@id='create_invoice_percentage']" position="attributes">
+                <attribute name="invisible">invoice_status != 'no' or state != 'sale' or tpt_invoice_id</attribute>
             </xpath>
             <!-- Prix modifiable même après facturation : la facture suit (brouillon) ou se met à jour (avoir). -->
             <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
