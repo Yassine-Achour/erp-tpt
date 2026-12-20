@@ -1,0 +1,276 @@
+"""Vente sur une page : commande, BL et facture qui se suivent.
+
+Règles demandées par le gérant (maquette docs/maquettes/ventes.html, validée le 20/12/2026) :
+- la confirmation crée le BL (standard Odoo) ; tant que le BL n'est pas livré, il suit la commande
+  (standard Odoo) ;
+- une facture en BROUILLON suit la commande : ses lignes sont recalculées à chaque modification ;
+- une facture CONFIRMÉE ne se modifie jamais : « Mettre à jour la facture » crée l'avoir qui
+  l'annule et la nouvelle facture au montant de la commande ;
+- « Annuler la livraison » sur un BL livré : retour complet (le stock revient, les quantités
+  livrées de la commande baissent), puis nouveau BL selon la commande actuelle.
+"""
+from odoo import Command, _, api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools import float_is_zero
+
+# Champs d'une ligne de commande dont la modification doit être reportée sur la facture brouillon.
+TPT_SYNC_FIELDS = {"product_id", "product_uom_qty", "product_uom_id", "price_unit", "discount", "tax_ids", "name"}
+
+
+class SaleOrder(models.Model):
+    _inherit = "sale.order"
+
+    tpt_picking_id = fields.Many2one("stock.picking", string="BL", compute="_compute_tpt_docs")
+    tpt_picking_state = fields.Selection(related="tpt_picking_id.state", string="État du BL")
+    tpt_delivery_outdated = fields.Boolean(compute="_compute_tpt_docs")
+    tpt_has_done_delivery = fields.Boolean(compute="_compute_tpt_docs")
+    tpt_return_count = fields.Integer(compute="_compute_tpt_docs")
+    tpt_invoice_id = fields.Many2one("account.move", string="Facture", compute="_compute_tpt_docs")
+    tpt_invoice_state = fields.Selection(related="tpt_invoice_id.state", string="État de la facture")
+    tpt_invoice_amount = fields.Monetary(related="tpt_invoice_id.amount_total", string="Montant facturé")
+    tpt_invoice_outdated = fields.Boolean(compute="_compute_tpt_docs")
+    tpt_refund_count = fields.Integer(compute="_compute_tpt_docs")
+
+    @api.depends("picking_ids.state", "invoice_ids.state", "order_line.qty_delivered",
+                 "order_line.product_uom_qty", "order_line.qty_invoiced",
+                 "order_line.untaxed_amount_to_invoice")
+    def _compute_tpt_docs(self):
+        for order in self:
+            outgoing = order.picking_ids.filtered(
+                lambda p: p.picking_type_code == "outgoing" and p.state != "cancel")
+            order.tpt_picking_id = outgoing.sorted("id")[-1:] if outgoing else False
+            order.tpt_return_count = len(order.picking_ids.filtered(
+                lambda p: p.picking_type_code == "incoming" and p.state == "done"))
+            lines = order.order_line.filtered(lambda l: not l.display_type)
+            done = outgoing.filtered(lambda p: p.state == "done")
+            order.tpt_has_done_delivery = bool(done)
+            order.tpt_delivery_outdated = bool(
+                done and any(
+                    not float_is_zero(l.product_uom_qty - l.qty_delivered,
+                                      precision_rounding=l.product_uom_id.rounding or 0.01)
+                    for l in lines if l.product_id.type == "consu"))
+            invoices = order.invoice_ids.filtered(lambda m: m.move_type == "out_invoice" and m.state != "cancel")
+            order.tpt_invoice_id = invoices.sorted("id")[-1:] if invoices else False
+            order.tpt_refund_count = len(order.invoice_ids.filtered(
+                lambda m: m.move_type == "out_refund" and m.state == "posted"))
+            posted = invoices.filtered(lambda m: m.state == "posted")
+            has_draft = bool(invoices.filtered(lambda m: m.state == "draft"))
+            order.tpt_invoice_outdated = bool(posted and not has_draft and order.state == "sale" and any(
+                not float_is_zero(l.qty_to_invoice, precision_rounding=l.product_uom_id.rounding or 0.01)
+                or not order.currency_id.is_zero(l.untaxed_amount_to_invoice)
+                for l in lines))
+
+    # --- Facture brouillon qui suit la commande ------------------------------------------------
+
+    def _tpt_posted_qty(self, line):
+        qty = 0.0
+        for inv_line in line.invoice_lines.filtered(lambda l: l.move_id.state == "posted"):
+            sign = -1 if inv_line.move_id.move_type == "out_refund" else 1
+            qty += sign * inv_line.product_uom_id._compute_quantity(inv_line.quantity, line.product_uom_id)
+        return qty
+
+    def _tpt_sync_draft_invoices(self):
+        """Recalcule les lignes des factures brouillon de la commande d'après la commande actuelle."""
+        for order in self.filtered(lambda o: o.state == "sale"):
+            drafts = order.invoice_ids.filtered(lambda m: m.state == "draft" and m.move_type == "out_invoice")
+            if not drafts:
+                continue
+            target = drafts.sorted("id")[0]
+            for draft in drafts:
+                old = draft.invoice_line_ids.filtered(lambda l: l.sale_line_ids & order.order_line)
+                commands = [Command.delete(l.id) for l in old]
+                if draft == target:
+                    for line in order.order_line.filtered(lambda l: not l.display_type and not l.is_downpayment):
+                        qty = line.product_uom_qty - order._tpt_posted_qty(line)
+                        if not float_is_zero(qty, precision_rounding=line.product_uom_id.rounding or 0.01):
+                            vals = line._prepare_invoice_line(quantity=qty)
+                            vals.pop("move_id", None)
+                            commands.append(Command.create(vals))
+                if commands:
+                    draft.with_context(tpt_no_invoice_sync=True).write({"invoice_line_ids": commands})
+                    if hasattr(draft, "_tpt_sync_fiscal_stamp"):
+                        draft._tpt_sync_fiscal_stamp()
+
+    # --- Boutons des cadres « Livraison » et « Facture » --------------------------------------
+
+    def tpt_action_open_picking(self):
+        self.ensure_one()
+        return self._get_action_view_picking(self.tpt_picking_id)
+
+    def tpt_action_validate_delivery(self):
+        self.ensure_one()
+        picking = self.tpt_picking_id
+        if not picking or picking.state in ("done", "cancel"):
+            raise UserError(_("Aucune livraison à valider."))
+        return picking.button_validate()
+
+    def tpt_action_print_bl(self):
+        self.ensure_one()
+        picking = self.tpt_picking_id
+        if not picking:
+            raise UserError(_("Pas encore de BL : confirmez la commande."))
+        picking.tpt_print_prices = bool(self.env.context.get("tpt_with_prices", True))
+        return self.env.ref("stock.action_report_delivery").report_action(picking)
+
+    def tpt_action_cancel_delivery(self):
+        """Annule une livraison faite : retour complet, puis nouveau BL selon la commande actuelle."""
+        self.ensure_one()
+        outgoing = self.picking_ids.filtered(lambda p: p.picking_type_code == "outgoing")
+        done = outgoing.filtered(lambda p: p.state == "done")
+        if not done:
+            raise UserError(_("Seule une livraison déjà validée peut être annulée."))
+        for picking in done:
+            if picking._tpt_returnable_qty():
+                picking._tpt_return_all()
+        # BL complémentaires pas encore livrés : annulés (conservés), remplacés par un BL unique.
+        outgoing.filtered(lambda p: p.state not in ("done", "cancel")).action_cancel()
+        before = self.picking_ids
+        self.order_line.filtered(lambda l: not l.display_type)._action_launch_stock_rule()
+        new = (self.picking_ids - before).filtered(lambda p: p.picking_type_code == "outgoing")
+        self.message_post(body=_(
+            "Livraison %(old)s annulée : la marchandise est revenue en stock. Nouveau BL : %(new)s.",
+            old=", ".join(done.mapped("name")), new=", ".join(new.mapped("name")) or _("aucun (rien à livrer)")))
+        return True
+
+    def tpt_action_create_invoice(self):
+        self.ensure_one()
+        draft = self.invoice_ids.filtered(lambda m: m.state == "draft" and m.move_type == "out_invoice")
+        if draft:
+            return self.action_view_invoice(draft[:1])
+        invoices = self._create_invoices(final=True)
+        return self.action_view_invoice(invoices)
+
+    def tpt_action_post_invoice(self):
+        self.ensure_one()
+        draft = self.invoice_ids.filtered(lambda m: m.state == "draft" and m.move_type == "out_invoice")
+        if not draft:
+            raise UserError(_("Aucune facture brouillon à confirmer."))
+        draft.action_post()
+        return True
+
+    def tpt_action_open_invoice(self):
+        self.ensure_one()
+        return self.action_view_invoice(self.tpt_invoice_id)
+
+    def tpt_action_update_invoice(self):
+        """Facture confirmée et commande modifiée : avoir qui l'annule + nouvelle facture confirmée."""
+        self.ensure_one()
+        if not self.tpt_invoice_outdated:
+            raise UserError(_("La facture correspond déjà à la commande."))
+        posted = self.invoice_ids.filtered(
+            lambda m: m.move_type == "out_invoice" and m.state == "posted" and m.payment_state != "reversed")
+        refunds = self.env["account.move"]
+        for invoice in posted:
+            refunds |= invoice._reverse_moves(
+                [{"ref": _("Annule %s (commande %s modifiée)", invoice.name, self.name)}], cancel=True)
+        new = self._create_invoices(final=True)
+        new.action_post()
+        # Si l'ancienne facture était déjà payée, l'avoir laisse un crédit client : on l'impute sur
+        # la nouvelle facture.
+        receivable = (refunds | new).line_ids.filtered(
+            lambda l: l.account_id.account_type == "asset_receivable" and not l.reconciled)
+        if receivable.filtered(lambda l: l.balance > 0) and receivable.filtered(lambda l: l.balance < 0):
+            receivable.reconcile()
+        self.message_post(body=_(
+            "Facture mise à jour : avoir %(refunds)s, nouvelle facture %(new)s.",
+            refunds=", ".join(refunds.mapped("name")), new=", ".join(new.mapped("name"))))
+        return self.action_view_invoice(new)
+
+
+class SaleOrderLine(models.Model):
+    _inherit = "sale.order.line"
+
+    tpt_price_unit_incl = fields.Float(
+        "P.U. TTC", digits="Product Price", compute="_compute_tpt_price_unit_incl",
+        inverse="_inverse_tpt_price_unit_incl",
+        help="Prix unitaire TVA comprise. Tapez-le ici ou en HT : l'autre se calcule.")
+
+    @api.depends("price_unit", "tax_ids", "currency_id")
+    def _compute_tpt_price_unit_incl(self):
+        for line in self:
+            line.tpt_price_unit_incl = line._tpt_incl_ratio() * line.price_unit
+
+    def _tpt_incl_ratio(self):
+        self.ensure_one()
+        taxes = self.tax_ids.filtered(lambda t: t.amount_type == "percent" and not t.price_include)
+        return 1 + sum(taxes.mapped("amount")) / 100.0
+
+    def _inverse_tpt_price_unit_incl(self):
+        for line in self:
+            ratio = line._tpt_incl_ratio()
+            price = line.tpt_price_unit_incl / ratio if ratio else line.tpt_price_unit_incl
+            if not line.currency_id.is_zero(price - line.price_unit) and abs(price - line.price_unit) > 1e-6:
+                line.price_unit = price
+
+    @api.onchange("tpt_price_unit_incl")
+    def _onchange_tpt_price_unit_incl(self):
+        for line in self:
+            ratio = line._tpt_incl_ratio()
+            price = line.tpt_price_unit_incl / ratio if ratio else line.tpt_price_unit_incl
+            if abs(price - line.price_unit) > 1e-6:
+                line.price_unit = price
+
+    # Facture brouillon qui suit la commande
+
+    def _tpt_sync_orders(self, orders):
+        if not self.env.context.get("tpt_no_invoice_sync"):
+            orders.with_context(tpt_no_invoice_sync=True)._tpt_sync_draft_invoices()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        self._tpt_sync_orders(lines.order_id)
+        return lines
+
+    def write(self, vals):
+        res = super().write(vals)
+        if TPT_SYNC_FIELDS & set(vals):
+            self._tpt_sync_orders(self.order_id)
+        return res
+
+    def unlink(self):
+        orders = self.order_id
+        res = super().unlink()
+        self._tpt_sync_orders(orders.exists())
+        return res
+
+
+class StockPicking(models.Model):
+    _inherit = "stock.picking"
+
+    def _tpt_returnable_qty(self):
+        self.ensure_one()
+        return sum(
+            move.quantity - sum(m.quantity for m in move.move_dest_ids
+                                if m.origin_returned_move_id == move and m.state != "cancel")
+            for move in self.move_ids.filtered(lambda m: m.state == "done"))
+
+    def _tpt_return_all(self):
+        """Retour complet d'une livraison faite, validé tout de suite (le stock revient)."""
+        self.ensure_one()
+        wizard = self.env["stock.return.picking"].with_context(
+            active_id=self.id, active_ids=self.ids, active_model="stock.picking").create({"picking_id": self.id})
+        for line in wizard.product_return_moves:
+            move = line.move_id
+            qty = move.quantity - sum(
+                m.quantity for m in move.move_dest_ids
+                if m.origin_returned_move_id == move and m.state != "cancel")
+            line.quantity = max(qty, 0.0)
+            if "to_refund" in line._fields:
+                line.to_refund = True
+        if not any(not float_is_zero(l.quantity, precision_digits=6) for l in wizard.product_return_moves):
+            raise UserError(_("Tout a déjà été retourné pour cette livraison."))
+        returned = wizard._create_return()
+        for move in returned.move_ids:
+            move.quantity = move.product_uom_qty
+            move.picked = True
+        returned.with_context(skip_backorder=True, skip_sms=True).button_validate()
+        return returned
+
+    def tpt_action_invoice(self):
+        """Bouton « Facturer » du BL : la facture de la commande liée (brouillon existant ou nouvelle)."""
+        self.ensure_one()
+        order = self.sale_id
+        if not order:
+            raise UserError(_("Ce BL n'est lié à aucune commande."))
+        return order.tpt_action_create_invoice()

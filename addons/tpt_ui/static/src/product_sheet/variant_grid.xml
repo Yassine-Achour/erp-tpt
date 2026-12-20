@@ -18,7 +18,10 @@
                             </th>
                         </t>
                         <th>Référence</th>
-                        <th class="text-end">Prix de vente</th>
+                        <th class="text-end">Prix public HT</th>
+                        <t t-foreach="grid.pricelists || []" t-as="pl" t-key="pl[0]">
+                            <th class="text-end" t-esc="pl[1] + ' HT'"/>
+                        </t>
                         <th class="text-end">Stock actuel</th>
                         <th class="text-end">Stock minimum</th>
                         <th>État</th>
@@ -37,6 +40,19 @@
                                        t-on-change="(ev) => this.setField(row_index, 'code', ev.target.value)"/></td>
                             <td class="o_tpt_vnum"><input class="o_input text-end" t-att-value="fmt(row.price)" t-att-disabled="props.readonly"
                                        t-on-change="(ev) => this.setField(row_index, 'price', ev.target.value)"/></td>
+                            <t t-foreach="grid.pricelists || []" t-as="pl" t-key="pl[0]">
+                                <t t-set="cell" t-value="(row.pl || {})[pl[0]] || {}"/>
+                                <td class="o_tpt_vnum o_tpt_vpl">
+                                    <div class="d-flex align-items-center">
+                                        <input t-attf-class="o_input text-end {{ cell.manual ? 'fw-bold' : 'fst-italic text-muted' }}"
+                                               t-att-value="cell.price !== undefined ? fmt(cell.price) : ''" t-att-disabled="props.readonly or !row.id"
+                                               t-att-title="cell.manual ? 'Prix fixé à la main' : 'Calculé par la règle de la liste de prix'"
+                                               t-on-change="(ev) => this.setListPrice(row_index, pl[0], ev.target.value)"/>
+                                        <button t-if="cell.manual and !props.readonly" type="button" class="btn btn-link text-danger px-1"
+                                                title="Revenir à la règle" t-on-click="() => this.setListPrice(row_index, pl[0], null)">✕</button>
+                                    </div>
+                                </td>
+                            </t>
                             <td class="o_tpt_vnum">
                                 <input t-if="stockable" class="o_input text-end" t-att-value="fmt(row.qty, 2)" t-att-disabled="props.readonly"
                                        t-on-change="(ev) => this.setField(row_index, 'qty', ev.target.value)"/>
@@ -58,7 +74,7 @@
                             </td>
                         </tr>
                         <tr t-if="row.id and history.open[row.id]" class="o_tpt_vhist">
-                            <td t-att-colspan="grid.attributes.length + 6">
+                            <td t-att-colspan="grid.attributes.length + 6 + (grid.pricelists || []).length">
                                 <t t-set="lines" t-value="history.lines[row.id] || []"/>
                                 <div t-if="!lines.length" class="text-muted">Aucune entrée ni sortie pour l'instant.</div>
                                 <table t-else="" class="table table-sm mb-0">
@@ -88,6 +104,7 @@
             <div class="text-muted small mt-2">
                 Tapez directement dans les cases, puis « Enregistrer » en haut : produit, variantes et stock sont enregistrés ensemble.
                 Le stock saisi devient une correction d'inventaire, visible dans « Historique ».
+                Comptant, revendeur, interne : en italique gris, le prix calculé par la règle (Ventes › Configuration › Listes de prix) ; tapez un prix pour le fixer à la main (en gras), ✕ pour revenir à la règle.
             </div>
         </div>
     </t>

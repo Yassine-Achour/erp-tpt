@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Commande sur une page : cadres « Livraison (BL) » et « Facture » sous l'en-tête,
+         prix TTC sur chaque ligne (maquette docs/maquettes/ventes.html). -->
+    <record id="view_order_form_tpt_docs" model="ir.ui.view">
+        <field name="name">sale.order.form.tpt.docs</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='sale_header']" position="after">
+                <div class="row g-3 mb-3 o_tpt_order_docs" invisible="state != 'sale'">
+                    <field name="tpt_delivery_outdated" invisible="1"/>
+                    <field name="tpt_has_done_delivery" invisible="1"/>
+                    <field name="tpt_invoice_outdated" invisible="1"/>
+                    <field name="tpt_invoice_state" invisible="1"/>
+                    <field name="tpt_picking_state" invisible="1"/>
+                    <div class="col-lg-6">
+                        <div class="o_tpt_doc_card h-100">
+                            <h5>📦 Livraison (BL)</h5>
+                            <div invisible="tpt_picking_id">Pas de BL (rien à livrer).</div>
+                            <div invisible="not tpt_picking_id" class="mb-2">
+                                <field name="tpt_picking_id" readonly="1" nolabel="1" class="d-inline fw-bold"/>
+                                <span class="badge rounded-pill text-bg-info ms-2" invisible="tpt_picking_state == 'done'">À livrer</span>
+                                <span class="badge rounded-pill text-bg-success ms-2" invisible="tpt_picking_state != 'done'">Livré</span>
+                                <span class="text-muted ms-2" invisible="not tpt_return_count">
+                                    (<field name="tpt_return_count" nolabel="1" class="d-inline"/> retour(s))
+                                </span>
+                            </div>
+                            <div class="alert alert-warning py-2 mb-2" invisible="not tpt_delivery_outdated" role="alert">
+                                Commande modifiée après livraison (ou livraison partielle). « Annuler la livraison » remet le
+                                stock et crée un seul BL à jour, prêt à livrer.
+                            </div>
+                            <div class="d-flex flex-wrap gap-2" invisible="not tpt_picking_id">
+                                <button name="tpt_action_validate_delivery" type="object" string="Valider la livraison"
+                                        class="btn btn-primary" invisible="tpt_picking_state in ('done', 'cancel')"/>
+                                <button name="tpt_action_print_bl" type="object" string="Imprimer BL avec prix"
+                                        class="btn btn-secondary" context="{'tpt_with_prices': True}"/>
+                                <button name="tpt_action_print_bl" type="object" string="Imprimer BL sans prix"
+                                        class="btn btn-secondary" context="{'tpt_with_prices': False}"/>
+                                <button name="tpt_action_cancel_delivery" type="object" string="Annuler la livraison"
+                                        class="btn btn-warning" invisible="not tpt_has_done_delivery"
+                                        confirm="La marchandise revient en stock et un nouveau BL est créé selon la commande actuelle. Continuer ?"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="o_tpt_doc_card h-100">
+                            <h5>🧾 Facture</h5>
+                            <div invisible="tpt_invoice_id" class="mb-2">Aucune facture : la commande peut être livrée sans facture.</div>
+                            <div invisible="not tpt_invoice_id" class="mb-2">
+                                <field name="tpt_invoice_id" readonly="1" nolabel="1" class="d-inline fw-bold"/>
+                                <span class="badge rounded-pill text-bg-secondary ms-2" invisible="tpt_invoice_state != 'draft'">Brouillon</span>
+                                <span class="badge rounded-pill text-bg-success ms-2" invisible="tpt_invoice_state != 'posted'">Confirmée</span>
+                                <span class="ms-2"><field name="tpt_invoice_amount" nolabel="1" class="d-inline"/></span>
+                                <span class="text-muted ms-2" invisible="not tpt_refund_count">
+                                    (<field name="tpt_refund_count" nolabel="1" class="d-inline"/> avoir(s))
+                                </span>
+                            </div>
+                            <div class="text-muted small mb-2" invisible="tpt_invoice_state != 'draft'">
+                                Brouillon : se met à jour tout seul quand la commande change.
+                            </div>
+                            <div class="alert alert-warning py-2 mb-2" invisible="not tpt_invoice_outdated" role="alert">
+                                La commande a changé depuis cette facture. Une facture confirmée ne se modifie pas :
+                                « Mettre à jour la facture » crée l'avoir qui l'annule et la nouvelle facture.
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button name="tpt_action_create_invoice" type="object" string="Créer la facture"
+                                        class="btn btn-primary" invisible="tpt_invoice_id"/>
+                                <button name="tpt_action_post_invoice" type="object" string="Confirmer la facture"
+                                        class="btn btn-primary" invisible="tpt_invoice_state != 'draft'"/>
+                                <button name="tpt_action_update_invoice" type="object" string="Mettre à jour la facture"
+                                        class="btn btn-warning" invisible="not tpt_invoice_outdated"
+                                        confirm="Un avoir va annuler la facture actuelle et une nouvelle facture confirmée sera créée au montant de la commande. Continuer ?"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+            <!-- Prix modifiable même après facturation : la facture suit (brouillon) ou se met à jour (avoir). -->
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
+                <attribute name="readonly">False</attribute>
+                <attribute name="string">P.U. HT</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="after">
+                <field name="tpt_price_unit_incl" string="P.U. TTC"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- BL : bouton « Facturer » ; la valeur déclarée au transporteur n'est plus proposée. -->
+    <record id="view_picking_form_tpt_invoice" model="ir.ui.view">
+        <field name="name">stock.picking.form.tpt.invoice</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="sale_id" invisible="1"/>
+                <button name="tpt_action_invoice" type="object" string="Facturer" class="btn-secondary"
+                        invisible="not sale_id or picking_type_code != 'outgoing'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

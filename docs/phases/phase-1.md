@@ -97,6 +97,8 @@ Reste à vérifier sur le serveur : `odoo neutralize` sur la copie temporaire (c
 - [ ] Signature image sur les factures : valeur juridique d'une signature scannée (différente de la signature électronique El Fatoora / TTN).
 - [ ] Échéancier : traitement comptable des traites et chèques remis en garantie (effets à recevoir, remise à l'encaissement), à préciser.
 - [ ] Ventes entre TPT et TPT Négoce (liste « Prix interne », demandée le 20/12/2026) : base de calcul (prix d'achat + marge) acceptable entre sociétés liées (prix de transfert), facture et TVA obligatoires sur chaque vente interne.
+- [ ] Commande modifiée après facture confirmée (« Mettre à jour la facture », 20/12/2026) : l'ERP crée un avoir qui annule toute la facture, puis une nouvelle facture au montant de la commande (et impute le crédit si l'ancienne était payée). Confirmer que ce schéma (avoir total + nouvelle facture, plutôt qu'un avoir partiel) convient, y compris pour le timbre fiscal et la numérotation.
+- [ ] « Annuler la livraison » (20/12/2026) : retour complet en stock et nouveau BL ; l'ancien BL et le retour restent dans l'historique. Vérifier l'effet comptable de ce retour de stock (valorisation du stock).
 - [ ] Documents qui doivent accompagner la marchandise transportée (BL avec ou sans prix).
 
 ## Mise en production (17/12/2026)

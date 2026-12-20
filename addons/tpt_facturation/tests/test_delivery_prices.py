@@ -44,7 +44,7 @@ class TestTptDeliveryPrices(TransactionCase):
         self.picking.write({"tpt_print_prices": False, "tpt_declared_value": 50.0})
         html = report._render_qweb_html(report.report_name, self.picking.ids)[0].decode()
         self.assertNotIn("Total TTC", html)
-        self.assertIn("Valeur déclarée au transporteur", html)
+        self.assertNotIn("Valeur déclarée", html)  # option retirée le 20/12/2026
 
     def test_print_button_gives_delivery_slip(self):
         action = self.picking.do_print_picking()

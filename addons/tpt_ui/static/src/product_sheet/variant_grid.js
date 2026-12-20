@@ -86,6 +86,24 @@ export class TptVariantGrid extends Component {
     setValue(rowIndex, colIndex, value) {
         this.commit((g) => (g.rows[rowIndex].values[colIndex] = value.trim()));
     }
+    setListPrice(rowIndex, key, value) {
+        let parsed = null;
+        if (value !== null && String(value).trim() !== "") {
+            try {
+                parsed = parseFloat(value);
+            } catch {
+                this.env.services.notification.add(_t("« %s » n'est pas un nombre.", value), { type: "danger" });
+                return;
+            }
+        }
+        this.commit((g) => {
+            const row = g.rows[rowIndex];
+            row.pl = row.pl || {};
+            row.pl_set = row.pl_set || {};
+            row.pl[key] = { price: parsed ?? (row.pl[key] || {}).price ?? 0, manual: parsed !== null };
+            row.pl_set[key] = parsed;
+        });
+    }
     setField(rowIndex, key, value) {
         let parsed = value;
         if (["price", "qty", "min"].includes(key)) {

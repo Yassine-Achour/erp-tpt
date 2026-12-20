@@ -9,7 +9,7 @@
             <xpath expr="//field[@name='origin']" position="after">
                 <field name="tpt_currency_id" invisible="1"/>
                 <field name="tpt_print_prices" invisible="picking_type_code != 'outgoing'"/>
-                <field name="tpt_declared_value" invisible="picking_type_code != 'outgoing' or tpt_print_prices"/>
+                <field name="tpt_declared_value" invisible="1"/>
             </xpath>
         </field>
     </record>
@@ -60,10 +60,6 @@
                     </div>
                 </div>
             </t>
-            <p t-if="not o.tpt_print_prices and o.tpt_declared_value" name="tpt_declared_value" class="fw-bold">
-                Valeur déclarée au transporteur :
-                <span t-field="o.tpt_declared_value" t-options="{'widget': 'monetary', 'display_currency': o.company_id.currency_id}"/>
-            </p>
         </xpath>
     </template>
 </odoo>

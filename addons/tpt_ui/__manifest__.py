@@ -14,6 +14,7 @@
         "views/help.xml",
         "views/pos_session.xml",
         "views/company_stamp.xml",
+        "data/pricelists.xml",
         "views/product_sheet.xml",
         "views/catalog.xml",
     ],

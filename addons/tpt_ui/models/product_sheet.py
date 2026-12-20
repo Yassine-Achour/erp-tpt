@@ -228,9 +228,11 @@ class ProductTemplate(models.Model):
                     "qty": variant.tpt_qty,
                     "min": variant.tpt_min_qty,
                     "state": variant.tpt_stock_state,
+                    "pl": variant._tpt_pricelist_cells(),
                 })
             tmpl.tpt_variant_grid = {
                 "attributes": attributes.mapped("name"),
+                "pricelists": [[k, label] for k, _p, label in self.env["product.pricelist"]._tpt_pricelists()],
                 "rows": rows,
                 "list_price": tmpl.list_price,
                 "storable": tmpl.is_storable or tmpl.type == "consu",
@@ -352,6 +354,8 @@ class ProductTemplate(models.Model):
                 qty = float(row["qty"])
                 if float_compare(qty, variant.tpt_qty, precision_rounding=variant.uom_id.rounding) != 0:
                     variant._tpt_set_stock(qty)
+            for key, price in (row.get("pl_set") or {}).items():
+                variant._tpt_set_manual_price(key, None if price in (None, "") else float(price))
 
     def _tpt_sync_exclusions(self, attributes, wanted, ptav_of, values_by_attr):
         """Deux colonnes : les combinaisons absentes du tableau sont exclues (Odoo ne les recrée pas)."""

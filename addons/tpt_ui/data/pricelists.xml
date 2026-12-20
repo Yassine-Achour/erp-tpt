@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Les listes de prix sont visibles partout (devis, client, fiche produit). -->
+    <record id="base.group_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('product.group_product_pricelist'))]"/>
+    </record>
+
+    <!-- Listes de prix TPT. noupdate : le gérant peut changer les % sans qu'une mise à jour les écrase. -->
+    <data noupdate="1">
+        <record id="pricelist_comptant" model="product.pricelist">
+            <field name="name">Prix comptant</field>
+            <field name="sequence">20</field>
+            <field name="company_id" eval="False"/>
+            <field name="currency_id" ref="base.TND"/>
+        </record>
+        <record id="pricelist_comptant_rule" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_comptant"/>
+            <field name="applied_on">3_global</field>
+            <field name="compute_price">percentage</field>
+            <field name="base">list_price</field>
+            <field name="percent_price">5</field>
+        </record>
+
+        <record id="pricelist_revendeur" model="product.pricelist">
+            <field name="name">Prix revendeur</field>
+            <field name="sequence">30</field>
+            <field name="company_id" eval="False"/>
+            <field name="currency_id" ref="base.TND"/>
+        </record>
+        <record id="pricelist_revendeur_rule" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_revendeur"/>
+            <field name="applied_on">3_global</field>
+            <field name="compute_price">percentage</field>
+            <field name="base">list_price</field>
+            <field name="percent_price">15</field>
+        </record>
+
+        <record id="pricelist_interne" model="product.pricelist">
+            <field name="name">Prix interne</field>
+            <field name="sequence">40</field>
+            <field name="company_id" eval="False"/>
+            <field name="currency_id" ref="base.TND"/>
+        </record>
+        <record id="pricelist_interne_rule" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_interne"/>
+            <field name="applied_on">3_global</field>
+            <field name="compute_price">formula</field>
+            <field name="base">standard_price</field>
+            <field name="price_markup">10</field>
+        </record>
+    </data>
+
+    <function model="product.pricelist" name="_tpt_setup_pricelists"/>
+</odoo>

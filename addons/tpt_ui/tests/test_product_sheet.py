@@ -101,3 +101,20 @@ class TestProductSheet(TransactionCase):
         self.env["pos.config"]._tpt_unlimit_categories()
         self.assertFalse(config.limit_categories)
         self.assertFalse(config.iface_available_categ_ids)
+
+    def test_pricelists_rule_and_manual_price(self):
+        Pricelist = self.env["product.pricelist"]
+        lists = {k: p for k, p, _l in Pricelist._tpt_pricelists()}
+        self.assertEqual(set(lists), {"comptant", "revendeur", "interne"})
+        product = self.env["product.product"].create({"name": "Papier test", "list_price": 100.0, "standard_price": 50.0})
+        cells = product._tpt_pricelist_cells()
+        self.assertAlmostEqual(cells["comptant"]["price"], 95.0)
+        self.assertAlmostEqual(cells["revendeur"]["price"], 85.0)
+        self.assertAlmostEqual(cells["interne"]["price"], 55.0)
+        self.assertFalse(cells["comptant"]["manual"])
+        product._tpt_set_manual_price("revendeur", 80.0)
+        cells = product._tpt_pricelist_cells()
+        self.assertTrue(cells["revendeur"]["manual"])
+        self.assertAlmostEqual(cells["revendeur"]["price"], 80.0)
+        product._tpt_set_manual_price("revendeur", None)
+        self.assertAlmostEqual(product._tpt_pricelist_cells()["revendeur"]["price"], 85.0)

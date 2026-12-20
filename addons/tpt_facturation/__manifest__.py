@@ -17,6 +17,7 @@
         "views/res_partner_views.xml",
         "views/report_invoice.xml",
         "views/stock_picking_views.xml",
+        "views/sale_order_views.xml",
     ],
     "assets": {
         "point_of_sale._assets_pos": [
