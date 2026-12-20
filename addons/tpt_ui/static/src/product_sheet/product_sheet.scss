@@ -45,23 +45,42 @@
     td.o_data_cell[name="display_name"]:hover { text-decoration: underline; }
 }
 
-// Commande sur une page (maquette ventes.html) : à gauche le client et les articles, à droite les
-// cadres « Livraison (BL) » et « Facture ». Bordure gauche : bleu = à faire, vert = fait,
-// orange = à mettre à jour.
+// Commande sur une page (maquette ventes.html), sans espace perdu :
+// - le numéro et les étapes (Devis › Commande › Livrée › Facturée) sur une même ligne ;
+// - une rangée de trois cartes de même hauteur : client | Livraison (BL) | Facture ;
+// - les articles sur toute la largeur en dessous.
+// Bordure gauche des cadres : bleu = à faire, vert = fait, orange = à mettre à jour.
+.o_form_view .oe_title:has(.o_tpt_steps) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin-bottom: 12px;
+    h1, h1 .o_field_widget { margin: 0; width: auto !important; flex: 0 0 auto; }
+}
 .o_tpt_cols {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    gap: 16px;
-    align-items: start;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: stretch;
+    margin-bottom: 14px;
     &:not(:has(.o_tpt_order_docs)) { grid-template-columns: minmax(0, 1fr); }
-    @media (max-width: 1100px) { grid-template-columns: minmax(0, 1fr); }
-    > .o_tpt_col_main > .o_group,
-    > .o_tpt_col_main > .o_notebook {
+    @media (max-width: 1150px) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        > .o_tpt_col_main { grid-column: 1 / -1; }
+    }
+    @media (max-width: 700px) { grid-template-columns: minmax(0, 1fr); }
+    // Les cadres BL et Facture deviennent des cases de la rangée
+    > .o_tpt_col_side, .o_tpt_order_docs { display: contents; }
+    > .o_tpt_col_main { display: flex; min-width: 0; }
+    > .o_tpt_col_main > .o_group {
+        flex: 1;
         background: #fff;
         border: 1px solid #d8dee5;
         border-radius: 12px;
-        padding: 20px;
-        margin: 0 0 16px 0;
+        padding: 10px 14px 14px;
+        --gutter-x: 1rem;
+        margin: 0;
     }
 }
 .o_tpt_order_docs .o_tpt_doc_card {
@@ -69,20 +88,22 @@
     border: 1px solid #d8dee5;
     border-left: 4px solid #2f6fde;
     border-radius: 12px;
-    padding: 18px 20px;
-    margin-bottom: 16px;
+    padding: 14px 16px;
+    margin: 0;
+    min-width: 0;
     &:has(.text-bg-success) { border-left-color: #0f6e5c; }
     &:has(.alert-warning) { border-left-color: #b5520b; }
-    h5 { margin-bottom: 10px; font-size: 1rem; font-weight: 700; }
-    .btn { margin: 0; padding: 0.45rem 0.8rem; font-size: 0.9rem; }
+    h5 { margin-bottom: 8px; font-size: 1rem; font-weight: 700; }
+    .btn { margin: 0; padding: 0.4rem 0.75rem; font-size: 0.88rem; }
+    .alert { padding: 6px 10px; font-size: 0.85rem; }
     p, div { font-size: 0.92rem; }
 }
 .o_tpt_steps {
     display: flex;
     flex-wrap: wrap;
-    margin: 0 0 16px 0;
+    margin: 0;
     > span {
-        padding: 8px 18px 8px 22px;
+        padding: 7px 18px 7px 22px;
         background: #e9edf1;
         color: #66727f;
         font-weight: 600;

@@ -46,8 +46,7 @@
                                 </span>
                             </div>
                             <div class="alert alert-warning py-2 mb-2" invisible="not tpt_delivery_outdated" role="alert">
-                                Une partie est déjà livrée ; ce BL contient le reste. Pour tout refaire en un seul BL :
-                                « Annuler la livraison » remet la marchandise en stock et crée un BL à jour.
+                                Une partie est déjà livrée ; ce BL contient le reste. « Annuler la livraison » remet tout en stock et refait un seul BL.
                             </div>
                             <div class="d-flex flex-wrap gap-2" invisible="not tpt_picking_id">
                                 <button name="tpt_action_validate_delivery" type="object" string="Valider la livraison"
@@ -77,8 +76,7 @@
                                 Brouillon : se met à jour tout seul quand la commande change.
                             </div>
                             <div class="alert alert-warning py-2 mb-2" invisible="not tpt_invoice_outdated" role="alert">
-                                La commande a changé depuis cette facture. Une facture confirmée ne se modifie pas :
-                                « Mettre à jour la facture » crée l'avoir qui l'annule et la nouvelle facture.
+                                Commande modifiée après la facture : « Mettre à jour la facture » crée l'avoir et la nouvelle facture.
                             </div>
                             <div class="d-flex flex-wrap gap-2">
                                 <button name="tpt_action_create_invoice" type="object" string="Créer la facture"
@@ -94,9 +92,13 @@
                     </div>
                 </div>
             </xpath>
-            <!-- En haut à gauche : le client ; à droite : BL et facture. Les articles suivent sur toute la largeur. -->
+            <!-- Une rangée : client | BL | facture. Les articles suivent sur toute la largeur. -->
             <xpath expr="//div[hasclass('o_tpt_col_main')]" position="inside">
                 <xpath expr="//group[@name='sale_header']" position="move"/>
+            </xpath>
+            <!-- Étapes sur la même ligne que le numéro de la commande. -->
+            <xpath expr="//div[hasclass('oe_title')]" position="inside">
+                <xpath expr="//div[hasclass('o_tpt_steps')]" position="move"/>
             </xpath>
             <!-- Une facture existe : on passe par le cadre « Facture » (mise à jour par avoir), pas par
                  l'assistant d'Odoo qui créerait une facture ou un avoir partiel en plus. -->
