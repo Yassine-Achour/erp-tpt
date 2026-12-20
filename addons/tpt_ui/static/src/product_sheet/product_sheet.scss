@@ -45,12 +45,51 @@
     td.o_data_cell[name="display_name"]:hover { text-decoration: underline; }
 }
 
-// Commande sur une page : cadres « Livraison (BL) » et « Facture ».
+// Commande sur une page (maquette ventes.html) : à gauche le client et les articles, à droite les
+// cadres « Livraison (BL) » et « Facture ». Bordure gauche : bleu = à faire, vert = fait,
+// orange = à mettre à jour.
+.o_tpt_cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 16px;
+    align-items: start;
+    &:not(:has(.o_tpt_order_docs)) { grid-template-columns: minmax(0, 1fr); }
+    @media (max-width: 1100px) { grid-template-columns: minmax(0, 1fr); }
+    > .o_tpt_col_main > .o_group,
+    > .o_tpt_col_main > .o_notebook {
+        background: #fff;
+        border: 1px solid #d8dee5;
+        border-radius: 12px;
+        padding: 20px;
+        margin: 0 0 16px 0;
+    }
+}
 .o_tpt_order_docs .o_tpt_doc_card {
-    border: 1px solid $border-color;
-    border-left: 4px solid $o-action;
-    border-radius: 10px;
-    padding: 14px 16px;
-    background: $o-view-background-color;
-    h5 { margin-bottom: 10px; }
+    background: #fff;
+    border: 1px solid #d8dee5;
+    border-left: 4px solid #2f6fde;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    &:has(.text-bg-success) { border-left-color: #0f6e5c; }
+    &:has(.alert-warning) { border-left-color: #b5520b; }
+    h5 { margin-bottom: 10px; font-size: 1rem; font-weight: 700; }
+    .btn { margin: 0; padding: 0.45rem 0.8rem; font-size: 0.9rem; }
+    p, div { font-size: 0.92rem; }
+}
+.o_tpt_steps {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 0 16px 0;
+    > span {
+        padding: 8px 18px 8px 22px;
+        background: #e9edf1;
+        color: #66727f;
+        font-weight: 600;
+        font-size: 0.82rem;
+        clip-path: polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%, 8% 50%);
+        margin-right: -6px;
+        &:first-child { clip-path: polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%); padding-left: 16px; }
+        &.o_on { background: #0f6e5c; color: #fff; }
+    }
 }

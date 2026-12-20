@@ -128,6 +128,8 @@ TOPICS = {
             "Livraison déjà validée : pour livrer moins (ou tout refaire), cliquez d'abord sur « Annuler la livraison » ; la marchandise revient en stock et un nouveau BL à jour est créé, prêt à livrer. Modifiez ensuite la commande : le BL suit. L'ancien BL reste dans l'historique.",
             "Si vous augmentez une quantité déjà livrée, un BL pour le reste est créé tout seul.",
             "Le prix proposé vient de la liste de prix du client (fiche client, onglet « Ventes & Achats ») : Prix public, Prix comptant, Prix revendeur ou Prix interne.",
+            "La « Liste de prix » se change aussi sur une commande confirmée : les prix des lignes se recalculent tout de suite ; « Enregistrer ». Si la facture est déjà confirmée, cliquez ensuite sur « Mettre à jour la facture ».",
+            "En haut de la commande, les étapes Devis › Commande › Livrée › Facturée s'allument en vert au fur et à mesure.",
         ],
         "warnings": [COMPTA_A_VALIDER],
         "models": [],

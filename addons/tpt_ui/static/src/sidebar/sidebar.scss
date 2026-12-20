@@ -26,8 +26,8 @@ $tpt-sidebar-collapsed: 64px;
         overflow-x: hidden;
         z-index: $zindex-fixed;
         padding: 0.5rem 0.6rem 1.5rem;
-        background: #12343b;
-        color: #d6e4e6;
+        background: #112233;
+        color: #cfd8e3;
         transition: width 0.15s ease;
         scrollbar-width: thin;
         scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
@@ -47,7 +47,7 @@ $tpt-sidebar-collapsed: 64px;
         .o_tpt_collapse {
             border: 0;
             background: transparent;
-            color: #8fb0b5;
+            color: #7f93a6;
             border-radius: 6px;
             padding: 0.2rem 0.45rem;
             &:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
@@ -57,7 +57,7 @@ $tpt-sidebar-collapsed: 64px;
             font-size: 0.72rem;
             text-transform: uppercase;
             letter-spacing: 0.06em;
-            color: #8fb0b5;
+            color: #7f93a6;
             padding: 0.9rem 0.75rem 0.25rem;
             white-space: nowrap;
         }
@@ -69,7 +69,7 @@ $tpt-sidebar-collapsed: 64px;
             padding: 0.45rem 0.75rem;
             margin: 1px 0;
             border-radius: 8px;
-            color: #d6e4e6;
+            color: #cfd8e3;
             font-size: 0.95rem;
             text-decoration: none;
             white-space: nowrap;
@@ -79,8 +79,13 @@ $tpt-sidebar-collapsed: 64px;
                 color: #fff;
             }
             &.active {
-                background: #1d8a7a;
+                background: #1d3a4f;
                 color: #fff;
+                font-weight: 600;
+            }
+            // Société choisie : en vert, comme la maquette
+            &.o_tpt_company.active {
+                background: #0f6e5c;
             }
         }
 

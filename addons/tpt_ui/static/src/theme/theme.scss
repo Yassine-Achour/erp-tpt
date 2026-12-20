@@ -2,8 +2,8 @@
 // Thème TPT : formulaires, tableaux, boutons plus lisibles et mieux organisés.
 // Uniquement de la mise en forme : aucun champ ni comportement n'est modifié ici.
 // =============================================================================
-$tpt-primary: #1d8a7a;
-$tpt-primary-soft: rgba(29, 138, 122, 0.08);
+$tpt-primary: #0f6e5c;
+$tpt-primary-soft: rgba(15, 110, 92, 0.08);
 $tpt-ink: #1f2f33;
 $tpt-muted: #66777b;
 $tpt-line: #e2e8ea;
@@ -48,7 +48,7 @@ $tpt-field-bg: #fbfcfc;
     .o_form_sheet {
         border: 1px solid $tpt-line;
         border-radius: 12px;
-        box-shadow: 0 1px 2px rgba(18, 52, 59, 0.05);
+        box-shadow: 0 1px 2px rgba(17, 34, 51, 0.05);
     }
 
     // Titre (numéro du document, nom du client)
@@ -256,7 +256,7 @@ $tpt-field-border: #b9c6ca;
 .o_web_client .btn-secondary,
 .o_web_client .btn-light:not(.o_select_file_button):not(.o_clear_file_button):not(.o_dropdown_button) {
     border: 1px solid #c3ced1;
-    box-shadow: 0 1px 1px rgba(18, 52, 59, 0.06);
+    box-shadow: 0 1px 1px rgba(17, 34, 51, 0.06);
 }
 // Liens d'action des tableaux (« Ajouter un produit », « Ajouter une ligne »…) : soulignés et en gras
 .o_field_x2many_list_row_add a, .o_field_x2many_list_row_add button,
@@ -312,4 +312,246 @@ $tpt-field-border: #b9c6ca;
 .o_field_monetary input.o_input {
     color: $tpt-ink;
     font-weight: 500;
+}
+
+// =============================================================================
+// Thème de la maquette (docs/maquettes/ventes.html), demandé par le gérant le 20/12/2026, pour
+// tout le logiciel : fond gris clair, blocs en cartes blanches, libellés au-dessus des cases,
+// cases encadrées, boutons bordés. Mise en forme seulement : aucun champ ni comportement changé.
+// =============================================================================
+$m-ink: #1d2733;
+$m-muted: #66727f;
+$m-line: #d8dee5;
+$m-brand: #0f6e5c;
+$m-brand-dark: #0a5245;
+$m-brand-soft: #e3f2ee;
+$m-warn: #b5520b;
+$m-warn-soft: #fdeedd;
+$m-danger: #b42318;
+$m-danger-soft: #fde8e6;
+$m-focus: #2f6fde;
+$m-info-soft: #e7effc;
+
+.o_web_client {
+    color: $m-ink;
+}
+
+// --- Boutons : bordés, texte en gras, comme la maquette ----------------------------------------
+.o_web_client {
+    .btn-primary {
+        background: $m-brand;
+        border: 1.5px solid $m-brand;
+        color: #fff;
+        font-weight: 600;
+        &:hover, &:focus { background: $m-brand-dark; border-color: $m-brand-dark; color: #fff; }
+    }
+    .btn-secondary {
+        background: #fff;
+        border: 1.5px solid $m-brand;
+        color: $m-brand;
+        font-weight: 600;
+        box-shadow: none;
+        &:hover, &:focus { background: $m-brand-soft; border-color: $m-brand; color: $m-brand; }
+    }
+    .btn-warning {
+        background: #fff;
+        border: 1.5px solid $m-warn;
+        color: $m-warn;
+        font-weight: 600;
+        &:hover, &:focus { background: $m-warn-soft; color: $m-warn; border-color: $m-warn; }
+    }
+    // Boutons de navigation (flèches, vues, recherche) : discrets
+    .o_pager .btn-secondary, .o_cp_switch_buttons .btn-secondary, .o_searchview .btn,
+    .o_control_panel .o_cp_action_menus .btn-secondary {
+        border: 1.5px solid $m-line;
+        color: $m-ink;
+        font-weight: 500;
+        &:hover { background: #f4f6f8; border-color: darken($m-line, 10%); color: $m-ink; }
+    }
+}
+// Boutons d'action des fiches (en-tête, cadres) : taille de la maquette
+.o_form_view .o_form_statusbar .o_statusbar_buttons .btn,
+.o_form_view .o_form_sheet .btn:not(.btn-link):not(.oe_stat_button):not(.o_dropdown_button):not(.btn-sm),
+.o_control_panel_main_buttons .btn,
+.modal-footer .btn {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+}
+
+// --- Fond et cartes blanches (fiches ouvertes depuis le menu) ----------------------------------
+.o_action_manager .o_form_view {
+    .o_form_sheet_bg {
+        background: $o-webclient-background-color;
+    }
+    .o_form_sheet_bg > .o_form_sheet {
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+    }
+    .o_form_sheet > .o_group,
+    .o_form_sheet > .o_notebook,
+    .o_form_sheet > .o_tpt_card,
+    .o_tpt_cols .o_tpt_card,
+    .o_tpt_sheet_top,
+    .o_tpt_block {
+        background: #fff;
+        border: 1px solid $m-line;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 16px;
+    }
+    .o_form_sheet > .o_group { margin-left: 0; margin-right: 0; }
+    .o_form_sheet > .o_notebook { padding-top: 8px; }
+    // Titre de la fiche (numéro, nom) posé sur le fond, comme « Commande S00012 »
+    .oe_title h1 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: $m-ink;
+    }
+}
+
+// --- Libellés au-dessus des cases (fiches et fenêtres) -----------------------------------------
+.o_form_view .o_inner_group.grid,
+.modal .o_form_view .o_inner_group.grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    row-gap: 0;
+    > .o_cell {
+        grid-column: 1 / -1 !important;
+        width: auto !important;
+    }
+    > .o_wrap_label {
+        padding-top: 0.55rem;
+        padding-bottom: 4px;
+        .o_form_label, label {
+            color: $m-muted;
+            font-weight: 600;
+            font-size: 0.82rem;
+            margin: 0;
+        }
+    }
+    > .o_wrap_input {
+        padding-bottom: 0.2rem;
+    }
+    // Cases à cocher : la case et son libellé sur une même ligne
+    > .o_wrap_field_boolean {
+        display: flex !important;
+        align-items: center;
+        gap: 0.5rem;
+        grid-column: 1 / -1 !important;
+        padding-top: 0.45rem;
+        > .o_cell { padding: 0 !important; }
+        .o_form_label, label { color: $m-ink; font-weight: 500; font-size: $o-font-size-base; }
+    }
+}
+.o_form_view .o_group.row {
+    --gutter-x: 1.5rem;
+}
+
+// --- Cases à saisir : encadrées, coins arrondis, contour bleu quand on écrit -------------------
+.o_form_view .o_inner_group .o_field_widget:not(.o_readonly_modifier):not(.o_field_boolean):not(.o_field_radio):not(.o_field_many2many_tags):not(.o_field_html) .o_input:not(.pe-none),
+.o_form_view .o_inner_group .o_field_many2many_tags .o_field_many2many_selection,
+.o_form_view .o_tpt_sheet_top .o_field_widget:not(.o_readonly_modifier):not(.o_field_boolean) .o_input:not(.pe-none),
+.modal .o_inner_group .o_field_widget:not(.o_readonly_modifier):not(.o_field_boolean):not(.o_field_radio):not(.o_field_html) .o_input:not(.pe-none) {
+    border: 1.5px solid $m-line !important;
+    border-radius: 8px;
+    background: #fff !important;
+    padding: 0.45rem 0.65rem;
+    &:hover { border-color: darken($m-line, 12%) !important; }
+    &:focus, &:focus-within {
+        border-color: $m-focus !important;
+        box-shadow: 0 0 0 3px rgba(47, 111, 222, 0.13);
+    }
+}
+.o_form_view .o_required_modifier .o_input {
+    border-left: 3px solid $m-brand !important;
+}
+// Valeur affichée seulement (non modifiable) : lisible, sans cadre
+.o_form_view .o_inner_group .o_readonly_modifier {
+    color: $m-ink;
+    font-weight: 500;
+}
+
+// --- Étapes (Devis › Commande…) ----------------------------------------------------------------
+.o_statusbar_status .o_arrow_button {
+    font-weight: 600;
+    font-size: 0.82rem;
+}
+.o_statusbar_status .o_arrow_button_current {
+    background: $m-brand !important;
+    &::after { border-left-color: $m-brand !important; }
+}
+
+// --- Tableaux -------------------------------------------------------------------------------------
+.o_list_renderer .o_list_table {
+    thead th {
+        background: #fff;
+        color: $m-muted;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        border-bottom: 2px solid $m-line;
+    }
+    tbody .o_data_row > td { border-color: #edf0f3; }
+    tbody .o_data_row:hover > td { background: #f8fafb; }
+}
+.o_form_view .o_field_x2many_list .o_list_table thead th {
+    text-transform: uppercase;
+}
+.o_action_manager .o_list_view .o_list_renderer {
+    background: #fff;
+    border: 1px solid $m-line;
+    border-radius: 12px;
+}
+
+// --- Pastilles d'état (En stock, À livrer, Confirmée…) --------------------------------------------
+.o_web_client .badge {
+    border-radius: 12px;
+    font-weight: 600;
+    &.text-bg-success { background: $m-brand-soft !important; color: $m-brand !important; }
+    &.text-bg-warning { background: $m-warn-soft !important; color: $m-warn !important; }
+    &.text-bg-danger { background: $m-danger-soft !important; color: $m-danger !important; }
+    &.text-bg-info { background: $m-info-soft !important; color: $m-focus !important; }
+    &.text-bg-secondary, &.text-bg-light { background: #e9edf1 !important; color: $m-muted !important; }
+}
+
+// --- Messages d'alerte ------------------------------------------------------------------------------
+.o_web_client .alert-warning {
+    background: $m-warn-soft;
+    border: 1px solid #f0c08f;
+    color: #7a3a06;
+    border-radius: 8px;
+}
+
+// --- Totaux (Total HT, TVA, Total TTC) ------------------------------------------------------------
+.o_form_view .o_tax_totals, .o_form_view .oe_subtotal_footer {
+    background: #fff;
+    border: 0;
+    border-radius: 0;
+    padding: 0.25rem 0;
+}
+.o_form_view .o_tax_totals tr:last-child td,
+.o_form_view .o_tax_totals .o_tax_group_total {
+    font-weight: 700;
+}
+
+// --- Titre des pages -----------------------------------------------------------------------------
+.o_control_panel .breadcrumb-item.active, .o_control_panel .o_last_breadcrumb_item {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: $m-ink;
+}
+
+// Fiches : un peu moins de marge sur les côtés, pour que les tableaux de lignes tiennent en largeur
+.o_action_manager .o_form_view {
+    .o_form_sheet_bg { padding-left: 8px; padding-right: 8px; }
+    .o_form_sheet_bg > .o_form_sheet { padding-left: 12px; padding-right: 12px; }
+    .o_form_sheet > .o_notebook { padding-left: 12px; padding-right: 12px; }
+}
+
+// Montants : la devise (« DT ») suit le chiffre avec la même marge intérieure que la case
+.o_field_monetary span.o_input.position-absolute,
+.o_field_monetary .o_input.pe-none {
+    padding: 0.45rem 0.65rem;
+    border: 1.5px solid transparent;
 }

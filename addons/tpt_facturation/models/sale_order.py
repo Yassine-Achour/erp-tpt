@@ -34,6 +34,8 @@ class SaleOrder(models.Model):
     tpt_invoice_amount = fields.Monetary("Montant facturé", compute="_compute_tpt_docs")
     tpt_invoice_outdated = fields.Boolean(compute="_compute_tpt_docs")
     tpt_refund_count = fields.Integer(compute="_compute_tpt_docs")
+    tpt_is_delivered = fields.Boolean("Livrée", compute="_compute_tpt_docs")
+    tpt_is_invoiced = fields.Boolean("Facturée", compute="_compute_tpt_docs")
 
     @api.depends("picking_ids.state", "invoice_ids.state", "invoice_ids.amount_total", "order_line.qty_delivered",
                  "order_line.product_uom_qty", "order_line.qty_invoiced",
@@ -69,6 +71,12 @@ class SaleOrder(models.Model):
                 not float_is_zero(l.qty_to_invoice, precision_rounding=l.product_uom_id.rounding or 0.01)
                 or not order.currency_id.is_zero(l.untaxed_amount_to_invoice)
                 for l in lines))
+            # Étapes affichées en haut de la commande (Devis › Commande › Livrée › Facturée)
+            order.tpt_is_delivered = order.state == "sale" and all(
+                float_is_zero(l.product_uom_qty - l.qty_delivered,
+                              precision_rounding=l.product_uom_id.rounding or 0.01) for l in stock_lines)
+            order.tpt_is_invoiced = bool(
+                order.state == "sale" and posted and not has_draft and not order.tpt_invoice_outdated)
 
     # --- Liste de prix modifiable, même après confirmation ------------------------------------
 
@@ -261,7 +269,9 @@ class SaleOrderLine(models.Model):
     @api.depends("price_unit", "tax_ids", "currency_id")
     def _compute_tpt_price_unit_incl(self):
         for line in self:
-            line.tpt_price_unit_incl = line._tpt_incl_ratio() * line.price_unit
+            # Arrondi à la devise (3 décimales en dinars) : affichage propre, le HT ne bouge pas
+            currency = line.currency_id or line.company_id.currency_id or self.env.company.currency_id
+            line.tpt_price_unit_incl = currency.round(line._tpt_incl_ratio() * line.price_unit)
 
     def _tpt_incl_ratio(self):
         self.ensure_one()

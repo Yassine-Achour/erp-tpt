@@ -6,16 +6,35 @@
         <field name="name">sale.order.form.tpt.docs</field>
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>
+        <!-- Appliquée en dernier : elle déplace l'en-tête et les onglets dans deux colonnes. -->
+        <field name="priority">99</field>
         <field name="arch" type="xml">
-            <xpath expr="//group[@name='sale_header']" position="after">
-                <div class="row g-3 mb-3 o_tpt_order_docs" invisible="state != 'sale'">
+            <!-- Étapes de la maquette à la place de « Devis / Envoyé / Commande client ». -->
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//group[@name='sale_header']" position="before">
+                <field name="tpt_is_delivered" invisible="1"/>
+                <field name="tpt_is_invoiced" invisible="1"/>
+                <div class="o_tpt_steps">
+                    <span class="o_on">Devis</span>
+                    <span invisible="state == 'sale'">Commande</span>
+                    <span class="o_on" invisible="state != 'sale'">Commande</span>
+                    <span invisible="tpt_is_delivered">Livrée</span>
+                    <span class="o_on" invisible="not tpt_is_delivered">Livrée</span>
+                    <span invisible="tpt_is_invoiced">Facturée</span>
+                    <span class="o_on" invisible="not tpt_is_invoiced">Facturée</span>
+                </div>
+                <div class="o_tpt_cols">
+                    <div class="o_tpt_col_main"/>
+                    <div class="o_tpt_col_side">
+                <div class="o_tpt_order_docs" invisible="state != 'sale'">
                     <field name="tpt_delivery_outdated" invisible="1"/>
                     <field name="tpt_has_done_delivery" invisible="1"/>
                     <field name="tpt_invoice_outdated" invisible="1"/>
                     <field name="tpt_invoice_state" invisible="1"/>
                     <field name="tpt_picking_state" invisible="1"/>
-                    <div class="col-lg-6">
-                        <div class="o_tpt_doc_card h-100">
+                        <div class="o_tpt_doc_card">
                             <h5>📦 Livraison (BL)</h5>
                             <div invisible="tpt_picking_id">Pas de BL (rien à livrer).</div>
                             <div invisible="not tpt_picking_id" class="mb-2">
@@ -42,9 +61,7 @@
                                         confirm="La marchandise revient en stock et un nouveau BL est créé selon la commande actuelle. Continuer ?"/>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-lg-6">
-                        <div class="o_tpt_doc_card h-100">
+                        <div class="o_tpt_doc_card">
                             <h5>🧾 Facture</h5>
                             <div invisible="tpt_invoice_id" class="mb-2">Aucune facture : la commande peut être livrée sans facture.</div>
                             <div invisible="not tpt_invoice_id" class="mb-2">
@@ -74,7 +91,12 @@
                             </div>
                         </div>
                     </div>
+                    </div>
                 </div>
+            </xpath>
+            <!-- En haut à gauche : le client ; à droite : BL et facture. Les articles suivent sur toute la largeur. -->
+            <xpath expr="//div[hasclass('o_tpt_col_main')]" position="inside">
+                <xpath expr="//group[@name='sale_header']" position="move"/>
             </xpath>
             <!-- Une facture existe : on passe par le cadre « Facture » (mise à jour par avoir), pas par
                  l'assistant d'Odoo qui créerait une facture ou un avoir partiel en plus. -->
@@ -83,6 +105,10 @@
             </xpath>
             <xpath expr="//button[@id='create_invoice_percentage']" position="attributes">
                 <attribute name="invisible">invoice_status != 'no' or state != 'sale' or tpt_invoice_id</attribute>
+            </xpath>
+            <!-- « Facturé » : visible dans le cadre Facture ; la colonne reste disponible (bouton ⇄ du tableau). -->
+            <xpath expr="//field[@name='order_line']/list/field[@name='qty_invoiced']" position="attributes">
+                <attribute name="optional">hide</attribute>
             </xpath>
             <!-- Prix modifiable même après facturation : la facture suit (brouillon) ou se met à jour (avoir). -->
             <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">

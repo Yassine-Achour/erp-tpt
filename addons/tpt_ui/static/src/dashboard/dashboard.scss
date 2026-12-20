@@ -30,7 +30,7 @@
 
     .o_tpt_kpi {
         cursor: pointer;
-        &:hover { border-color: #1d8a7a; }
+        &:hover { border-color: #0f6e5c; }
     }
     .o_tpt_kpi_label { color: $text-muted; font-size: 0.9rem; }
     .o_tpt_kpi_value { font-size: 1.6rem; font-weight: 600; margin-top: 0.25rem; white-space: nowrap; }
@@ -52,7 +52,7 @@
     }
     .o_tpt_bar_value { font-size: 0.75rem; color: $text-muted; white-space: nowrap; overflow: hidden; max-width: 100%; }
     .o_tpt_bar_track { flex: 1; width: 60%; display: flex; align-items: flex-end; }
-    .o_tpt_bar_fill { width: 100%; min-height: 2px; background: #1d8a7a; border-radius: 4px 4px 0 0; }
+    .o_tpt_bar_fill { width: 100%; min-height: 2px; background: #0f6e5c; border-radius: 4px 4px 0 0; }
     .o_tpt_bar_label { font-size: 0.85rem; margin-top: 0.25rem; }
 
     .o_tpt_cols {
@@ -68,5 +68,5 @@
         padding: 0.45rem 0;
         border-top: 1px solid $border-color;
     }
-    .o_tpt_link { cursor: pointer; &:hover { color: #1d8a7a; } }
+    .o_tpt_link { cursor: pointer; &:hover { color: #0f6e5c; } }
 }

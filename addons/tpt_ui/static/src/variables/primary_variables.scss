@@ -1,19 +1,22 @@
 // Charte TPT : chargée AVANT les variables d'Odoo (qui sont en !default).
-$o-community-color: #1d8a7a;
-$o-brand-odoo: #1d8a7a;
-$o-brand-primary: #1d8a7a;
+$o-community-color: #0f6e5c;
+$o-brand-odoo: #0f6e5c;
+$o-brand-primary: #0f6e5c;
 
-$o-webclient-background-color: #f3f6f7;
+$o-webclient-background-color: #f4f6f8;
 
 // Barre du haut claire (le menu latéral porte la couleur sombre)
 $o-navbar-background: #ffffff;
 $o-navbar-border-bottom: 1px solid #e2e8ea;
 $o-navbar-entry-color: #23393d;
-$o-navbar-entry-color--hover: #1d8a7a;
-$o-navbar-entry-bg--hover: rgba(29, 138, 122, 0.08);
-$o-navbar-brand-color: #12343b;
+$o-navbar-entry-color--hover: #0f6e5c;
+$o-navbar-entry-bg--hover: rgba(15, 110, 92, 0.08);
+$o-navbar-brand-color: #112233;
 
 // Coins plus doux
 $o-border-radius: 0.375rem;
 $o-border-radius-sm: 0.3rem;
 $o-border-radius-lg: 0.625rem;
+
+// Texte un peu plus grand, comme la maquette (15 px au lieu de 14)
+$o-font-size-base: 0.9375rem;
