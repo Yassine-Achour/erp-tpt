@@ -100,3 +100,4 @@ class TestProductSheet(TransactionCase):
         self.assertIn(categ.pos_category_id, config.iface_available_categ_ids)
         self.env["pos.config"]._tpt_unlimit_categories()
         self.assertFalse(config.limit_categories)
+        self.assertFalse(config.iface_available_categ_ids)

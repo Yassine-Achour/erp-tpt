@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Choix des variantes à la caisse : quel que soit le type d'attribut (pastilles de couleur
+         sans nom, petits boutons radio, liste), chaque valeur est un grand bouton portant son nom.
+         Le prix réel de la variante choisie s'affiche dans le titre. -->
+    <t t-inherit="point_of_sale.ProductConfiguratorPopup" t-inherit-mode="extension">
+        <xpath expr="//RadioProductAttribute" position="attributes">
+            <attribute name="t-if">false</attribute>
+        </xpath>
+        <xpath expr="//PillsProductAttribute" position="attributes">
+            <attribute name="t-elif">['pills', 'color', 'radio', 'select'].includes(attribute.attribute_id.display_type)</attribute>
+        </xpath>
+        <xpath expr="//SelectProductAttribute" position="attributes">
+            <attribute name="t-elif">false</attribute>
+        </xpath>
+        <xpath expr="//ColorProductAttribute" position="attributes">
+            <attribute name="t-elif">false</attribute>
+        </xpath>
+    </t>
+</templates>

@@ -31,11 +31,20 @@ class PosConfig(models.Model):
 
         Les catégories de caisse suivent les catégories d'articles (models/catalog.py) : une caisse
         « limitée » (réglage posé par les scénarios d'exemple d'Odoo) cachait les nouveaux produits.
+        Attention : la caisse filtre aussi sur la liste « catégories disponibles » quand la limite
+        est décochée ; cette liste doit donc être vidée en même temps.
         """
-        for config in self.sudo().search([("limit_categories", "=", True)]):
+        domain = ["|", ("limit_categories", "=", True), ("iface_available_categ_ids", "!=", False)]
+        for config in self.sudo().search(domain):
             try:
                 with self.env.cr.savepoint():
                     config.with_company(config.company_id).write({"limit_categories": False})
             except Exception as exc:  # noqa: BLE001
                 _logger.warning("Caisse %s : catégories toujours limitées (%s)", config.name, exc)
         return True
+
+    def write(self, vals):
+        # Limite décochée = liste des catégories disponibles vidée (sinon la caisse filtre encore dessus).
+        if vals.get("limit_categories") is False and "iface_available_categ_ids" not in vals:
+            vals = dict(vals, iface_available_categ_ids=[(5, 0, 0)])
+        return super().write(vals)
