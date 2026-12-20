@@ -114,3 +114,19 @@
         &.o_on { background: #0f6e5c; color: #fff; }
     }
 }
+// Deux cartes seulement (BL : tiers | commande et facture)
+.o_tpt_cols.o_tpt_cols_2 {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    &:not(:has(.o_tpt_order_docs)) { grid-template-columns: minmax(0, 1fr); }
+    @media (max-width: 700px) { grid-template-columns: minmax(0, 1fr); }
+}
+// Pages avec les étapes de la maquette : l'ancienne barre d'état d'Odoo (Brouillon / Comptabilisé…)
+// est remplacée par les étapes à côté du numéro.
+.o_form_view:has(.o_tpt_steps) .o_form_statusbar .o_statusbar_status {
+    display: none !important;
+}
+.o_form_view .oe_title:has(.o_tpt_steps) > .o_form_label,
+.o_form_view .oe_title:has(.o_tpt_steps) > span.o_form_label {
+    flex-basis: 100%;
+    margin: 0;
+}

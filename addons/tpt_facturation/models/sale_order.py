@@ -233,6 +233,13 @@ class SaleOrder(models.Model):
         self.ensure_one()
         return self.action_view_invoice(self.tpt_invoice_id)
 
+    def tpt_action_view_invoice_pdf(self):
+        """« Voir la facture » : le PDF s'ouvre en aperçu (avec « Imprimer »), sans quitter la commande."""
+        self.ensure_one()
+        if not self.tpt_invoice_id:
+            raise UserError(_("Pas encore de facture : cliquez sur « Créer la facture »."))
+        return self.env.ref("account.account_invoices").report_action(self.tpt_invoice_id)
+
     def tpt_action_update_invoice(self):
         """Facture confirmée et commande modifiée : avoir qui l'annule + nouvelle facture confirmée."""
         self.ensure_one()

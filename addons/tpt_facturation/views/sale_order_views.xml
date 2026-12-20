@@ -86,6 +86,8 @@
                                 <button name="tpt_action_update_invoice" type="object" string="Mettre à jour la facture"
                                         class="btn btn-warning" invisible="not tpt_invoice_outdated"
                                         confirm="Un avoir va annuler la facture actuelle et une nouvelle facture confirmée sera créée au montant de la commande. Continuer ?"/>
+                                <button name="tpt_action_view_invoice_pdf" type="object" string="Voir / imprimer la facture"
+                                        class="btn btn-secondary" invisible="not tpt_invoice_id"/>
                             </div>
                         </div>
                     </div>
@@ -130,6 +132,20 @@
         </field>
     </record>
 
+
+    <!-- Listes des devis et commandes : « Facture » ouvre le PDF de la facture (aperçu, puis Imprimer). -->
+    <record id="view_order_list_tpt_invoice_pdf" model="ir.ui.view">
+        <field name="name">sale.order.list.tpt.invoice.pdf</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <field name="amount_total" position="after">
+                <field name="tpt_invoice_id" column_invisible="1"/>
+                <button name="tpt_action_view_invoice_pdf" type="object" string="Voir facture"
+                        icon="fa-file-pdf-o" class="btn-link text-nowrap" invisible="not tpt_invoice_id"/>
+            </field>
+        </field>
+    </record>
     <!-- BL : bouton « Facturer » ; la valeur déclarée au transporteur n'est plus proposée. -->
     <record id="view_picking_form_tpt_invoice" model="ir.ui.view">
         <field name="name">stock.picking.form.tpt.invoice</field>

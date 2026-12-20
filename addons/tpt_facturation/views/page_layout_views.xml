@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Même organisation que la commande (maquette docs/maquettes/ventes.html) :
+         numéro + étapes sur une ligne, une rangée de cartes (tiers | documents liés), les lignes en
+         dessous. Appliquées en dernier (priorité 99) : elles déplacent l'en-tête d'Odoo. -->
+
+    <!-- Factures, avoirs, factures fournisseurs -->
+    <record id="view_move_form_tpt_layout" model="ir.ui.view">
+        <field name="name">account.move.form.tpt.layout</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="inside">
+                <div class="o_tpt_steps" invisible="move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund')">
+                    <span class="o_on">Brouillon</span>
+                    <span invisible="state == 'posted'">Confirmée</span>
+                    <span class="o_on" invisible="state != 'posted'">Confirmée</span>
+                    <span invisible="payment_state in ('paid', 'in_payment')">Payée</span>
+                    <span class="o_on" invisible="payment_state not in ('paid', 'in_payment')">Payée</span>
+                </div>
+            </xpath>
+            <xpath expr="//group[@id='header_left_group']/.." position="before">
+                <div class="o_tpt_cols">
+                    <div class="o_tpt_col_main"/>
+                    <div class="o_tpt_col_side">
+                        <div class="o_tpt_order_docs" invisible="move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund')">
+                            <field name="tpt_sale_order_id" invisible="1"/>
+                            <field name="tpt_purchase_order_id" invisible="1"/>
+                            <field name="tpt_origin_picking_id" invisible="1"/>
+                            <div class="o_tpt_doc_card">
+                                <h5>💰 Paiement</h5>
+                                <div class="mb-2" invisible="state != 'draft'">Brouillon : confirmez la facture pour la rendre officielle.</div>
+                                <div class="mb-2" invisible="state != 'posted'">
+                                    <span class="badge rounded-pill text-bg-info me-2" invisible="payment_state != 'not_paid'">Non payée</span>
+                                    <span class="badge rounded-pill text-bg-warning me-2" invisible="payment_state != 'partial'">Payée en partie</span>
+                                    <span class="badge rounded-pill text-bg-success me-2" invisible="payment_state not in ('paid', 'in_payment')">Payée</span>
+                                    <span class="badge rounded-pill text-bg-secondary me-2" invisible="payment_state != 'reversed'">Annulée par avoir</span>
+                                    <span invisible="payment_state in ('paid', 'in_payment', 'reversed')">Reste à payer :
+                                        <field name="amount_residual" nolabel="1" class="d-inline fw-bold"/></span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button name="action_post" type="object" string="Confirmer la facture" class="btn btn-primary"
+                                            invisible="state != 'draft'"/>
+                                    <button name="action_register_payment" type="object" string="Enregistrer un paiement"
+                                            class="btn btn-primary"
+                                            invisible="state != 'posted' or payment_state not in ('not_paid', 'partial')"/>
+                                    <button name="tpt_action_print_invoice" type="object" string="Voir / imprimer"
+                                            class="btn btn-secondary" invisible="state == 'cancel'"/>
+                                </div>
+                            </div>
+                            <div class="o_tpt_doc_card">
+                                <h5>📦 Commande et livraison</h5>
+                                <div class="mb-2" invisible="tpt_sale_order_id or tpt_purchase_order_id">Facture saisie sans commande.</div>
+                                <div class="mb-1" invisible="not tpt_sale_order_id">Commande :
+                                    <field name="tpt_sale_order_id" readonly="1" nolabel="1" class="d-inline fw-bold"/></div>
+                                <div class="mb-1" invisible="not tpt_purchase_order_id">Commande :
+                                    <field name="tpt_purchase_order_id" readonly="1" nolabel="1" class="d-inline fw-bold"/></div>
+                                <div class="mb-2" invisible="not tpt_origin_picking_id">BL :
+                                    <field name="tpt_origin_picking_id" readonly="1" nolabel="1" class="d-inline fw-bold"/></div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button name="tpt_action_open_origin" type="object" string="Ouvrir la commande"
+                                            class="btn btn-secondary" invisible="not (tpt_sale_order_id or tpt_purchase_order_id)"/>
+                                    <button name="tpt_action_open_origin_picking" type="object" string="Ouvrir le BL"
+                                            class="btn btn-secondary" invisible="not tpt_origin_picking_id"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+            <xpath expr="//div[hasclass('o_tpt_col_main')]" position="inside">
+                <xpath expr="//group[@id='header_left_group']/.." position="move"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Commandes fournisseurs -->
+    <record id="purchase_order_form_tpt_layout" model="ir.ui.view">
+        <field name="name">purchase.order.form.tpt.layout</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="inside">
+                <field name="tpt_po_received" invisible="1"/>
+                <field name="tpt_po_invoiced" invisible="1"/>
+                <div class="o_tpt_steps">
+                    <span class="o_on">Demande de prix</span>
+                    <span invisible="state == 'purchase'">Commande</span>
+                    <span class="o_on" invisible="state != 'purchase'">Commande</span>
+                    <span invisible="tpt_po_received">Reçue</span>
+                    <span class="o_on" invisible="not tpt_po_received">Reçue</span>
+                    <span invisible="tpt_po_invoiced">Facturée</span>
+                    <span class="o_on" invisible="not tpt_po_invoiced">Facturée</span>
+                </div>
+            </xpath>
+            <xpath expr="//sheet/group[.//field[@name='partner_id']]" position="before">
+                <div class="o_tpt_cols">
+                    <div class="o_tpt_col_main"/>
+                    <div class="o_tpt_col_side">
+                        <div class="o_tpt_order_docs" invisible="state != 'purchase'">
+                            <field name="tpt_po_picking_state" invisible="1"/>
+                            <field name="tpt_po_invoice_state" invisible="1"/>
+                            <field name="invoice_status" invisible="1"/>
+                            <div class="o_tpt_doc_card">
+                                <h5>📥 Réception</h5>
+                                <div class="mb-2" invisible="tpt_po_picking_id">Pas de réception (rien à recevoir).</div>
+                                <div class="mb-2" invisible="not tpt_po_picking_id">
+                                    <field name="tpt_po_picking_id" readonly="1" nolabel="1" class="d-inline fw-bold"/>
+                                    <span class="badge rounded-pill text-bg-info ms-2" invisible="tpt_po_picking_state == 'done'">À recevoir</span>
+                                    <span class="badge rounded-pill text-bg-success ms-2" invisible="tpt_po_picking_state != 'done'">Reçue</span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2" invisible="not tpt_po_picking_id">
+                                    <button name="tpt_action_validate_receipt" type="object" string="Valider la réception"
+                                            class="btn btn-primary" invisible="tpt_po_picking_state in ('done', 'cancel')"
+                                            confirm="Toute la marchandise commandée entre en stock. Continuer ?"/>
+                                    <button name="tpt_action_open_receipt" type="object" string="Ouvrir la réception"
+                                            class="btn btn-secondary"/>
+                                </div>
+                            </div>
+                            <div class="o_tpt_doc_card">
+                                <h5>🧾 Facture fournisseur</h5>
+                                <div class="mb-2" invisible="tpt_po_invoice_id">Aucune facture fournisseur.</div>
+                                <div class="mb-2" invisible="not tpt_po_invoice_id">
+                                    <field name="tpt_po_invoice_id" readonly="1" nolabel="1" class="d-inline fw-bold"/>
+                                    <span class="badge rounded-pill text-bg-secondary ms-2" invisible="tpt_po_invoice_state != 'draft'">Brouillon</span>
+                                    <span class="badge rounded-pill text-bg-success ms-2" invisible="tpt_po_invoice_state != 'posted'">Confirmée</span>
+                                    <span class="ms-2"><field name="tpt_po_invoice_amount" nolabel="1" class="d-inline"/></span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button name="action_create_invoice" type="object" string="Créer la facture"
+                                            class="btn btn-primary" invisible="invoice_status != 'to invoice'"/>
+                                    <button name="tpt_action_open_bill" type="object" string="Ouvrir la facture"
+                                            class="btn btn-secondary" invisible="not tpt_po_invoice_id"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+            <xpath expr="//div[hasclass('o_tpt_col_main')]" position="inside">
+                <xpath expr="//sheet/group[.//field[@name='partner_id']]" position="move"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- BL et réceptions -->
+    <record id="view_picking_form_tpt_layout" model="ir.ui.view">
+        <field name="name">stock.picking.form.tpt.layout</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="inside">
+                <div class="o_tpt_steps" invisible="state == 'cancel'">
+                    <span class="o_on">Brouillon</span>
+                    <span invisible="state in ('assigned', 'done')">Prêt</span>
+                    <span class="o_on" invisible="state not in ('assigned', 'done')">Prêt</span>
+                    <span invisible="state == 'done'">Fait</span>
+                    <span class="o_on" invisible="state != 'done'">Fait</span>
+                </div>
+            </xpath>
+            <xpath expr="//sheet/group[.//field[@name='partner_id']]" position="before">
+                <div class="o_tpt_cols o_tpt_cols_2">
+                    <div class="o_tpt_col_main"/>
+                    <div class="o_tpt_col_side">
+                        <div class="o_tpt_order_docs" invisible="not sale_id and not purchase_id">
+                            <field name="sale_id" invisible="1"/>
+                            <field name="purchase_id" invisible="1"/>
+                            <field name="tpt_invoice_id" invisible="1"/>
+                            <div class="o_tpt_doc_card">
+                                <h5>🔗 Commande et facture</h5>
+                                <div class="mb-1" invisible="not sale_id">Commande :
+                                    <field name="sale_id" readonly="1" nolabel="1" class="d-inline fw-bold"/></div>
+                                <div class="mb-1" invisible="not purchase_id">Commande :
+                                    <field name="purchase_id" readonly="1" nolabel="1" class="d-inline fw-bold"/></div>
+                                <div class="mb-2" invisible="tpt_invoice_id">Pas encore de facture.</div>
+                                <div class="mb-2" invisible="not tpt_invoice_id">Facture :
+                                    <field name="tpt_invoice_id" readonly="1" nolabel="1" class="d-inline fw-bold"/></div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button name="tpt_action_open_order" type="object" string="Ouvrir la commande"
+                                            class="btn btn-secondary"/>
+                                    <button name="tpt_action_view_invoice_pdf" type="object" string="Voir la facture"
+                                            class="btn btn-secondary" invisible="not tpt_invoice_id"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+            <xpath expr="//div[hasclass('o_tpt_col_main')]" position="inside">
+                <xpath expr="//sheet/group[.//field[@name='partner_id']]" position="move"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
