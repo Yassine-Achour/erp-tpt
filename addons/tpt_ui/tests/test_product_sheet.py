@@ -135,3 +135,34 @@ class TestProductSheet(TransactionCase):
         self.env["product.template"]._tpt_repair_dynamic_variants()
         self.tmpl.invalidate_recordset()
         self.assertEqual(len(self.tmpl.product_variant_ids), 3)
+
+    def test_automatic_reference(self):
+        """Sans référence saisie : « ENC-TES » ; par variante : « ENC-TES-BLA » ; jamais en double ;
+        une référence saisie reste."""
+        self.assertEqual(self.tmpl.product_variant_ids.default_code, "ENC-TES")
+        twin = self.env["product.template"].create({"name": "Encre  tést", "type": "consu"})
+        self.assertEqual(twin.product_variant_ids.default_code, "ENC-TES-2")
+        self._grid(["Couleur"], [
+            {"values": ["Blanc"], "code": "", "price": 95, "qty": 0, "min": 0},
+            {"values": ["Cyan"], "code": "MON-CODE", "price": 95, "qty": 0, "min": 0},
+        ])
+        self.assertEqual(self._variant("Blanc").default_code, "ENC-TES-BLA")
+        self.assertEqual(self._variant("Cyan").default_code, "MON-CODE")
+        self._variant("Cyan").default_code = False
+        self.assertEqual(self._variant("Cyan").default_code, "ENC-TES-CYA")
+        # (À la création d'une fiche avec référence, `product.template.create` la remet sur la variante ;
+        #  auditlog masque cette surcharge dans le processus de test : vérifié ici par l'écriture.)
+        typed = self.env["product.template"].create({"name": "Papier DTF"})
+        self.assertEqual(typed.product_variant_ids.default_code, "PAP-DTF")
+        typed.default_code = "PAP-1"
+        self.assertEqual(typed.product_variant_ids.default_code, "PAP-1")
+        variant = self.env["product.product"].create({"name": "Papier A4", "default_code": "A4-80"})
+        self.assertEqual(variant.default_code, "A4-80")
+
+    def test_duplicate_name_warning(self):
+        twin = self.env["product.template"].create({"name": "encre TEST", "type": "consu"})
+        self.assertEqual(twin.tpt_duplicate_ids, self.tmpl)
+        self.assertIn(twin, self.tmpl.tpt_duplicate_ids)
+        twin.action_archive()
+        self.tmpl.invalidate_recordset(["tpt_duplicate_ids"])
+        self.assertFalse(self.tmpl.tpt_duplicate_ids)

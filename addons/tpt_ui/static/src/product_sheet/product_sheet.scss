@@ -130,3 +130,15 @@
     flex-basis: 100%;
     margin: 0;
 }
+// Choix des variantes (devis, commandes) : boutons lisibles, le choix actif bien visible
+.o_sale_product_configurator_ptav_pills {
+    label.btn { padding: .45rem 1rem; font-weight: 600; }
+    &.active label.btn {
+        background: #0f6e5c; border-color: #0f6e5c; color: #fff;
+    }
+}
+// Remise sur le total (commande) : petit champ en %, à gauche de « Remise en montant… »
+.o_tpt_global_discount .o_tpt_discount_input {
+    width: 5.5rem;
+    input { text-align: right; }
+}

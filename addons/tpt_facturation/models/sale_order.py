@@ -36,6 +36,43 @@ class SaleOrder(models.Model):
     tpt_refund_count = fields.Integer(compute="_compute_tpt_docs")
     tpt_is_delivered = fields.Boolean("Livrée", compute="_compute_tpt_docs")
     tpt_is_invoiced = fields.Boolean("Facturée", compute="_compute_tpt_docs")
+    tpt_global_discount = fields.Float(
+        "Remise sur le total (%)", digits="Discount", compute="_compute_tpt_global_discount",
+        inverse="_inverse_tpt_global_discount", readonly=False,
+        help="Applique le même pourcentage de remise à toutes les lignes de la commande.")
+    tpt_discount_amount = fields.Monetary("Remise accordée (TTC)", compute="_compute_tpt_global_discount")
+
+    def _tpt_discountable_lines(self):
+        return self.order_line.filtered(
+            lambda l: not l.display_type and not l.is_downpayment and not l._is_global_discount())
+
+    @api.depends("order_line.discount", "order_line.price_unit", "order_line.product_uom_qty",
+                 "order_line.tax_ids", "order_line.price_total")
+    def _compute_tpt_global_discount(self):
+        for order in self:
+            lines = order._tpt_discountable_lines()
+            rates = set(lines.mapped("discount"))
+            order.tpt_global_discount = rates.pop() if len(rates) == 1 else 0.0
+            gross = 0.0
+            for line in lines.filtered("discount"):
+                gross += line.tax_ids.compute_all(
+                    line.price_unit, line.currency_id, line.product_uom_qty,
+                    product=line.product_id, partner=order.partner_shipping_id)["total_included"] - line.price_total
+            order.tpt_discount_amount = gross
+
+    def _inverse_tpt_global_discount(self):
+        """Rien à écrire : le changement du champ remplit déjà la colonne « Rem.% » des lignes
+        (et une remise changée ensuite sur une seule ligne doit rester)."""
+
+    @api.onchange("tpt_global_discount")
+    def _onchange_tpt_global_discount(self):
+        lines = self._tpt_discountable_lines()
+        rates = set(lines.mapped("discount"))
+        if len(rates) > 1 and not self.tpt_global_discount:
+            return  # remises différentes selon les lignes (le champ affiche 0) : on n'y touche pas
+        if lines and rates != {self.tpt_global_discount}:
+            lines.discount = self.tpt_global_discount
+
 
     @api.depends("picking_ids.state", "invoice_ids.state", "invoice_ids.amount_total", "order_line.qty_delivered",
                  "order_line.product_uom_qty", "order_line.qty_invoiced",
@@ -85,7 +122,9 @@ class SaleOrder(models.Model):
         """Changer la liste de prix recalcule tout de suite les prix des lignes (plus de bouton
         « Mettre à jour les prix ») ; chaque prix reste modifiable ensuite."""
         super()._onchange_pricelist_id_show_update_prices()
-        if self.show_update_pricelist:
+        # Odoo ne recalcule que si la liste diffère de celle enregistrée : Public → Interne → Public
+        # sans enregistrer laissait les prix « Interne ». Ici, chaque changement de liste recalcule.
+        if self.order_line and self.pricelist_id:
             self._tpt_reprice_lines()
 
     def _tpt_reprice_lines(self):

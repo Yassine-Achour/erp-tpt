@@ -171,3 +171,43 @@ class TestTptSaleFlow(TransactionCase):
         self.assertAlmostEqual(inv_line.price_unit, 85.0, msg="la facture brouillon suit")
         self.assertIn("Liste de prix changée", order.message_ids[:3].mapped("body")[0] + "".join(
             order.message_ids[:3].mapped("body")))
+
+    def test_pricelist_back_and_forth_without_saving(self):
+        """Revendeur → Comptant → Revendeur sans enregistrer : les prix reviennent à Revendeur."""
+        from odoo.tests import Form
+        revendeur = self.env.ref("tpt_ui.pricelist_revendeur")
+        comptant = self.env.ref("tpt_ui.pricelist_comptant")
+        order = self.env["sale.order"].create({
+            "partner_id": self.partner.id, "pricelist_id": revendeur.id,
+            "order_line": [Command.create({"product_id": self.product.id, "product_uom_qty": 1})],
+        })
+        order.action_confirm()
+        self.assertAlmostEqual(order.order_line.price_unit, 85.0)
+        form = Form(order)
+        form.pricelist_id = comptant
+        self.assertAlmostEqual(form.order_line._records[0]["price_unit"], 95.0)
+        form.pricelist_id = revendeur
+        self.assertAlmostEqual(form.order_line._records[0]["price_unit"], 85.0)
+        form.save()
+        self.assertAlmostEqual(order.order_line.price_unit, 85.0)
+
+    def test_global_discount_field(self):
+        """« Remise sur le total » : le même % sur toutes les lignes ; une ligne changée ensuite reste."""
+        from odoo.tests import Form
+        self.env.user.write({"group_ids": [Command.link(self.env.ref("sale.group_discount_per_so_line").id)]})
+        other = self.env["product.product"].create({"name": "Autre produit remise", "list_price": 50.0})
+        order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [Command.create({"product_id": self.product.id, "product_uom_qty": 2}),
+                           Command.create({"product_id": other.id, "product_uom_qty": 1})],
+        })
+        with Form(order) as form:
+            form.tpt_global_discount = 10.0
+        self.assertEqual(order.order_line.mapped("discount"), [10.0, 10.0])
+        self.assertAlmostEqual(order.tpt_global_discount, 10.0)
+        self.assertGreater(order.tpt_discount_amount, 0.0)
+        with Form(order) as form:
+            with form.order_line.edit(1) as line:
+                line.discount = 5.0
+        self.assertEqual(order.order_line.mapped("discount"), [10.0, 5.0])
+        self.assertAlmostEqual(order.tpt_global_discount, 0.0)

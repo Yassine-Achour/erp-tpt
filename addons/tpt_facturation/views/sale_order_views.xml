@@ -129,6 +129,23 @@
             <xpath expr="//button[@name='action_update_prices']" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
+            <!-- Remise sur le total : un champ en %, appliqué à toutes les lignes (colonne « Rem.% »).
+                 L'assistant d'Odoo reste là pour une remise en montant. -->
+            <xpath expr="//div[@name='so_button_below_order_lines']" position="inside">
+                <div class="o_tpt_global_discount d-flex align-items-center gap-2 me-2 order-first"
+                     groups="sale.group_discount_per_so_line">
+                    <label for="tpt_global_discount" string="Remise sur le total" class="fw-bold mb-0"/>
+                    <field name="tpt_global_discount" nolabel="1" class="o_tpt_discount_input"
+                           readonly="locked or state == 'cancel'"/>
+                    <span>%</span>
+                    <span class="text-muted text-nowrap" invisible="not tpt_discount_amount">
+                        soit − <field name="tpt_discount_amount" nolabel="1" class="d-inline"/> TTC
+                    </span>
+                </div>
+            </xpath>
+            <xpath expr="//div[@name='so_button_below_order_lines']/button[@name='action_open_discount_wizard'][1]" position="attributes">
+                <attribute name="string">Remise en montant…</attribute>
+            </xpath>
         </field>
     </record>
 

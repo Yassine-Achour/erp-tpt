@@ -11,6 +11,8 @@ Tout ce que le gérant fait sur un produit se fait depuis la fiche, enregistrée
 Prix par variante : `tpt_fixed_price` remplace « prix du produit + suppléments d'attributs ».
 Il passe par `price_extra`, que lisent les devis, les factures, les listes de prix et la caisse.
 """
+import unicodedata
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_compare, float_is_zero
@@ -63,6 +65,50 @@ class ProductProduct(models.Model):
                 0.0 if float_compare(product.tpt_price, product.list_price, precision_digits=6) == 0
                 else product.tpt_price
             )
+
+    # --- Référence automatique ------------------------------------------------------------------
+    @staticmethod
+    def _tpt_code_part(text, words=2):
+        """« Encre DTF » → « ENC-DTF » : 3 premières lettres des premiers mots, sans accents."""
+        plain = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode()
+        parts = [p for p in ("".join(c for c in w if c.isalnum())[:3].upper() for w in plain.split()) if p]
+        return "-".join(parts[:words])
+
+    def _tpt_new_code(self):
+        self.ensure_one()
+        base = "-".join(p for p in [
+            self._tpt_code_part(self.product_tmpl_id.name, words=2),
+            *[self._tpt_code_part(v.name, words=1) for v in self.product_template_attribute_value_ids
+              .filtered(lambda v: v.attribute_id.create_variant != "no_variant")],
+        ] if p) or "PRD"
+        Product = self.with_context(active_test=False).sudo()
+        code, n = base, 1
+        while Product.search_count([("default_code", "=", code), ("id", "!=", self.id)], limit=1):
+            n += 1
+            code = f"{base}-{n}"
+        return code
+
+    def _tpt_assign_code(self):
+        """Produit enregistré sans référence : on en crée une (« ENC-DTF-BLA »). Une référence saisie
+        n'est jamais remplacée."""
+        for product in self.filtered(lambda p: not p.default_code and p.product_tmpl_id.name):
+            product.default_code = product._tpt_new_code()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        products = super().create(vals_list)
+        products._tpt_assign_code()
+        return products
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "default_code" in vals and not vals["default_code"]:
+            self._tpt_assign_code()
+        return res
+
+    @api.model
+    def _tpt_fill_missing_codes(self):
+        self.search([("default_code", "in", [False, ""])])._tpt_assign_code()
 
     # --- Stock --------------------------------------------------------------------------------
     @api.model
@@ -172,6 +218,40 @@ class ProductTemplate(models.Model):
     tpt_variant_grid = fields.Json("Variantes", compute="_compute_tpt_variant_grid",
                                    inverse="_inverse_tpt_variant_grid")
     tpt_stock_company = fields.Char(compute="_compute_tpt_stock_company")
+    tpt_duplicate_ids = fields.Many2many(
+        "product.template", string="Produits du même nom", compute="_compute_tpt_duplicate_ids")
+
+    @api.depends("name")
+    def _compute_tpt_duplicate_ids(self):
+        """Deux fiches « Encre DTF » apparaissent deux fois dans les devis et à la caisse : on le
+        signale sur la fiche, avec un bouton pour les voir (et archiver celle en trop)."""
+        for tmpl in self:
+            name = " ".join((tmpl.name or "").split())
+            if not name:
+                tmpl.tpt_duplicate_ids = False
+                continue
+            pattern = name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            tmpl.tpt_duplicate_ids = self.search([
+                ("name", "=ilike", pattern), ("id", "!=", tmpl._origin.id or 0)], limit=10)
+
+    def tpt_open_duplicates(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window", "name": _("Produits « %s »", self.name),
+            "res_model": "product.template", "view_mode": "list,form",
+            "views": [(False, "list"), (self.env.ref("tpt_ui.view_tpt_product_sheet").id, "form")],
+            "domain": [("id", "in", (self.tpt_duplicate_ids | self._origin).ids)],
+        }
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        codes = [vals.get("default_code") for vals in vals_list]
+        templates = super().create(vals_list)
+        # La référence saisie à la création l'emporte sur la référence automatique de la variante.
+        for tmpl, code in zip(templates, codes):
+            if code and len(tmpl.product_variant_ids) == 1 and tmpl.product_variant_ids.default_code != code:
+                tmpl.product_variant_ids.default_code = code
+        return templates
 
     @api.depends_context("company")
     def _compute_tpt_stock_company(self):

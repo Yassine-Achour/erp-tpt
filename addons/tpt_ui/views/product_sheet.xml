@@ -11,6 +11,14 @@
                     <field name="active" invisible="1"/>
                     <field name="company_id" invisible="1"/>
                     <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="tpt_duplicate_ids" invisible="1"/>
+                    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2 py-2" role="alert"
+                         invisible="not tpt_duplicate_ids">
+                        <span>Un autre produit porte déjà ce nom : il apparaîtra deux fois dans les devis et à la caisse.
+                            Gardez une seule fiche et archivez l'autre (Actions › Archiver).</span>
+                        <button name="tpt_open_duplicates" type="object" string="Voir les produits du même nom"
+                                class="btn btn-warning btn-sm"/>
+                    </div>
                     <div class="o_tpt_sheet_top">
                         <field name="image_1920" widget="image" class="o_tpt_sheet_photo" nolabel="1"
                                options="{'convert_to_webp': True, 'preview_image': 'image_256'}"/>
@@ -21,7 +29,7 @@
                             </div>
                             <div class="o_tpt_f">
                                 <label for="default_code" string="Référence"/>
-                                <field name="default_code" placeholder="ex. ENC-DTF"/>
+                                <field name="default_code" placeholder="Automatique si vide"/>
                             </div>
                             <div class="o_tpt_f">
                                 <label for="categ_id" string="Catégorie"/>
