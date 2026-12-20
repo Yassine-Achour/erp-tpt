@@ -127,7 +127,7 @@ TOPICS = {
             "Facture déjà confirmée et commande modifiée : un avertissement apparaît ; « Mettre à jour la facture » crée l'avoir qui annule l'ancienne et la nouvelle facture (une facture confirmée ne se modifie jamais).",
             "Livraison déjà validée : pour livrer moins (ou tout refaire), cliquez d'abord sur « Annuler la livraison » ; la marchandise revient en stock et un nouveau BL à jour est créé, prêt à livrer. Modifiez ensuite la commande : le BL suit. L'ancien BL reste dans l'historique.",
             "Si vous augmentez une quantité déjà livrée, un BL pour le reste est créé tout seul.",
-            "Le prix proposé vient de la liste de prix du client (fiche client, onglet « Ventes et achats ») : Prix public, Prix comptant, Prix revendeur ou Prix interne.",
+            "Le prix proposé vient de la liste de prix du client (fiche client, onglet « Ventes & Achats ») : Prix public, Prix comptant, Prix revendeur ou Prix interne.",
         ],
         "warnings": [COMPTA_A_VALIDER],
         "models": [],
