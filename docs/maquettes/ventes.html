@@ -168,7 +168,7 @@
             <div><label>Liste de prix</label><select id="pl"><option value="public">Prix public</option><option value="comptant" selected>Prix comptant</option><option value="revendeur">Prix revendeur</option></select></div>
             <div><label>Prix saisis et affichés</label><select id="ttc"><option value="ttc" selected>TVA comprise (TTC)</option><option value="ht">Hors TVA (HT)</option></select></div>
           </div>
-          <p class="hint">La liste de prix vient de la fiche du client (modifiable ici). Le même prix va sur la commande, le BL et la facture.</p>
+          <p class="hint">La liste de prix vient de la fiche du client. Elle propose les prix ; vous pouvez changer chaque prix directement sur la ligne. Le prix de la commande va sur le BL et sur la facture.</p>
         </div>
 
         <div class="card">
@@ -217,9 +217,10 @@ const fmt=n=>n.toLocaleString("fr-FR",{minimumFractionDigits:3,maximumFractionDi
 function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2200);}
 function log(t){S.log.unshift(new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+" — "+t);}
 const pl=()=>$("pl").value, ttc=()=>$("ttc").value==="ttc";
-const puTTC=l=>CAT[l.p][pl()]*(1+VAT);
-const shown=l=>ttc()?puTTC(l):CAT[l.p][pl()];
-function totals(lines){const ht=lines.reduce((s,l)=>s+CAT[l.p][pl()]*l.q,0);return{ht,tva:ht*VAT,ttc:ht*(1+VAT)};}
+const ht=l=>l.ht??CAT[l.p][pl()];
+const puTTC=l=>ht(l)*(1+VAT);
+const shown=l=>ttc()?puTTC(l):ht(l);
+function totals(lines){const s=lines.reduce((a,l)=>a+ht(l)*l.q,0);return{ht:s,tva:s*VAT,ttc:s*(1+VAT)};}
 function snapshot(){return JSON.stringify(S.lines.map(l=>[l.p,l.q]))+pl();}
 
 function orderChanged(what){
@@ -246,7 +247,7 @@ function render(){
   $("lines").innerHTML=S.lines.map((l,i)=>`<tr>
     <td><select data-i="${i}" class="selp">${Object.keys(CAT).map(p=>`<option ${p===l.p?"selected":""}>${p}</option>`).join("")}</select></td>
     <td class="num"><input type="number" min="0" value="${l.q}" data-i="${i}" class="q"></td>
-    <td class="num"><input value="${shown(l).toFixed(3)}" readonly title="Vient de la liste de prix (modifiable en vrai)"></td>
+    <td class="num"><input value="${shown(l).toFixed(3)}" data-i="${i}" class="pu" title="Proposé par la liste de prix, modifiable"></td>
     <td style="text-align:right;padding-right:10px">${fmt(shown(l)*l.q)}</td>
     <td>${S.bl&&S.bl.state==="livre"?`<span class="tag ok">${l.delivered}</span>`:'<span class="tag" style="background:#eef">—</span>'}</td>
     <td><button class="del" data-i="${i}">✕</button></td></tr>`).join("");
@@ -306,9 +307,10 @@ document.addEventListener("click",e=>{
 document.addEventListener("change",e=>{
   const t=e.target;
   if(t.classList.contains("q")){S.lines[+t.dataset.i].q=Math.max(0,+t.value||0);orderChanged("quantité de « "+S.lines[+t.dataset.i].p+" » = "+S.lines[+t.dataset.i].q);}
-  if(t.classList.contains("selp")){S.lines[+t.dataset.i].p=t.value;orderChanged("produit changé");}
-  if(t.id==="client"){$("pl").value=t.selectedOptions[0].dataset.pl;orderChanged("client et liste de prix");}
-  if(t.id==="pl"){orderChanged("liste de prix « "+t.selectedOptions[0].text+" »");}
+  if(t.classList.contains("pu")){const l=S.lines[+t.dataset.i];l.ht=(parseFloat(t.value.replace(",","."))||0)/(ttc()?1+VAT:1);orderChanged("prix de « "+l.p+" » modifié");}
+  if(t.classList.contains("selp")){delete S.lines[+t.dataset.i].ht;S.lines[+t.dataset.i].p=t.value;orderChanged("produit changé");}
+  if(t.id==="client"){$("pl").value=t.selectedOptions[0].dataset.pl;S.lines.forEach(l=>delete l.ht);orderChanged("client et liste de prix");}
+  if(t.id==="pl"){S.lines.forEach(l=>delete l.ht);orderChanged("liste de prix « "+t.selectedOptions[0].text+" »");}
   if(t.id==="ttc"){render();}
   if(t.name==="pp"){printBl();}
 });
