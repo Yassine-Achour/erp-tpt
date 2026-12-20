@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Vente : commande, BL, facture (ERP TPT)</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#fff; --ink:#1d2733; --muted:#66727f; --line:#d8dee5;
+    --brand:#0f6e5c; --brand-dark:#0a5245; --brand-soft:#e3f2ee;
+    --warn:#b5520b; --warn-soft:#fdeedd; --danger:#b42318; --danger-soft:#fde8e6;
+    --focus:#2f6fde;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  .app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+  aside{background:#123;color:#cfd8e3;padding:18px 12px}
+  aside h1{font-size:18px;color:#fff;margin:0 8px 18px}
+  .co{display:flex;gap:6px;margin:0 4px 18px}
+  .co button{flex:1;padding:8px 4px;border-radius:8px;border:1px solid #345;background:transparent;color:#cfd8e3;font:inherit;font-size:13px;cursor:pointer}
+  .co button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  nav a{display:block;padding:10px 12px;border-radius:8px;color:inherit;text-decoration:none;margin-bottom:2px}
+  nav a.on{background:#1d3a4f;color:#fff;font-weight:600}
+  nav a small{float:right;background:var(--warn);color:#fff;border-radius:10px;padding:0 7px;font-size:12px}
+  main{padding:22px 28px 90px}
+  .note{background:#fff8d6;border:1px solid #ecd77a;border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:16px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tabs button{padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer}
+  .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .head h2{margin:0;font-size:22px;flex:1}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:8px;border:1.5px solid var(--brand);background:#fff;color:var(--brand);font:inherit;font-weight:600;cursor:pointer}
+  .btn:hover{background:var(--brand-soft)}
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-dark)}
+  .btn.ghost{border-color:var(--line);color:var(--ink)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+  .card h3{margin:0 0 14px;font-size:16px}
+  .grid{display:grid;grid-template-columns:150px repeat(4,1fr);gap:14px 18px;align-items:start}
+  .photo{grid-row:span 3;border:2px dashed var(--line);border-radius:10px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:13px;cursor:pointer;text-align:center}
+  .photo b{font-size:30px;color:var(--brand)}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:600}
+  input,select{width:100%;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px #2f6fde22}
+  .span2{grid-column:span 2}
+  .checks{display:flex;gap:18px;align-items:center;padding-top:6px;flex-wrap:wrap}
+  .checks label{display:flex;gap:7px;align-items:center;color:var(--ink);font-weight:500;margin:0;font-size:14px}
+  .checks input{width:18px;height:18px}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);text-align:left;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:4px;border-bottom:1px solid #edf0f3}
+  td input{border-color:transparent;background:#f8fafb}
+  td input:hover{border-color:var(--line)}
+  td.num input{text-align:right}
+  .tag{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600}
+  .ok{background:var(--brand-soft);color:var(--brand)}
+  .low{background:var(--warn-soft);color:var(--warn)}
+  .out{background:var(--danger-soft);color:var(--danger)}
+  .del{border:none;background:none;color:var(--danger);font-size:18px;cursor:pointer;padding:6px}
+  .add{margin-top:12px}
+  .hint{font-size:13px;color:var(--muted);margin-top:8px}
+  .bar{position:fixed;left:220px;z-index:5;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 28px;display:flex;gap:12px;align-items:center}
+  .bar span{flex:1;color:var(--muted);font-size:14px}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .filters input{max-width:320px}
+  .filters select{width:auto}
+  .chip{padding:8px 14px;border-radius:20px;border:1.5px solid var(--line);background:#fff;font:inherit;cursor:pointer}
+  .chip.on{border-color:var(--warn);background:var(--warn-soft);color:var(--warn);font-weight:600}
+  tr.parent td{background:#f8fafb;font-weight:600;padding:10px 8px}
+  tr.parent td .muted{font-weight:400;color:var(--muted);font-size:13px}
+  tr.child td:first-child{padding-left:28px;color:var(--muted)}
+  .stockcell{width:90px}
+  .toast{position:fixed;right:24px;bottom:80px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:.25s}
+  .toast.show{opacity:1}
+  .hidden{display:none}
+  .card{overflow-x:auto}
+  main,aside,.grid>*{min-width:0}
+  .app{grid-template-columns:220px minmax(0,1fr)}
+  aside{position:sticky;top:0;height:100vh;overflow-y:auto}
+  aside .sec{font-size:11px;letter-spacing:.08em;color:#7f93a6;margin:14px 12px 4px;text-transform:uppercase}
+  .co{flex-direction:column}
+  .co button{text-align:left;padding:8px 12px}
+  nav a{padding:8px 12px}
+  @media (max-width:1000px){
+    .app{grid-template-columns:170px minmax(0,1fr)}
+    .bar{left:170px}
+    main{padding:14px 12px 90px}
+    .grid{grid-template-columns:1fr 1fr}
+    .photo{grid-row:auto;grid-column:span 2;height:90px}
+    table{min-width:640px}
+  }
+  .inline-new{display:none;gap:6px;margin-top:6px}
+  .inline-new.show{display:flex}
+  .inline-new input{flex:1}
+  .hist{display:none}
+  .hist.show{display:table-row}
+  .hist td{background:#fbfcfd;padding:8px 12px 12px 28px;font-size:13px}
+  .hist table{min-width:0}
+  .hist th{font-size:11px;padding:4px 6px}
+  .hist td td{background:none;padding:4px 6px;border-bottom:1px solid #eef1f4}
+  .link{background:none;border:none;color:var(--focus);cursor:pointer;font:inherit;font-size:13px;padding:4px}
+  .in{color:var(--brand);font-weight:600}.outm{color:var(--danger);font-weight:600}
+  .steps{display:flex;gap:0;margin-bottom:16px;flex-wrap:wrap}
+  .steps span{padding:8px 16px;background:#e9edf1;color:var(--muted);font-weight:600;font-size:13px;clip-path:polygon(0 0,92% 0,100% 50%,92% 100%,0 100%,8% 50%);margin-right:-6px}
+  .steps span:first-child{clip-path:polygon(0 0,92% 0,100% 50%,92% 100%,0 100%)}
+  .steps span.on{background:var(--brand);color:#fff}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+  @media (max-width:1100px){.cols{grid-template-columns:1fr}}
+  .doc{border-left:4px solid var(--line)}
+  .doc.ready{border-left-color:var(--focus)} .doc.done{border-left-color:var(--brand)} .doc.warn{border-left-color:var(--warn)}
+  .doc .btn{margin:4px 6px 4px 0;padding:8px 12px;font-size:14px}
+  .doc p{margin:6px 0;font-size:14px}
+  .alert{background:var(--warn-soft);border:1px solid #f0c08f;color:#7a3a06;border-radius:8px;padding:10px 12px;font-size:14px;margin:8px 0}
+  .totals{margin-left:auto;width:300px;margin-top:10px}
+  .totals td{padding:6px 8px}.totals tr:last-child td{font-weight:700;font-size:16px;border-top:2px solid var(--line)}
+  .modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-start;justify-content:center;padding:30px;z-index:20;overflow:auto}
+  .modal.show{display:flex}
+  .paper{background:#fff;width:720px;max-width:100%;padding:34px;border-radius:6px;box-shadow:0 10px 40px #0005;font-size:14px}
+  .paper h2{margin:10px 0}.paper table{margin-top:14px}.paper td,.paper th{padding:6px;border-bottom:1px solid #e5e8ec}
+  .printopts{background:#f3f6f9;border-radius:8px;padding:12px;margin-bottom:14px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:14px}
+  .printopts label{display:flex;gap:6px;align-items:center;margin:0;color:var(--ink);font-weight:500}
+  .printopts input[type=radio],.printopts input[type=checkbox]{width:16px;height:16px}
+  .printopts input[type=number]{width:110px}
+  .log{font-size:13px;color:var(--muted);margin:0;padding-left:18px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h1>ERP TPT</h1>
+    <div class="sec">Société</div>
+    <div class="co"><button>TPT</button><button class="on">TPT Négoce</button><button>Toutes les sociétés</button></div>
+    <nav>
+      <a href="#">Tableau de bord</a>
+      <div class="sec">Ventes</div>
+      <a href="#">Clients</a><a href="#">Devis</a><a href="#">Toutes les ventes</a><a href="#" class="on">Commandes</a>
+      <a href="#">Caisse magasin</a><a href="#">Tickets de caisse</a><a href="#">Sessions de caisse</a>
+      <div class="sec">Facturation</div>
+      <a href="#">Factures clients</a><a href="#">Avoirs</a><a href="#">Paiements</a><a href="#">Échéances clients</a>
+      <div class="sec">Achats</div>
+      <a href="#">Fournisseurs</a><a href="#">Commandes fournisseurs</a><a href="#">Factures fournisseurs</a>
+      <div class="sec">Stock</div>
+      <a href="#">Produits</a><a href="#">Catégories d'articles</a><a href="#">Livraisons</a>
+      <a href="#">Réceptions</a><a href="#">Inventaire</a><a href="#">Mouvements de stock</a>
+      <div class="sec">Gestion</div>
+      <a href="#">Analyse des ventes</a><a href="#">Analyse des factures</a><a href="#">Employés (caisse)</a>
+      <a href="#">Utilisateurs</a><a href="#">Paramètres</a>
+      <div class="sec">Aide</div>
+      <a href="#">Guides d'utilisation</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="note"><b>Maquette</b> — rien n'est enregistré. Testez le parcours : « Confirmer », changez une quantité, « Valider la livraison », « Créer la facture », modifiez encore la commande, « Annuler la livraison », « Imprimer le BL »…</div>
+
+    <div class="head">
+      <h2 id="title">Devis S00012</h2>
+      <button class="btn primary" id="bConfirm">Confirmer la commande</button>
+      <button class="btn ghost" id="bReset">Recommencer la démo</button>
+    </div>
+    <div class="steps" id="steps"><span data-s="devis">Devis</span><span data-s="cmd">Commande</span><span data-s="livre">Livrée</span><span data-s="fact">Facturée</span></div>
+
+    <div class="cols">
+      <div>
+        <div class="card">
+          <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+            <div><label>Client</label><select id="client"><option data-pl="comptant">Atelier El Amal</option><option data-pl="revendeur">Imprimerie Carthage (revendeur)</option><option data-pl="public">Client de passage</option></select></div>
+            <div><label>Liste de prix</label><select id="pl"><option value="public">Prix public</option><option value="comptant" selected>Prix comptant</option><option value="revendeur">Prix revendeur</option></select></div>
+            <div><label>Prix saisis et affichés</label><select id="ttc"><option value="ttc" selected>TVA comprise (TTC)</option><option value="ht">Hors TVA (HT)</option></select></div>
+          </div>
+          <p class="hint">La liste de prix vient de la fiche du client (modifiable ici). Le même prix va sur la commande, le BL et la facture.</p>
+        </div>
+
+        <div class="card">
+          <h3>Articles</h3>
+          <table>
+            <thead><tr><th>Produit</th><th style="width:90px">Qté</th><th style="width:130px" id="thPu">P.U. TTC</th><th style="width:120px">Total</th><th>Livré</th><th></th></tr></thead>
+            <tbody id="lines"></tbody>
+          </table>
+          <button class="btn add" id="bAdd">＋ Ajouter un produit</button>
+          <table class="totals"><tbody id="tot"></tbody></table>
+        </div>
+      </div>
+
+      <div>
+        <div class="card doc" id="cardBl"><h3>📦 Livraison (BL)</h3><div id="bl"></div></div>
+        <div class="card doc" id="cardInv"><h3>🧾 Facture</h3><div id="inv"></div></div>
+        <div class="card"><h3>Historique</h3><ul class="log" id="log"></ul></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal" id="modal"><div class="paper">
+  <div class="printopts">
+    <b>Imprimer le BL :</b>
+    <label><input type="radio" name="pp" value="prix" checked> avec les prix</label>
+    <label><input type="radio" name="pp" value="sans"> sans prix</label>
+    <span id="declWrap" class="hidden">Valeur déclarée au transporteur <input type="number" id="decl" value="50"> DT</span>
+    <span style="flex:1"></span><button class="btn primary" id="bPrint">Imprimer</button><button class="btn ghost" id="bClose">Fermer</button>
+  </div>
+  <div id="paper"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CAT={
+  "Encre DTF Blanc 1 L":{public:150,comptant:140,revendeur:120},
+  "Encre DTF Cyan 1 L":{public:145,comptant:135,revendeur:115},
+  "Film DTF 60 cm (rouleau)":{public:260,comptant:245,revendeur:220},
+  "Poudre DTF 1 kg":{public:85,comptant:80,revendeur:70}};
+const VAT=0.19;
+let S;
+function reset(){S={stage:"devis",lines:[{p:"Encre DTF Blanc 1 L",q:2,delivered:0},{p:"Film DTF 60 cm (rouleau)",q:1,delivered:0}],
+  bl:null,blNo:0,inv:null,invNo:0,credits:0,changed:false,log:[]};log("Devis créé.");render();}
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("fr-FR",{minimumFractionDigits:3,maximumFractionDigits:3})+" DT";
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2200);}
+function log(t){S.log.unshift(new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+" — "+t);}
+const pl=()=>$("pl").value, ttc=()=>$("ttc").value==="ttc";
+const puTTC=l=>CAT[l.p][pl()]*(1+VAT);
+const shown=l=>ttc()?puTTC(l):CAT[l.p][pl()];
+function totals(lines){const ht=lines.reduce((s,l)=>s+CAT[l.p][pl()]*l.q,0);return{ht,tva:ht*VAT,ttc:ht*(1+VAT)};}
+function snapshot(){return JSON.stringify(S.lines.map(l=>[l.p,l.q]))+pl();}
+
+function orderChanged(what){
+  if(S.stage==="devis"){render();return;}
+  log("Commande modifiée : "+what+".");
+  // BL : suit la commande tant qu'il n'est pas livré
+  if(S.bl&&S.bl.state==="pret"){log("BL "+S.bl.no+" mis à jour automatiquement.");}
+  // Facture : brouillon mis à jour, confirmée -> alerte
+  if(S.inv){
+    if(S.inv.state==="brouillon"){S.inv.snap=snapshot();log("Facture brouillon mise à jour automatiquement.");}
+    else if(S.inv.snap!==snapshot()){S.changed=true;}
+    else S.changed=false;
+  }
+  render();
+}
+
+function render(){
+  $("title").textContent=(S.stage==="devis"?"Devis ":"Commande ")+"S00012";
+  $("bConfirm").classList.toggle("hidden",S.stage!=="devis");
+  const reached={devis:0,cmd:1,livre:2,fact:3};
+  let lvl=S.stage==="devis"?0:1; if(S.bl&&S.bl.state==="livre")lvl=2; if(S.inv&&S.inv.state==="confirmee")lvl=Math.max(lvl,3);
+  document.querySelectorAll("#steps span").forEach(s=>s.classList.toggle("on",reached[s.dataset.s]<=lvl));
+  $("thPu").textContent=ttc()?"P.U. TTC":"P.U. HT";
+  $("lines").innerHTML=S.lines.map((l,i)=>`<tr>
+    <td><select data-i="${i}" class="selp">${Object.keys(CAT).map(p=>`<option ${p===l.p?"selected":""}>${p}</option>`).join("")}</select></td>
+    <td class="num"><input type="number" min="0" value="${l.q}" data-i="${i}" class="q"></td>
+    <td class="num"><input value="${shown(l).toFixed(3)}" readonly title="Vient de la liste de prix (modifiable en vrai)"></td>
+    <td style="text-align:right;padding-right:10px">${fmt(shown(l)*l.q)}</td>
+    <td>${S.bl&&S.bl.state==="livre"?`<span class="tag ok">${l.delivered}</span>`:'<span class="tag" style="background:#eef">—</span>'}</td>
+    <td><button class="del" data-i="${i}">✕</button></td></tr>`).join("");
+  const t=totals(S.lines);
+  $("tot").innerHTML=`<tr><td>Total HT</td><td style="text-align:right">${fmt(t.ht)}</td></tr><tr><td>TVA 19 %</td><td style="text-align:right">${fmt(t.tva)}</td></tr><tr><td>Total TTC</td><td style="text-align:right">${fmt(t.ttc)}</td></tr>`;
+
+  // BL
+  const bl=$("bl"),cb=$("cardBl");cb.className="card doc";
+  if(!S.bl){bl.innerHTML=`<p>Le BL sera créé automatiquement à la confirmation de la commande.</p>`;}
+  else if(S.bl.state==="pret"){cb.classList.add("ready");bl.innerHTML=`<p><b>${S.bl.no}</b> <span class="tag" style="background:#e4ecfb;color:var(--focus)">Prêt à livrer</span></p>
+    <p class="hint">Suit la commande automatiquement tant qu'il n'est pas livré.</p>
+    <button class="btn primary" id="bDeliver">Valider la livraison</button><button class="btn" id="bPrintBl">Imprimer le BL</button>${!S.inv?'<button class="btn" id="bInvFromBl">Facturer</button>':""}`;}
+  else{cb.classList.add("done");const diff=S.lines.some(l=>l.q!==l.delivered)||S.blSnap!==snapshot();
+    bl.innerHTML=`<p><b>${S.bl.no}</b> <span class="tag ok">Livré</span></p>
+    ${diff?`<div class="alert">La commande a changé depuis la livraison. « Annuler la livraison » remet le stock et crée un nouveau BL à jour, prêt à livrer.</div>`:""}
+    <button class="btn" id="bPrintBl">Imprimer le BL</button><button class="btn ${diff?"primary":""}" id="bCancelBl">Annuler la livraison</button>${!S.inv?'<button class="btn" id="bInvFromBl">Facturer</button>':""}`;}
+
+  // Facture
+  const inv=$("inv"),ci=$("cardInv");ci.className="card doc";
+  if(S.stage==="devis"){inv.innerHTML=`<p>Pas de facture pour un devis.</p>`;}
+  else if(!S.inv){inv.innerHTML=`<p>Aucune facture : la commande peut être livrée sans facture.</p><button class="btn" id="bInv">Créer la facture</button>`;}
+  else if(S.inv.state==="brouillon"){ci.classList.add("ready");inv.innerHTML=`<p><b>Facture brouillon</b> — ${fmt(totals(S.lines).ttc+1)} <span class="hint">(dont timbre 1 DT)</span></p>
+    <p class="hint">Se met à jour toute seule quand la commande change.</p><button class="btn primary" id="bPost">Confirmer la facture</button>`;}
+  else{ci.classList.add(S.changed?"warn":"done");inv.innerHTML=`<p><b>${S.inv.no}</b> <span class="tag ok">Confirmée</span> — ${fmt(S.inv.total)}</p>
+    ${S.credits?`<p class="hint">${S.credits} avoir(s) lié(s) à cette commande.</p>`:""}
+    ${S.changed?`<div class="alert">La commande a changé depuis cette facture (nouveau total : ${fmt(totals(S.lines).ttc+1)}). Une facture confirmée ne se modifie pas : le bouton crée l'avoir et la nouvelle facture en un clic.</div><button class="btn primary" id="bUpdInv">Mettre à jour la facture</button>`:""}`;}
+  $("log").innerHTML=S.log.map(x=>`<li>${x}</li>`).join("");
+}
+
+function printBl(){
+  const sans=document.querySelector('input[name=pp]:checked').value==="sans";
+  $("declWrap").classList.toggle("hidden",!sans);
+  const rows=S.lines.filter(l=>l.q).map(l=>`<tr><td>${l.p}</td><td style="text-align:right">${l.q}</td>${sans?"":`<td style="text-align:right">${fmt(shown(l))}</td><td style="text-align:right">${fmt(shown(l)*l.q)}</td>`}</tr>`).join("");
+  const t=totals(S.lines);
+  $("paper").innerHTML=`<b>TPT Négoce</b><br><span class="hint">Tunis</span><h2>Bon de livraison ${S.bl.no}</h2>
+   <p>Commande S00012 — Client : ${$("client").value}</p>
+   <table><thead><tr><th>Désignation</th><th style="text-align:right">Qté</th>${sans?"":`<th style="text-align:right">P.U. ${ttc()?"TTC":"HT"}</th><th style="text-align:right">Total ${ttc()?"TTC":"HT"}</th>`}</tr></thead><tbody>${rows}</tbody></table>
+   ${sans?($("decl").value?`<p style="margin-top:16px"><b>Valeur déclarée au transporteur : ${fmt(+$("decl").value)}</b></p>`:""):
+   `<table class="totals"><tr><td>Total HT</td><td style="text-align:right">${fmt(t.ht)}</td></tr><tr><td>TVA 19 %</td><td style="text-align:right">${fmt(t.tva)}</td></tr><tr><td>Total TTC</td><td style="text-align:right">${fmt(t.ttc)}</td></tr></table>`}
+   <p class="hint" style="margin-top:24px">Signature du client : ____________________</p>`;
+}
+
+document.addEventListener("click",e=>{
+  const id=e.target.id;
+  if(id==="bConfirm"){S.stage="cmd";S.blNo++;S.bl={no:"TPT/OUT/0000"+S.blNo,state:"pret"};log("Commande confirmée → BL "+S.bl.no+" créé (stock réservé).");toast("Commande confirmée, BL créé");render();}
+  if(id==="bReset"){reset();}
+  if(id==="bAdd"){S.lines.push({p:"Poudre DTF 1 kg",q:1,delivered:0});orderChanged("produit ajouté");}
+  if(e.target.classList.contains("del")){S.lines.splice(+e.target.dataset.i,1);orderChanged("produit retiré");}
+  if(id==="bDeliver"){S.bl.state="livre";S.lines.forEach(l=>l.delivered=l.q);S.blSnap=snapshot();log("BL "+S.bl.no+" validé : le stock sort.");toast("Livraison validée");render();}
+  if(id==="bCancelBl"){log("Livraison "+S.bl.no+" annulée : le stock revient (retour enregistré).");S.lines.forEach(l=>l.delivered=0);S.blNo++;S.bl={no:"TPT/OUT/0000"+S.blNo,state:"pret"};log("Nouveau BL "+S.bl.no+" créé selon la commande actuelle, prêt à livrer.");toast("Livraison annulée, nouveau BL prêt");render();}
+  if(id==="bInv"||id==="bInvFromBl"){S.inv={state:"brouillon",snap:snapshot()};S.stage="cmd";log("Facture brouillon créée"+(id==="bInvFromBl"?" depuis le BL":"")+".");render();}
+  if(id==="bPost"){S.invNo++;S.inv.state="confirmee";S.inv.no="FAC/2026/"+String(40+S.invNo).padStart(5,"0");S.inv.total=totals(S.lines).ttc+1;S.inv.snap=snapshot();S.changed=false;log("Facture "+S.inv.no+" confirmée.");render();}
+  if(id==="bUpdInv"){S.credits++;log("Avoir AV/2026/000"+S.credits+" créé : annule "+S.inv.no+".");S.invNo++;S.inv.no="FAC/2026/"+String(40+S.invNo).padStart(5,"0");S.inv.total=totals(S.lines).ttc+1;S.inv.snap=snapshot();S.changed=false;log("Nouvelle facture "+S.inv.no+" confirmée, au montant de la commande.");toast("Avoir + nouvelle facture créés");render();}
+  if(id==="bPrintBl"){printBl();$("modal").classList.add("show");}
+  if(id==="bClose"||id==="modal"){$("modal").classList.remove("show");}
+  if(id==="bPrint"){toast("Le PDF du BL serait téléchargé");}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.classList.contains("q")){S.lines[+t.dataset.i].q=Math.max(0,+t.value||0);orderChanged("quantité de « "+S.lines[+t.dataset.i].p+" » = "+S.lines[+t.dataset.i].q);}
+  if(t.classList.contains("selp")){S.lines[+t.dataset.i].p=t.value;orderChanged("produit changé");}
+  if(t.id==="client"){$("pl").value=t.selectedOptions[0].dataset.pl;orderChanged("client et liste de prix");}
+  if(t.id==="pl"){orderChanged("liste de prix « "+t.selectedOptions[0].text+" »");}
+  if(t.id==="ttc"){render();}
+  if(t.name==="pp"||t.id==="decl"){printBl();}
+});
+document.addEventListener("input",e=>{if(e.target.id==="decl")printBl();});
+reset();
+</script>
+</body>
+</html>
