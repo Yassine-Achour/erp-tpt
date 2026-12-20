@@ -96,6 +96,8 @@ Reste à vérifier sur le serveur : `odoo neutralize` sur la copie temporaire (c
 - [ ] Timbre fiscal : montant (1 DT), application à toutes les factures clients, clients exonérés, factures de la caisse (aujourd'hui sans timbre), avoirs (l'avoir reprend la ligne de timbre de la facture), factures fournisseurs (non gérées automatiquement).
 - [ ] Signature image sur les factures : valeur juridique d'une signature scannée (différente de la signature électronique El Fatoora / TTN).
 - [ ] Échéancier : traitement comptable des traites et chèques remis en garantie (effets à recevoir, remise à l'encaissement), à préciser.
+- [ ] Ventes entre TPT et TPT Négoce (liste « Prix interne », demandée le 20/12/2026) : base de calcul (prix d'achat + marge) acceptable entre sociétés liées (prix de transfert), facture et TVA obligatoires sur chaque vente interne.
+- [ ] Documents qui doivent accompagner la marchandise transportée (BL avec ou sans prix).
 
 ## Mise en production (17/12/2026)
 Installation faite par Claude avec l'autorisation écrite du gérant, après snapshot Hetzner et ajout du DNS `erp`.
