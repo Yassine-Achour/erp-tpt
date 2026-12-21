@@ -166,3 +166,27 @@ class TestProductSheet(TransactionCase):
         twin.action_archive()
         self.tmpl.invalidate_recordset(["tpt_duplicate_ids"])
         self.assertFalse(self.tmpl.tpt_duplicate_ids)
+
+    def test_delete_products(self):
+        """« Supprimer » : produit jamais utilisé supprimé (et sa fiche), produit vendu archivé ;
+        une fiche sans variante active est archivée (elle ne reste pas dans la recherche des devis)."""
+        unused = self.env["product.template"].create({"name": "Jamais vendu", "type": "consu"})
+        sold = self.env["product.template"].create({"name": "Déjà vendu", "type": "consu", "list_price": 10})
+        partner = self.env["res.partner"].create({"name": "Client suppression"})
+        self.env["sale.order"].create({"partner_id": partner.id, "order_line": [
+            (0, 0, {"product_id": sold.product_variant_id.id, "product_uom_qty": 1})]})
+        sold_variant = sold.product_variant_id
+        variants = unused.product_variant_ids | sold_variant
+        action = variants.tpt_action_delete()
+        wizard = self.env["tpt.product.delete"].with_context(action["context"]).create({})
+        self.assertEqual(wizard.count, 2)
+        wizard.action_delete()
+        self.assertFalse(unused.exists())
+        self.assertTrue(sold_variant.exists())
+        self.assertFalse(sold_variant.active)
+        self.assertFalse(sold.active)
+        ghost = self.env["product.template"].create({"name": "Fiche vide", "type": "consu"})
+        ghost.product_variant_ids.write({"active": False})
+        self.assertTrue(ghost.active)
+        self.env["product.template"]._tpt_archive_empty_templates()
+        self.assertFalse(ghost.active)

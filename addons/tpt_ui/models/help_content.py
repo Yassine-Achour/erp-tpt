@@ -324,6 +324,7 @@ TOPICS = {
             "Variantes : « ＋ Ajouter une colonne » (ex. Couleur), puis « ＋ Ajouter une variante » pour chaque couleur ; tapez référence, prix, stock actuel et stock minimum sur la ligne.",
             "Référence vide : elle est créée à l'enregistrement (ex. ENC-DTF-BLA pour Encre DTF Blanc). Une référence tapée n'est jamais remplacée.",
             "Un bandeau orange signale un autre produit du même nom : il apparaîtrait deux fois dans les devis et à la caisse. Ouvrez « Voir les produits du même nom » et archivez celui en trop.",
+            "Supprimer : cochez les produits dans la liste Produits, puis Actions › « Supprimer ». Un produit jamais utilisé est supprimé ; un produit déjà vendu, acheté ou en stock est archivé (son historique reste).",
             "« Caractéristiques techniques » : « Ajouter une ligne » (ex. Compatibilité : Epson i3200).",
             "« Enregistrer » en haut : produit, variantes et stock sont enregistrés ensemble.",
         ],

@@ -16,6 +16,7 @@
         "views/company_stamp.xml",
         "data/pricelists.xml",
         "views/product_sheet.xml",
+        "views/product_delete.xml",
         "views/catalog.xml",
     ],
     "assets": {

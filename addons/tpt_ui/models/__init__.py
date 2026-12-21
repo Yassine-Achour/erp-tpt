@@ -7,3 +7,4 @@ from . import sample_data
 from . import catalog
 from . import product_sheet
 from . import pricelist
+from . import product_delete

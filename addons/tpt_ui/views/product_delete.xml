@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Produits › cocher › Actions › « Supprimer » -->
+    <record id="view_tpt_product_delete" model="ir.ui.view">
+        <field name="name">tpt.product.delete.form</field>
+        <field name="model">tpt.product.delete</field>
+        <field name="arch" type="xml">
+            <form string="Supprimer des produits">
+                <field name="count" invisible="1"/>
+                <p>Supprimer <strong><field name="count" class="d-inline"/> produit(s)</strong> :</p>
+                <field name="product_ids" readonly="1" nolabel="1">
+                    <list>
+                        <field name="display_name" string="Produit / variante"/>
+                        <field name="default_code" string="Référence"/>
+                    </list>
+                </field>
+                <div class="alert alert-warning mt-2 mb-0" role="alert">
+                    Un produit jamais utilisé est supprimé définitivement.
+                    Un produit déjà utilisé (commande, facture, ticket, stock) est archivé :
+                    il disparaît des listes et des recherches, son historique reste.
+                </div>
+                <footer>
+                    <button name="action_delete" type="object" string="Supprimer" class="btn-danger"/>
+                    <button string="Annuler" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_server_tpt_product_delete" model="ir.actions.server">
+        <field name="name">Supprimer</field>
+        <field name="model_id" ref="product.model_product_product"/>
+        <field name="binding_model_id" ref="product.model_product_product"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[(4, ref('product.group_product_manager'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.tpt_action_delete()</field>
+    </record>
+</odoo>

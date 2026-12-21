@@ -57,4 +57,6 @@
     <function model="product.template" name="_tpt_repair_dynamic_variants"/>
     <!-- Produits sans référence : référence créée (« ENC-DTF-BLA »), les références saisies restent. -->
     <function model="product.product" name="_tpt_fill_missing_codes"/>
+    <!-- Fiches sans aucune variante active : archivées (elles restaient proposées dans les devis). -->
+    <function model="product.template" name="_tpt_archive_empty_templates"/>
 </odoo>

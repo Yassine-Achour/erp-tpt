@@ -2,3 +2,4 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_tpt_invoice_print_wizard,tpt.invoice.print.wizard,model_tpt_invoice_print_wizard,account.group_account_invoice,1,1,1,1
 access_tpt_sample_data_wizard,tpt.sample.data.wizard,model_tpt_sample_data_wizard,base.group_system,1,1,1,1
 access_tpt_product_spec,tpt.product.spec,model_tpt_product_spec,base.group_user,1,1,1,1
+access_tpt_product_delete,tpt.product.delete,model_tpt_product_delete,product.group_product_manager,1,1,1,1

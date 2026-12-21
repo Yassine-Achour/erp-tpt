@@ -339,6 +339,7 @@ class ProductTemplate(models.Model):
             if not isinstance(grid, dict):
                 continue
             tmpl._tpt_apply_variant_grid(grid)
+            tmpl._tpt_archive_if_empty()
 
     def _tpt_apply_variant_grid(self, grid):
         self.ensure_one()
