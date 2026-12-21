@@ -8,3 +8,4 @@ from . import all_sales
 from . import stock_picking
 from . import sale_order
 from . import page_docs
+from . import group_invoice

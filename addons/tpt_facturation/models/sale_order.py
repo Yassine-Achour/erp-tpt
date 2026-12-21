@@ -287,10 +287,13 @@ class SaleOrder(models.Model):
         posted = self.invoice_ids.filtered(
             lambda m: m.move_type == "out_invoice" and m.state == "posted" and m.payment_state != "reversed")
         refunds = self.env["account.move"]
+        # Facture commune à plusieurs commandes (« Une facture pour ces commandes ») : l'avoir annule
+        # toute la facture, la nouvelle facture reprend donc toutes ces commandes.
+        orders = (posted.invoice_line_ids.sale_line_ids.order_id | self).sorted(lambda o: (o.date_order, o.id))
         for invoice in posted:
             refunds |= invoice._reverse_moves(
                 [{"ref": _("Annule %s (commande %s modifiée)", invoice.name, self.name)}], cancel=True)
-        new = self._create_invoices(final=True)
+        new = orders.with_context(tpt_group_invoice=len(orders) > 1)._create_invoices(final=True)
         new.action_post()
         # Si l'ancienne facture était déjà payée, l'avoir laisse un crédit client : on l'impute sur
         # la nouvelle facture.
@@ -298,9 +301,10 @@ class SaleOrder(models.Model):
             lambda l: l.account_id.account_type == "asset_receivable" and not l.reconciled)
         if receivable.filtered(lambda l: l.balance > 0) and receivable.filtered(lambda l: l.balance < 0):
             receivable.reconcile()
-        self.message_post(body=_(
-            "Facture mise à jour : avoir %(refunds)s, nouvelle facture %(new)s.",
-            refunds=", ".join(refunds.mapped("name")), new=", ".join(new.mapped("name"))))
+        for order in orders:
+            order.message_post(body=_(
+                "Facture mise à jour (commande %(changed)s modifiée) : avoir %(refunds)s, nouvelle facture %(new)s.",
+                changed=self.name, refunds=", ".join(refunds.mapped("name")), new=", ".join(new.mapped("name"))))
         return self.action_view_invoice(new)
 
 

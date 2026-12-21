@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Liste des commandes : cocher les commandes d'un client › « Une facture pour ces commandes » -->
+    <record id="view_order_list_tpt_group_invoice" model="ir.ui.view">
+        <field name="name">sale.order.list.tpt.group.invoice</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="tpt_action_group_invoice" type="object" class="btn-primary text-nowrap"
+                            string="Une facture pour ces commandes"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_tpt_group_invoice" model="ir.ui.view">
+        <field name="name">tpt.group.invoice.form</field>
+        <field name="model">tpt.group.invoice</field>
+        <field name="arch" type="xml">
+            <form string="Une facture pour ces commandes">
+                <field name="currency_id" invisible="1"/>
+                <div class="d-flex align-items-baseline gap-2 mb-2">
+                    <span>Client :</span>
+                    <field name="partner_id" readonly="1" nolabel="1" class="fw-bold" options="{'no_open': True}"/>
+                    <span>·</span>
+                    <field name="count" readonly="1" nolabel="1"/>
+                    <span>commandes</span>
+                </div>
+                <field name="order_ids" readonly="1" nolabel="1">
+                    <list>
+                        <field name="name" string="Commande"/>
+                        <field name="date_order" string="Date" widget="date"/>
+                        <field name="tpt_picking_id" string="BL"/>
+                        <field name="tpt_picking_state" string="Livraison" widget="badge"
+                               decoration-success="tpt_picking_state == 'done'"/>
+                        <field name="currency_id" column_invisible="1"/>
+                        <field name="amount_total" string="Total TTC" sum="Total"/>
+                    </list>
+                </field>
+                <div class="alert alert-info mt-2 mb-0" role="alert">
+                    Une seule facture reprend toutes ces commandes, avec un titre par commande et son BL.
+                    Les commandes et les BL restent inchangés ; chaque commande affiche la facture commune.
+                </div>
+                <footer>
+                    <button name="action_create_post" type="object" class="btn-primary"
+                            string="Créer et confirmer la facture"/>
+                    <button name="action_create" type="object" class="btn-secondary"
+                            string="Créer en brouillon"/>
+                    <button string="Annuler" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

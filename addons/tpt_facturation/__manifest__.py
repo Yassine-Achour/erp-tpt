@@ -19,6 +19,7 @@
         "views/stock_picking_views.xml",
         "views/sale_order_views.xml",
         "views/page_layout_views.xml",
+        "views/group_invoice_views.xml",
     ],
     "assets": {
         "point_of_sale._assets_pos": [

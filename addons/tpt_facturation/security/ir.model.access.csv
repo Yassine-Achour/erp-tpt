@@ -4,3 +4,4 @@ access_tpt_installment_readonly,tpt.payment.installment lecture,model_tpt_paymen
 access_tpt_installment_wizard,tpt.installment.wizard,model_tpt_installment_wizard,account.group_account_invoice,1,1,1,1
 access_tpt_all_sales_sale,tpt.all.sales ventes,model_tpt_all_sales,sales_team.group_sale_salesman,1,0,0,0
 access_tpt_all_sales_invoice,tpt.all.sales factures,model_tpt_all_sales,account.group_account_invoice,1,0,0,0
+access_tpt_group_invoice,tpt.group.invoice,model_tpt_group_invoice,sales_team.group_sale_salesman,1,1,1,1
