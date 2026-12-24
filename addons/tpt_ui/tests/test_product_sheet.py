@@ -190,3 +190,11 @@ class TestProductSheet(TransactionCase):
         self.assertTrue(ghost.active)
         self.env["product.template"]._tpt_archive_empty_templates()
         self.assertFalse(ghost.active)
+
+    def test_price_precision_millimes(self):
+        """Prix unitaires au millime : un prix tapé TTC (caisse) retombe juste."""
+        price = self.env.ref("product.decimal_price")
+        self.assertEqual(price.digits, 3)
+        price.digits = 4
+        self.env["decimal.precision"]._tpt_price_millimes()
+        self.assertEqual(price.digits, 4, "On n'arrondit jamais une précision plus fine.")

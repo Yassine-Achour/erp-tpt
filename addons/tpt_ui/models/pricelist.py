@@ -91,3 +91,16 @@ class ProductProduct(models.Model):
                 "product_tmpl_id": self.product_tmpl_id.id, "product_id": self.id,
                 "compute_price": "fixed", "fixed_price": price,
             })
+
+
+class DecimalPrecision(models.Model):
+    _inherit = "decimal.precision"
+
+    @api.model
+    def _tpt_price_millimes(self):
+        """Prix unitaires au millime (3 décimales, comme le dinar) : un prix tapé TTC (caisse,
+        commande) retombe sur le bon montant. Odoo livre 2 décimales, ce qui laissait des écarts de
+        quelques millimes (15 TTC → 14,994). On ne fait qu'augmenter : aucune valeur n'est arrondie."""
+        price = self.env.ref("product.decimal_price", raise_if_not_found=False)
+        if price and price.digits < 3:
+            price.digits = 3

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!-- Touche « Prix » : le caissier choisit si le chiffre tapé est TTC ou HT. -->
+    <t t-name="tpt_ui.ProductScreen" t-inherit="point_of_sale.ProductScreen" t-inherit-mode="extension">
+        <xpath expr="//Numpad" position="before">
+            <div t-if="pos.numpadMode === 'price' and !currentOrder?.isEmpty() and pos.getOrder()?.uiState.selected_orderline_uuid"
+                 class="o_tpt_price_mode d-flex align-items-center justify-content-between gap-2 px-1">
+                <span>Le prix tapé est :</span>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn" t-att-class="pos.tptPriceIncl ? 'btn-primary' : 'btn-secondary'"
+                            t-on-click="() => this.tptSetPriceIncl(true)">TTC</button>
+                    <button type="button" class="btn" t-att-class="pos.tptPriceIncl ? 'btn-secondary' : 'btn-primary'"
+                            t-on-click="() => this.tptSetPriceIncl(false)">HT</button>
+                </div>
+            </div>
+        </xpath>
+    </t>
+
+    <!-- Bouton « Remise » (sur tout le ticket) à côté de « Client » et « Note ». -->
+    <t t-name="tpt_ui.ControlButtons" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//SelectPartnerButton" position="after">
+            <button t-if="tptCanDiscount and !props.showRemainingButtons and !this.pos.isSmallProductScreen"
+                    t-att-class="buttonClass" t-att-disabled="this.pos.getOrder().isEmpty()"
+                    t-on-click="() => this.tptClickGlobalDiscount()">
+                <i class="fa fa-percent me-1" role="img"/> Remise
+            </button>
+        </xpath>
+        <xpath expr="//div[hasclass('control-buttons-modal')]" position="inside">
+            <button t-if="tptCanDiscount and this.pos.isSmallProductScreen" t-att-class="buttonClass"
+                    t-att-disabled="this.pos.getOrder().isEmpty()" t-on-click="() => this.tptClickGlobalDiscount()">
+                <i class="fa fa-percent me-1" role="img"/> Remise sur le total
+            </button>
+        </xpath>
+    </t>
+</templates>
