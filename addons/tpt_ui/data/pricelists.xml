@@ -50,6 +50,23 @@
             <field name="base">standard_price</field>
             <field name="price_markup">10</field>
         </record>
+
+        <!-- Client passager (caisse) : montants TTC. Sans prix saisi sur la fiche produit, le client
+             paie le montant du prix public HT, TVA comprise. -->
+        <record id="pricelist_passager" model="product.pricelist">
+            <field name="name">Prix passager (TTC)</field>
+            <field name="sequence">50</field>
+            <field name="company_id" eval="False"/>
+            <field name="currency_id" ref="base.TND"/>
+            <field name="tpt_tax_included" eval="True"/>
+        </record>
+        <record id="pricelist_passager_rule" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_passager"/>
+            <field name="applied_on">3_global</field>
+            <field name="compute_price">formula</field>
+            <field name="base">list_price</field>
+            <field name="price_discount">0</field>
+        </record>
     </data>
 
     <function model="product.pricelist" name="_tpt_setup_pricelists"/>

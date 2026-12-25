@@ -161,6 +161,7 @@ TOPICS = {
             "QR code du ticket : le client qui veut sa facture plus tard scanne le QR code (ou va sur l'adresse imprimée avec le code du ticket). Si le ticket a un client, la facture est créée tout de suite et il peut la télécharger ; sinon il saisit ses coordonnées.",
             "Un client revient avec un article : bouton « Commandes » en haut, retrouvez le ticket, puis « Remboursement ».",
             "Sortie ou ajout d'espèces sans vente (achat urgent, dépôt) : menu ☰ > « Cash entrant/sortant », choisissez « Cash sortant » ou « Cash entrant », le montant et le Motif, puis « Confirmer ». Le gérant le retrouve dans Sessions de caisse > la session > bouton « Entrées/sorties d'espèces ».",
+            "Client de passage : bouton « Passager ». Les articles passent au prix passager de la fiche produit, TVA comprise ; un second clic revient au prix normal. La TVA reste enregistrée et détaillée sur le ticket. Un prix tapé à la main n'est pas changé.",
             "Tout est enregistré : voir les fiches « Tickets de caisse » et « Sessions de caisse ».",
         ],
         "warnings": [
@@ -337,6 +338,7 @@ TOPICS = {
             "Dans la liste Produits, le stock, le prix et le minimum se corrigent directement dans la case ; « Fiche » ouvre la fiche complète.",
             "Filtre « ⚠ Stock faible ou rupture » : ce qu'il faut commander. « Historique » sur une variante montre ses entrées et sorties.",
             "Colonnes Comptant, Revendeur, Interne : en gris italique, le prix calculé par la règle (comptant −5 %, revendeur −15 % du prix public, interne = prix d'achat +10 %) ; tapez un prix pour le fixer à la main (en gras), ✕ pour revenir à la règle.",
+            "Colonne Passager (TTC) : ce que paie le client de passage quand la caisse est sur « Passager ». La TVA est comprise dedans. Sans prix tapé, c'est le montant du prix public HT.",
             "Le stock affiché est celui de la société choisie dans le menu latéral.",
         ],
         "warnings": [COMPTA_A_VALIDER],

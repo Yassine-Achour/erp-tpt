@@ -60,6 +60,9 @@ patch(ControlButtons.prototype, {
         if (!partner || !(await this.pos.tptCheckExemption(partner))) {
             return;
         }
+        if (this.pos.tptIsPassager(order)) {
+            this.pos.tptSetPassager(order, false);
+        }
         order.fiscal_position_id = this.pos.tptExemption;
         order.setToInvoice(true);
     },

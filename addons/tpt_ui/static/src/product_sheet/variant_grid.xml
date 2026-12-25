@@ -20,7 +20,7 @@
                         <th>Référence</th>
                         <th class="text-end">Prix public HT</th>
                         <t t-foreach="grid.pricelists || []" t-as="pl" t-key="pl[0]">
-                            <th class="text-end" t-esc="pl[1] + ' HT'"/>
+                            <th class="text-end" t-esc="pl[1] + ' ' + pl[2]"/>
                         </t>
                         <th class="text-end">Stock actuel</th>
                         <th class="text-end">Stock minimum</th>
@@ -105,6 +105,7 @@
                 Tapez directement dans les cases, puis « Enregistrer » en haut : produit, variantes et stock sont enregistrés ensemble.
                 Le stock saisi devient une correction d'inventaire, visible dans « Historique ».
                 Comptant, revendeur, interne : en italique gris, le prix calculé par la règle (Ventes › Produits › Listes de prix) ; tapez un prix pour le fixer à la main (en gras), ✕ pour revenir à la règle.
+                Passager : prix TTC payé par le client de passage à la caisse (TVA comprise) ; sans prix tapé, c'est le montant du prix public HT.
             </div>
         </div>
     </t>

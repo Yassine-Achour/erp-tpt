@@ -312,7 +312,10 @@ class ProductTemplate(models.Model):
                 })
             tmpl.tpt_variant_grid = {
                 "attributes": attributes.mapped("name"),
-                "pricelists": [[k, label] for k, _p, label in self.env["product.pricelist"]._tpt_pricelists()],
+                "pricelists": [
+                    [k, label, "TTC" if pricelist.tpt_tax_included else "HT"]
+                    for k, pricelist, label in self.env["product.pricelist"]._tpt_pricelists()
+                ],
                 "rows": rows,
                 "list_price": tmpl.list_price,
                 "storable": tmpl.is_storable or tmpl.type == "consu",
