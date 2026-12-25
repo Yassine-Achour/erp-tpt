@@ -1,24 +1,32 @@
-"""Listes de prix TPT : public, comptant, revendeur, interne.
+"""Listes de prix TPT : public, comptant, revendeur, interne, passager.
 
 - « Prix public » = le prix de vente de la fiche produit (les listes « Default » d'Odoo, renommées).
 - « Prix comptant », « Prix revendeur » : % de remise sur le prix public ; « Prix interne » : prix
   d'achat + marge, pour les ventes entre TPT et TPT Négoce. Les % se changent dans
   Ventes > Produits > Listes de prix.
+- « Prix passager » : montants TTC, à la différence des autres listes (HT). C'est ce que paie le
+  client de passage ; la TVA est comprise dedans et enregistrée normalement. Odoo raisonne en HT :
+  le montant est converti en HT au moment où la liste est appliquée (devis, caisse).
 - Un prix tapé à la main sur la fiche produit (tableau des variantes) devient une règle « prix
   fixe » sur la variante, qui passe avant la règle en % (Odoo applique d'abord la règle la plus
   précise).
 """
-from odoo import api, models
+from odoo import api, fields, models
+from odoo.fields import Domain
 
 TPT_PRICELISTS = [
     ("comptant", "tpt_ui.pricelist_comptant", "Comptant"),
     ("revendeur", "tpt_ui.pricelist_revendeur", "Revendeur"),
     ("interne", "tpt_ui.pricelist_interne", "Interne"),
+    ("passager", "tpt_ui.pricelist_passager", "Passager"),
 ]
 
 
 class ProductPricelist(models.Model):
     _inherit = "product.pricelist"
+
+    tpt_tax_included = fields.Boolean(
+        "Prix TTC", help="Les prix de cette liste sont TTC : la TVA est comprise dedans.")
 
     @api.model
     def _tpt_pricelists(self):
@@ -29,6 +37,29 @@ class ProductPricelist(models.Model):
             if pricelist and pricelist.active:
                 out.append((key, pricelist.sudo(), label))
         return out
+
+    def _tpt_price_excl(self, product, price):
+        """Prix HT qui donne le montant TTC `price` de cette liste. Même calcul que
+        `static/src/pos/passager.js` : 6 décimales, pour que 10 × 65,000 fasse
+        650,000 (écart possible : 1 millime sur une ligne de plus de 100 unités)."""
+        taxes = product.sudo().taxes_id._filter_taxes_by_company(self.env.company)
+        details = taxes._get_tax_details(
+            price, 1.0, rounding_method="round_globally", product=product, special_mode="total_included")
+        included = sum(t["tax_amount"] for t in details["taxes_data"] if t["tax"].price_include)
+        return round(details["total_excluded"] + included, 6)
+
+    @api.model
+    def _load_pos_data_domain(self, data, config):
+        # Chargée à la caisse pour le bouton « Passager », sans changer les réglages de la caisse.
+        passager = self.env.ref("tpt_ui.pricelist_passager", raise_if_not_found=False)
+        domain = super()._load_pos_data_domain(data, config)
+        if passager and passager.active and passager.currency_id == config.currency_id:
+            domain = Domain(domain) | Domain("id", "=", passager.id)
+        return domain
+
+    @api.model
+    def _load_pos_data_fields(self, config):
+        return [*super()._load_pos_data_fields(config), "tpt_tax_included"]
 
     @api.model
     def _tpt_setup_pricelists(self):
@@ -51,17 +82,27 @@ class ProductPricelist(models.Model):
         return True
 
 
+class ProductPricelistItem(models.Model):
+    _inherit = "product.pricelist.item"
+
+    def _compute_price(self, product, *args, **kwargs):
+        price = super()._compute_price(product, *args, **kwargs)
+        if self.pricelist_id.tpt_tax_included and not self.env.context.get("tpt_list_amount"):
+            return self.pricelist_id._tpt_price_excl(product, price)
+        return price
+
+
 class ProductProduct(models.Model):
     _inherit = "product.product"
 
     def _tpt_pricelist_cells(self):
-        """{clé: {"price": prix HT selon la liste, "manual": prix fixé à la main ?}} pour la fiche."""
+        """{clé: {"price": prix selon la liste (TTC pour « passager »), "manual": prix fixé à la main ?}} pour la fiche."""
         self.ensure_one()
         cells = {}
         for key, pricelist, _label in self.env["product.pricelist"]._tpt_pricelists():
             item = self._tpt_manual_item(pricelist)
             cells[key] = {
-                "price": pricelist._get_product_price(self, 1.0),
+                "price": pricelist.with_context(tpt_list_amount=True)._get_product_price(self, 1.0),
                 "manual": bool(item),
             }
         return cells

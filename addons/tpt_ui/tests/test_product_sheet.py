@@ -105,7 +105,7 @@ class TestProductSheet(TransactionCase):
     def test_pricelists_rule_and_manual_price(self):
         Pricelist = self.env["product.pricelist"]
         lists = {k: p for k, p, _l in Pricelist._tpt_pricelists()}
-        self.assertEqual(set(lists), {"comptant", "revendeur", "interne"})
+        self.assertEqual(set(lists), {"comptant", "revendeur", "interne", "passager"})
         product = self.env["product.product"].create({"name": "Papier test", "list_price": 100.0, "standard_price": 50.0})
         cells = product._tpt_pricelist_cells()
         self.assertAlmostEqual(cells["comptant"]["price"], 95.0)

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!-- Utilisable avant ou après l'ajout des articles, et par tous les caissiers (prix fixés par le gérant). -->
+    <t t-name="tpt_ui.PassagerButton" t-inherit="point_of_sale.ProductScreen" t-inherit-mode="extension">
+        <xpath expr="//OrderSummary" position="after">
+            <div t-if="pos.tptPassagerList and currentOrder" class="px-2 pt-2">
+                <button type="button" class="o_tpt_passager btn w-100"
+                        t-att-class="pos.tptIsPassager(currentOrder) ? 'btn-primary' : 'btn-secondary'"
+                        t-att-disabled="pos.tptIsExempt?.(currentOrder)" t-on-click="() => this.tptTogglePassager()">
+                    <i class="fa me-2" t-att-class="pos.tptIsPassager(currentOrder) ? 'fa-check-square' : 'fa-square-o'" role="img"/>Passager
+                </button>
+            </div>
+        </xpath>
+    </t>
+    <!-- Prix passager : le total est ce que paie le client, sans ligne « Taxes » à l'écran. -->
+    <t t-name="tpt_ui.PassagerOrderDisplay" t-inherit="point_of_sale.OrderDisplay" t-inherit-mode="extension">
+        <xpath expr="//div[@id='order-widget-taxes']/.." position="attributes">
+            <attribute name="t-if">order.prices.taxDetails.has_tax_groups and !tptHideTaxes</attribute>
+        </xpath>
+        <xpath expr="//div[@id='order-widget-taxes']/.." position="after">
+            <div t-if="tptHideTaxes" class="subentry w-100 fs-6 text-muted">Prix passager, TVA comprise</div>
+        </xpath>
+    </t>
+</templates>

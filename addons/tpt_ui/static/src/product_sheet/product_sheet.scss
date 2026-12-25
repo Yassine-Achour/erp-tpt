@@ -25,6 +25,8 @@
         h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 10px; }
     }
 }
+/* Le tableau défile dans la fiche au lieu de déborder (colonne « Passager » en plus). */
+.o_field_widget.o_field_tpt_variant_grid { display: block; width: 100%; min-width: 0; }
 .o_tpt_vgrid {
     width: 100%;
     .o_tpt_vscroll { overflow-x: auto; }
