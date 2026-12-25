@@ -77,6 +77,8 @@ Reste à vérifier sur le serveur : `odoo neutralize` sur la copie temporaire (c
 - **Caisse, facture** : plus de téléchargement automatique du PDF au clic sur « Valider » (la facture est créée et enregistrée) ; bouton « Imprimer la facture » sur l'écran du reçu (rapport standard de la facture, ouvert dans la fenêtre d'impression ; non intercepté par les gestionnaires de téléchargement). Même chose pour « Commandes » > ticket > « Facture » / « Réimprimer une facture » : choix « Sans cachet » (bouton principal) ou « Avec cachet », puis fenêtre d'impression.
 - **Sorties/entrées d'espèces** (« Cash entrant/sortant ») : bouton « Entrées/sorties d'espèces » sur la fiche de session (heure, auteur, motif, montant), visible du caissier, du gérant et de la finance ; le bouton standard d'Odoo était réservé au groupe comptable.
 - **Caisse vérifiée en conditions réelles (base de démo)** : ticket envoyé par e-mail (image du ticket) ; avec la case Facture cochée (cochée d'office quand un client est choisi), facture créée et envoyée avec le PDF ; QR code du ticket : ouvrir le lien crée la facture du ticket et affiche une page de téléchargement, sans connexion. Le QR code ne servira aux clients qu'une fois l'ERP en ligne (adresse = `web.base.url`).
+- **Caisse, saisie visible** (25/12/2026) : la quantité, le prix ou la remise en cours de saisie s'affiche dans une case sur la ligne choisie (`tpt_ui/static/src/pos/line_edit_box.*`). Affichage seulement.
+- **Caisse, client exonéré** (25/12/2026) : bouton ⋮ > « Client exonéré » (`tpt_facturation/models/vat_exemption.py`). Client obligatoire, attestation valide sur sa fiche (numéro, date de fin, scan), facture obligatoire ; contrôles refaits par le serveur.
 - Démo locale : `scripts/dev/demo_data.py` (données inventées, base `tpt_demo` uniquement). Captures : `docs/captures/`.
 - Plus tard : « Commandes web » (phase 4) et « Exports comptable » (phase 2) s'ajouteront au menu.
 
@@ -100,6 +102,13 @@ Reste à vérifier sur le serveur : `odoo neutralize` sur la copie temporaire (c
 - [ ] Commande modifiée après facture confirmée (« Mettre à jour la facture », 20/12/2026) : l'ERP crée un avoir qui annule toute la facture, puis une nouvelle facture au montant de la commande (et impute le crédit si l'ancienne était payée). Confirmer que ce schéma (avoir total + nouvelle facture, plutôt qu'un avoir partiel) convient, y compris pour le timbre fiscal et la numérotation.
 - [ ] « Annuler la livraison » (20/12/2026) : retour complet en stock et nouveau BL ; l'ancien BL et le retour restent dans l'historique. Vérifier l'effet comptable de ce retour de stock (valorisation du stock).
 - [ ] Documents qui doivent accompagner la marchandise transportée (BL avec ou sans prix).
+- [ ] Vente exonérée de TVA à la caisse (bouton « Client exonéré », 25/12/2026) :
+  - quels clients et quels produits y ont droit, et s'il faut distinguer exonération, suspension de TVA et export (l'ERP applique la seule position « Exonération », taxe 0 %, du plan comptable tunisien) ;
+  - documents à exiger et à conserver (attestation, bon de commande visé…), durée de validité, plafond éventuel ;
+  - une attestation vaut-elle pour TPT et TPT Négoce, ou une par société (la fiche client est commune aux deux) ;
+  - mention légale exacte sur la facture (aujourd'hui : numéro et date de fin de l'attestation) ;
+  - timbre fiscal sur ces factures (aujourd'hui aucun, comme toutes les factures de la caisse) ;
+  - déclaration de ces ventes (la taxe 0 % n'alimente aucune case de la déclaration dans l'ERP).
 
 ## Mise en production (17/12/2026)
 Installation faite par Claude avec l'autorisation écrite du gérant, après snapshot Hetzner et ajout du DNS `erp`.

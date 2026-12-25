@@ -7,6 +7,13 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='property_payment_term_id']" position="after">
                 <field name="tpt_fiscal_stamp_exempt"/>
+                <field name="tpt_vat_exempt"/>
+                <field name="tpt_vat_exempt_number" invisible="not tpt_vat_exempt" required="tpt_vat_exempt"/>
+                <field name="tpt_vat_exempt_from" invisible="not tpt_vat_exempt"/>
+                <field name="tpt_vat_exempt_until" invisible="not tpt_vat_exempt" required="tpt_vat_exempt"/>
+                <field name="tpt_vat_exempt_filename" invisible="1"/>
+                <field name="tpt_vat_exempt_file" filename="tpt_vat_exempt_filename"
+                       invisible="not tpt_vat_exempt" required="tpt_vat_exempt"/>
             </xpath>
         </field>
     </record>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="tpt_facturation.ControlButtons" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('control-buttons-modal')]" position="inside">
+            <button t-if="tptCanExempt" t-att-class="tptExemptClass" t-att-disabled="this.pos.getOrder().isEmpty()"
+                    t-on-click="() => this.tptToggleExempt()">
+                <i class="fa fa-certificate me-1" role="img"/>
+                <t t-if="this.pos.tptIsExempt(currentOrder)">Client exonéré : retirer</t>
+                <t t-else="">Client exonéré</t>
+            </button>
+        </xpath>
+    </t>
+    <!-- Bandeau sur le ticket : la vente en cours est sans TVA. -->
+    <t t-name="tpt_facturation.ProductScreen" t-inherit="point_of_sale.ProductScreen" t-inherit-mode="extension">
+        <xpath expr="//OrderSummary" position="after">
+            <div t-if="pos.tptIsExempt(currentOrder)" class="px-2 pt-2">
+                <div class="alert alert-info mb-0 py-1 px-2">
+                    <i class="fa fa-certificate me-1"/>Client exonéré : sans TVA, facture obligatoire
+                </div>
+            </div>
+        </xpath>
+    </t>
+</templates>

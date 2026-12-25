@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="tpt_ui.OrderSummary" t-inherit="point_of_sale.OrderSummary" t-inherit-mode="extension">
+        <xpath expr="//Orderline" position="attributes">
+            <attribute name="tptEdit">this.tptEditFor(line)</attribute>
+        </xpath>
+    </t>
+
+    <t t-name="tpt_ui.EditBox">
+        <span class="o_tpt_edit_box" t-att-class="{ 'o_tpt_typing': edit.typing }"><t t-esc="edit.text"/></span>
+    </t>
+
+    <t t-name="tpt_ui.Orderline" t-inherit="point_of_sale.Orderline" t-inherit-mode="extension">
+        <!-- Quantité : le chiffre de la ligne devient une case. -->
+        <xpath expr="//span[hasclass('qty')]" position="attributes">
+            <attribute name="t-if">props.tptEdit?.mode !== 'quantity'</attribute>
+        </xpath>
+        <xpath expr="//span[hasclass('qty')]" position="after">
+            <span t-else="" class="qty d-inline-block fw-bolder pe-2">
+                <t t-call="tpt_ui.EditBox"><t t-set="edit" t-value="props.tptEdit"/></t>
+            </span>
+        </xpath>
+        <!-- Prix ou remise : la case apparaît sous le nom de l'article. -->
+        <xpath expr="//ul[hasclass('info-list')]" position="before">
+            <div t-if="['price', 'discount'].includes(props.tptEdit?.mode)"
+                 class="o_tpt_edit_row d-flex align-items-center flex-wrap gap-2 mt-2">
+                <span t-esc="props.tptEdit.label"/>
+                <t t-call="tpt_ui.EditBox"><t t-set="edit" t-value="props.tptEdit"/></t>
+                <span t-esc="props.tptEdit.suffix"/>
+            </div>
+        </xpath>
+        <xpath expr="//li[@t-if='vals.displayPriceUnit']" position="attributes">
+            <attribute name="t-if">vals.displayPriceUnit and props.tptEdit?.mode !== 'price'</attribute>
+        </xpath>
+    </t>
+</templates>

@@ -145,6 +145,8 @@ TOPICS = {
             "Touchez un produit pour l'ajouter au ticket. Pour changer la quantité, une remise ou le prix : touchez la ligne, puis « Qté », « Rem. % » ou « Prix TTC » et tapez le chiffre.",
             "Prix : au-dessus du pavé, « Le prix tapé est : TTC / HT » choisit comment le chiffre tapé est compris. TTC : tapez le prix payé par le client (taxes comprises). HT : tapez le prix hors taxes. Le choix reste mémorisé sur ce poste.",
             "Remise sur tout le ticket : bouton « Remise » (à côté de « Client »), tapez le pourcentage puis « Appliquer ». Elle s'applique à chaque article ; tapez 0 pour l'enlever. Pour un seul article : touchez la ligne puis « Rem. % ».",
+            "Pendant la saisie, la quantité, le prix ou la remise de la ligne choisie s'affiche dans une case : vérifiez-y le chiffre tapé.",
+            "Client exonéré de TVA : bouton ⋮ (Actions) > « Client exonéré ». La TVA est retirée du ticket et la facture devient obligatoire. La fiche du client (onglet « Ventes & Achats ») doit contenir le numéro, la date de fin et le scan de son attestation.",
             "Pour une facture ou un envoi par e-mail, cliquez sur « Client » et choisissez-le (ou « Créer » s'il est nouveau, avec son e-mail et son matricule fiscal).",
             "Cliquez sur « Paiement », choisissez Espèces, Carte ou Compte client. Pour les espèces, tapez le montant reçu : la monnaie à rendre s'affiche.",
             "Avance (le client paie une partie, ou rien) : choisissez un client, tapez l'avance en Espèces ou Carte, puis cliquez sur « Compte client » pour le reste. La facture est ajoutée d'office et une échéance « À encaisser » est créée pour le reste (Facturation > Échéances clients), à 30 jours : corrigez la date avec le client.",

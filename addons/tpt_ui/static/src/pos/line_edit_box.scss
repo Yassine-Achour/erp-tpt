@@ -1,0 +1,28 @@
+// Valeur en cours de saisie (quantité, prix, remise) sur la ligne choisie
+.o_tpt_edit_box {
+    display: inline-block;
+    min-width: 3rem;
+    min-height: 2.1rem;
+    padding: 0.2rem 0.6rem;
+    border: 2px solid $o-action;
+    border-radius: 6px;
+    background-color: #fff;
+    color: #111;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: right;
+    white-space: nowrap;
+    &.o_tpt_typing::after {
+        content: "";
+        display: inline-block;
+        width: 2px;
+        height: 1.1em;
+        margin-left: 2px;
+        vertical-align: text-bottom;
+        background-color: $o-action;
+        animation: o_tpt_caret 1s steps(1) infinite;
+    }
+}
+.o_tpt_edit_row .o_tpt_edit_box { min-width: 6rem; }
+@keyframes o_tpt_caret { 50% { opacity: 0; } }
